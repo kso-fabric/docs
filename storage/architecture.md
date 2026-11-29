@@ -1,0 +1,33 @@
+# Architecture
+
+- Java / Spring Boot REST service; OpenAPI-first contract.
+- PostgreSQL: hierarchy, metadata, checksums and sizes.
+- File system: binary content under `discRoot/<UUID>`.
+- Directories are logical; no matching physical directory tree.
+- Renaming or moving an item does not move its binary content.
+
+```mermaid
+flowchart TD
+    Client --> Controllers
+    Controllers --> FileService
+    Controllers --> DirectoryService
+    Controllers --> ItemService
+    Controllers --> StorageService
+    DirectoryService --> FileService
+    DirectoryService --> ItemService
+    FileService --> ItemService
+    FileService --> StorageService
+    FileService --> Disk[(File system)]
+    StorageService --> Disk
+    ItemService --> DB[(PostgreSQL)]
+    FileService --> DB
+    DirectoryService --> DB
+    StorageService --> DB
+```
+
+## Consistency
+
+- Database transactions cover database changes only.
+- Binary writes and deletes require separate cleanup or compensation.
+- Directory sizes are maintained incrementally to avoid recursive reads.
+- SHA-256 is calculated while writing binary content.
