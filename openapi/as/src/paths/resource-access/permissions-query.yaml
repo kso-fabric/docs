@@ -1,0 +1,46 @@
+post:
+  tags:
+    - ResourceAccess
+  operationId: queryPermissions
+  summary: Return one mask per requested resource including zero for absent grants
+  responses:
+    '200':
+      description: Success
+      content:
+        application/json:
+          schema:
+            type: array
+            items:
+              $ref: '../../components/schemas/resource-access.yaml#/PermissionResult'
+    '400':
+      description: Invalid request
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../../components/schemas/common.yaml#/Problem'
+    '401':
+      description: Authentication required
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../../components/schemas/common.yaml#/Problem'
+    '403':
+      description: Insufficient permission
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../../components/schemas/common.yaml#/Problem'
+    '503':
+      description: Service unavailable
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../../components/schemas/common.yaml#/Problem'
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: '../../components/schemas/resource-access.yaml#/PermissionQuery'
+  security:
+    - serviceAuth: []

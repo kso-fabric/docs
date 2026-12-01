@@ -1,0 +1,86 @@
+get:
+  tags:
+    - File
+  operationId: listFiles
+  summary: List files in a directory
+  parameters:
+    - $ref: '../../components/parameters/common.yaml#/DirectoryFilter'
+    - $ref: '../../components/parameters/common.yaml#/NameFilter'
+    - $ref: '../../components/parameters/common.yaml#/TagsFilter'
+    - $ref: '../../components/parameters/common.yaml#/MinSize'
+    - $ref: '../../components/parameters/common.yaml#/MaxSize'
+    - $ref: '../../components/parameters/common.yaml#/CreatedFrom'
+    - $ref: '../../components/parameters/common.yaml#/CreatedTo'
+    - $ref: '../../components/parameters/common.yaml#/UpdatedFrom'
+    - $ref: '../../components/parameters/common.yaml#/UpdatedTo'
+    - $ref: '../../components/parameters/common.yaml#/Sort'
+    - $ref: '../../components/parameters/common.yaml#/Order'
+    - $ref: '../../components/parameters/common.yaml#/Limit'
+    - $ref: '../../components/parameters/common.yaml#/Page'
+  responses:
+    '200':
+      description: Directory contents
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/schemas/item.yaml#/ItemListDTO'
+    '404':
+      $ref: '../../components/responses/common.yaml#/NotFound'
+    '400':
+      $ref: '../../components/responses/common.yaml#/BadRequest'
+  description: Filters are combined with AND. The directory itself is excluded. Invalid ranges return 400. A page
+    beyond the last page returns an empty items array. Pagination is not a snapshot of concurrent changes.
+post:
+  tags:
+    - File
+  operationId: uploadFile
+  summary: Upload a file
+  parameters:
+    - name: X-File-Name
+      in: header
+      required: true
+      schema:
+        type: string
+    - name: X-Directory-Id
+      in: header
+      schema:
+        type: string
+        format: uuid
+    - name: X-Content-SHA256
+      in: header
+      description: Expected SHA-256 checksum in hexadecimal
+      schema:
+        type: string
+        pattern: ^[a-fA-F0-9]{64}$
+    - name: X-Content-Type
+      in: header
+      description: File Content-Type
+      schema:
+        type: string
+        example: image/x-canon-cr2
+  requestBody:
+    required: true
+    content:
+      application/octet-stream:
+        schema:
+          type: string
+          format: binary
+  responses:
+    '201':
+      description: File uploaded successfully
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/schemas/item.yaml#/ItemDTO'
+    '400':
+      $ref: '../../components/responses/common.yaml#/BadRequest'
+    '409':
+      $ref: '../../components/responses/common.yaml#/Conflict'
+    '413':
+      description: File exceeds allowed size
+    '422':
+      description: Checksum mismatch
+    '507':
+      description: Insufficient storage space
+    '404':
+      $ref: '../../components/responses/common.yaml#/NotFound'

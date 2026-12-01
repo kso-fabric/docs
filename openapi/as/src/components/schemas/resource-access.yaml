@@ -1,0 +1,64 @@
+PermissionMask:
+  type: object
+  properties:
+    permissions:
+      type: integer
+      format: int32
+      description: Opaque signed 32-bit permission mask. Zero means no explicit grant.
+  required:
+    - permissions
+  additionalProperties: false
+ResourceAccess:
+  type: object
+  properties:
+    serviceId:
+      type: string
+      format: uuid
+    resourceId:
+      type: string
+      format: uuid
+    userId:
+      type: string
+      format: uuid
+    permissions:
+      type: integer
+      format: int32
+      description: Opaque signed 32-bit permission mask. Zero means no explicit grant.
+  required:
+    - serviceId
+    - resourceId
+    - userId
+    - permissions
+  additionalProperties: false
+PermissionQuery:
+  type: object
+  properties:
+    userId:
+      type: string
+      format: uuid
+    resourceIds:
+      type: array
+      items:
+        type: string
+        format: uuid
+      minItems: 1
+      maxItems: 500
+      uniqueItems: true
+  required:
+    - userId
+    - resourceIds
+  additionalProperties: false
+PermissionResult:
+  type: object
+  properties:
+    resourceId:
+      type: string
+      format: uuid
+    permissions:
+      type: integer
+      format: int32
+      description: Opaque signed 32-bit permission mask. Zero means no explicit grant.
+  required:
+    - resourceId
+    - permissions
+  additionalProperties: false

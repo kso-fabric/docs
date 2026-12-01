@@ -1,0 +1,47 @@
+User:
+  type: object
+  properties:
+    id:
+      type: string
+      format: uuid
+    username:
+      type: string
+    email:
+      type: string
+      format: email
+    enabled:
+      type: boolean
+  required:
+    - id
+    - username
+    - email
+    - enabled
+  additionalProperties: false
+UserCreate:
+  type: object
+  properties:
+    username:
+      type: string
+    email:
+      type: string
+      format: email
+    password:
+      type: string
+      format: password
+      writeOnly: true
+  required:
+    - username
+    - email
+    - password
+  additionalProperties: false
+UserUpdate:
+  type: object
+  properties:
+    username:
+      type: string
+    email:
+      type: string
+      format: email
+    enabled:
+      type: boolean
+  additionalProperties: false

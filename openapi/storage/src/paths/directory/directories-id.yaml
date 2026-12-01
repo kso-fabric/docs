@@ -1,0 +1,63 @@
+parameters:
+  - $ref: '../../components/parameters/directory.yaml#/DirectoryId'
+get:
+  tags:
+    - Directory
+  operationId: getDirectory
+  summary: Get directory metadata
+  responses:
+    '200':
+      description: Directory metadata
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/schemas/item.yaml#/ItemDTO'
+    '404':
+      $ref: '../../components/responses/common.yaml#/NotFound'
+  description: Returns 404 if the ID does not identify a directory.
+patch:
+  tags:
+    - Directory
+  operationId: updateDirectory
+  summary: Rename or move a directory
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: '../../components/schemas/directory.yaml#/UpdateDirectoryRequest'
+  responses:
+    '200':
+      description: Updated directory
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/schemas/item.yaml#/ItemDTO'
+    '404':
+      $ref: '../../components/responses/common.yaml#/NotFound'
+    '409':
+      $ref: '../../components/responses/common.yaml#/Conflict'
+    '400':
+      $ref: '../../components/responses/common.yaml#/BadRequest'
+  description: Returns 404 if the ID does not identify a directory.
+delete:
+  tags:
+    - Directory
+  operationId: deleteDirectory
+  summary: Delete a directory
+  parameters:
+    - name: recursive
+      in: query
+      required: false
+      description: Recursively delete directory contents
+      schema:
+        type: boolean
+        default: false
+  responses:
+    '204':
+      description: Directory deleted
+    '404':
+      $ref: '../../components/responses/common.yaml#/NotFound'
+    '409':
+      description: Directory is not empty and recursive is false.
+  description: Returns 404 if the ID does not identify a directory.

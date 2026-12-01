@@ -1,0 +1,72 @@
+StorageInfo:
+  type: object
+  required:
+    - managedBytes
+    - usedBytes
+    - usableBytes
+    - unallocatedBytes
+    - totalBytes
+  properties:
+    managedBytes:
+      description: Total logical size of files managed by Storage
+      type: integer
+      format: int64
+    usedBytes:
+      description: Total allocated space on the filesystem
+      type: integer
+      format: int64
+    usableBytes:
+      description: Space available to the Storage process
+      type: integer
+      format: int64
+    unallocatedBytes:
+      description: Total unallocated space on the filesystem
+      type: integer
+      format: int64
+    blockSize:
+      description: Filesystem block size in bytes
+      type: integer
+      format: int64
+    totalBytes:
+      description: Total filesystem capacity in bytes
+      type: integer
+      format: int64
+StorageIntegrity:
+  type: object
+  required:
+    - databaseFiles
+    - diskFiles
+    - missingFiles
+    - orphanedFiles
+    - sizeMismatches
+    - databaseBytes
+    - diskBytes
+  properties:
+    databaseFiles:
+      type: integer
+      format: int64
+      description: Number of files registered in the database
+    diskFiles:
+      type: integer
+      format: int64
+      description: Number of regular files found in the storage directory
+    missingFiles:
+      type: integer
+      format: int64
+      description: Number of database files missing from disk
+    orphanedFiles:
+      type: integer
+      format: int64
+      description: Number of disk files without a database record
+    sizeMismatches:
+      type: integer
+      format: int64
+      description: Number of files whose actual size differs from the database
+    databaseBytes:
+      type: integer
+      format: int64
+      description: Sum of file sizes registered in the database
+    diskBytes:
+      type: integer
+      format: int64
+      description: Sum of actual file sizes found on disk

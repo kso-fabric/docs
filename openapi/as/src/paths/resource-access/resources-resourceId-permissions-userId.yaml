@@ -1,0 +1,161 @@
+get:
+  tags:
+    - ResourceAccess
+  operationId: getPermissions
+  summary: Get explicit mask; absent grant returns zero
+  responses:
+    '200':
+      description: Success
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/schemas/resource-access.yaml#/PermissionMask'
+    '400':
+      description: Invalid request
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../../components/schemas/common.yaml#/Problem'
+    '401':
+      description: Authentication required
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../../components/schemas/common.yaml#/Problem'
+    '403':
+      description: Insufficient permission
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../../components/schemas/common.yaml#/Problem'
+    '503':
+      description: Service unavailable
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../../components/schemas/common.yaml#/Problem'
+  parameters:
+    - name: resourceId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    - name: userId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  security:
+    - serviceAuth: []
+put:
+  tags:
+    - ResourceAccess
+  operationId: setPermissions
+  summary: Replace explicit mask; zero removes grant
+  responses:
+    '200':
+      description: Success
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/schemas/resource-access.yaml#/PermissionMask'
+    '400':
+      description: Invalid request
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../../components/schemas/common.yaml#/Problem'
+    '401':
+      description: Authentication required
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../../components/schemas/common.yaml#/Problem'
+    '403':
+      description: Insufficient permission
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../../components/schemas/common.yaml#/Problem'
+    '404':
+      description: Not found
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../../components/schemas/common.yaml#/Problem'
+    '503':
+      description: Service unavailable
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../../components/schemas/common.yaml#/Problem'
+  parameters:
+    - name: resourceId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    - name: userId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: '../../components/schemas/resource-access.yaml#/PermissionMask'
+  security:
+    - serviceAuth: []
+delete:
+  tags:
+    - ResourceAccess
+  operationId: deletePermissions
+  summary: Remove explicit grant idempotently
+  responses:
+    '204':
+      description: No content
+    '400':
+      description: Invalid request
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../../components/schemas/common.yaml#/Problem'
+    '401':
+      description: Authentication required
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../../components/schemas/common.yaml#/Problem'
+    '403':
+      description: Insufficient permission
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../../components/schemas/common.yaml#/Problem'
+    '503':
+      description: Service unavailable
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../../components/schemas/common.yaml#/Problem'
+  parameters:
+    - name: resourceId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    - name: userId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  security:
+    - serviceAuth: []

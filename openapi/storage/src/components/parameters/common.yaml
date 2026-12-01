@@ -1,0 +1,106 @@
+DirectoryFilter:
+  name: directoryId
+  in: query
+  description: Parent directory. Omit for virtual root.
+  schema:
+    type: string
+    format: uuid
+NameFilter:
+  name: name
+  in: query
+  description: Case-insensitive literal substring of item name.
+  schema:
+    type: string
+    minLength: 1
+    maxLength: 255
+TagsFilter:
+  name: tags
+  in: query
+  description: Match all supplied tags exactly.
+  schema:
+    type: array
+    minItems: 1
+    uniqueItems: true
+    items:
+      type: string
+      minLength: 1
+      maxLength: 100
+  style: form
+  explode: true
+MinSize:
+  name: minSize
+  in: query
+  description: Inclusive minimum size in bytes.
+  schema:
+    type: integer
+    format: int64
+    minimum: 0
+MaxSize:
+  name: maxSize
+  in: query
+  description: Inclusive maximum size in bytes.
+  schema:
+    type: integer
+    format: int64
+    minimum: 0
+CreatedFrom:
+  name: createdFrom
+  in: query
+  description: Inclusive lower timestamp bound.
+  schema:
+    type: string
+    format: date-time
+CreatedTo:
+  name: createdTo
+  in: query
+  description: Inclusive upper timestamp bound.
+  schema:
+    type: string
+    format: date-time
+UpdatedFrom:
+  name: updatedFrom
+  in: query
+  description: Inclusive lower timestamp bound.
+  schema:
+    type: string
+    format: date-time
+UpdatedTo:
+  name: updatedTo
+  in: query
+  description: Inclusive upper timestamp bound.
+  schema:
+    type: string
+    format: date-time
+Sort:
+  name: sort
+  in: query
+  description: Sort field. UUID ascending is always the final tie-breaker.
+  schema:
+    allOf:
+      - $ref: '../schemas/item.yaml#/ItemSort'
+    default: NAME
+Order:
+  name: order
+  in: query
+  description: Sort direction.
+  schema:
+    allOf:
+      - $ref: '../schemas/item.yaml#/SortOrder'
+    default: ASC
+Limit:
+  name: limit
+  in: query
+  description: Items per page.
+  schema:
+    type: integer
+    default: 100
+    minimum: 1
+    maximum: 1000
+Page:
+  name: page
+  in: query
+  description: Zero-based page number.
+  schema:
+    type: integer
+    default: 0
+    minimum: 0

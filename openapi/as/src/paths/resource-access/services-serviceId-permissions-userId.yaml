@@ -1,0 +1,167 @@
+get:
+  tags:
+    - ResourceAccess
+  operationId: getServicePermissions
+  summary: Get service-level grant from AS namespace
+  responses:
+    '200':
+      description: Success
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/schemas/resource-access.yaml#/PermissionMask'
+    '400':
+      description: Invalid request
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../../components/schemas/common.yaml#/Problem'
+    '401':
+      description: Authentication required
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../../components/schemas/common.yaml#/Problem'
+    '403':
+      description: Insufficient permission
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../../components/schemas/common.yaml#/Problem'
+    '404':
+      description: Not found
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../../components/schemas/common.yaml#/Problem'
+    '503':
+      description: Service unavailable
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../../components/schemas/common.yaml#/Problem'
+  parameters:
+    - name: serviceId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    - name: userId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+put:
+  tags:
+    - ResourceAccess
+  operationId: setServicePermissions
+  summary: Set service-level grant in AS namespace
+  responses:
+    '200':
+      description: Success
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/schemas/resource-access.yaml#/PermissionMask'
+    '400':
+      description: Invalid request
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../../components/schemas/common.yaml#/Problem'
+    '401':
+      description: Authentication required
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../../components/schemas/common.yaml#/Problem'
+    '403':
+      description: Insufficient permission
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../../components/schemas/common.yaml#/Problem'
+    '404':
+      description: Not found
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../../components/schemas/common.yaml#/Problem'
+    '503':
+      description: Service unavailable
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../../components/schemas/common.yaml#/Problem'
+  parameters:
+    - name: serviceId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    - name: userId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: '../../components/schemas/resource-access.yaml#/PermissionMask'
+delete:
+  tags:
+    - ResourceAccess
+  operationId: deleteServicePermissions
+  summary: Revoke service-level grant
+  responses:
+    '204':
+      description: No content
+    '400':
+      description: Invalid request
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../../components/schemas/common.yaml#/Problem'
+    '401':
+      description: Authentication required
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../../components/schemas/common.yaml#/Problem'
+    '403':
+      description: Insufficient permission
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../../components/schemas/common.yaml#/Problem'
+    '404':
+      description: Not found
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../../components/schemas/common.yaml#/Problem'
+    '503':
+      description: Service unavailable
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../../components/schemas/common.yaml#/Problem'
+  parameters:
+    - name: serviceId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    - name: userId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid

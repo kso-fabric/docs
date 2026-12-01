@@ -1,0 +1,22 @@
+UpdateFileRequest:
+  type: object
+  minProperties: 1
+  properties:
+    name:
+      type:
+        - string
+        - 'null'
+      minLength: 1
+      maxLength: 255
+      description: Omit to keep current name.
+    additionalData:
+      oneOf:
+        - $ref: 'item.yaml#/UpdateMetadataRequest'
+        - type: 'null'
+    parentId:
+      type:
+        - string
+        - 'null'
+      format: uuid
+      description: Omit to keep current parent; null moves to root.
+  additionalProperties: false

@@ -1,0 +1,36 @@
+get:
+  tags:
+    - User
+  operationId: getCurrentUser
+  summary: Get authenticated user
+  responses:
+    '200':
+      description: Success
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/schemas/user.yaml#/User'
+    '400':
+      description: Invalid request
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../../components/schemas/common.yaml#/Problem'
+    '401':
+      description: Authentication required
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../../components/schemas/common.yaml#/Problem'
+    '403':
+      description: Insufficient permission
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../../components/schemas/common.yaml#/Problem'
+    '503':
+      description: Service unavailable
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../../components/schemas/common.yaml#/Problem'

@@ -1,0 +1,74 @@
+openapi: 3.1.0
+info:
+  title: Fabric Authorization Server API
+  version: 0.1.0
+  description: Management API. OAuth2/OIDC protocol endpoints are provided separately by Spring Authorization Server.
+servers:
+  - url: /as-api/v1
+security:
+  - bearerAuth: []
+tags:
+  - name: User
+  - name: Service
+  - name: Credential
+  - name: ResourceAccess
+paths:
+  /users:
+    $ref: 'paths/user/users.yaml'
+  /users/me:
+    $ref: 'paths/user/users-me.yaml'
+  /users/{userId}:
+    $ref: 'paths/user/users-userId.yaml'
+  /services:
+    $ref: 'paths/service/services.yaml'
+  /services/available:
+    $ref: 'paths/service/services-available.yaml'
+  /services/{serviceId}:
+    $ref: 'paths/service/services-serviceId.yaml'
+  /users/{userId}/credentials:
+    $ref: 'paths/credential/users-userId-credentials.yaml'
+  /users/me/password:
+    $ref: 'paths/credential/users-me-password.yaml'
+  /users/{userId}/password:
+    $ref: 'paths/credential/users-userId-password.yaml'
+  /resources/{resourceId}/permissions/{userId}:
+    $ref: 'paths/resource-access/resources-resourceId-permissions-userId.yaml'
+  /resources/{resourceId}/permissions:
+    $ref: 'paths/resource-access/resources-resourceId-permissions.yaml'
+  /permissions/query:
+    $ref: 'paths/resource-access/permissions-query.yaml'
+  /services/{serviceId}/permissions/{userId}:
+    $ref: 'paths/resource-access/services-serviceId-permissions-userId.yaml'
+components:
+  securitySchemes:
+    bearerAuth:
+      $ref: 'components/securitySchemes/common.yaml#/bearerAuth'
+    serviceAuth:
+      $ref: 'components/securitySchemes/common.yaml#/serviceAuth'
+  schemas:
+    User:
+      $ref: 'components/schemas/user.yaml#/User'
+    UserCreate:
+      $ref: 'components/schemas/user.yaml#/UserCreate'
+    UserUpdate:
+      $ref: 'components/schemas/user.yaml#/UserUpdate'
+    Service:
+      $ref: 'components/schemas/service.yaml#/Service'
+    ServiceCreate:
+      $ref: 'components/schemas/service.yaml#/ServiceCreate'
+    Credential:
+      $ref: 'components/schemas/credential.yaml#/Credential'
+    PasswordChange:
+      $ref: 'components/schemas/credential.yaml#/PasswordChange'
+    PasswordReset:
+      $ref: 'components/schemas/credential.yaml#/PasswordReset'
+    PermissionMask:
+      $ref: 'components/schemas/resource-access.yaml#/PermissionMask'
+    ResourceAccess:
+      $ref: 'components/schemas/resource-access.yaml#/ResourceAccess'
+    PermissionQuery:
+      $ref: 'components/schemas/resource-access.yaml#/PermissionQuery'
+    PermissionResult:
+      $ref: 'components/schemas/resource-access.yaml#/PermissionResult'
+    Problem:
+      $ref: 'components/schemas/common.yaml#/Problem'

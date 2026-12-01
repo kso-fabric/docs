@@ -1,0 +1,42 @@
+Service:
+  type: object
+  properties:
+    id:
+      type: string
+      format: uuid
+    code:
+      type: string
+    name:
+      type: string
+    description:
+      type: string
+    baseUrl:
+      type: string
+      format: uri
+    icon:
+      type: string
+  required:
+    - id
+    - code
+    - name
+    - baseUrl
+  additionalProperties: false
+ServiceCreate:
+  type: object
+  properties:
+    code:
+      type: string
+    name:
+      type: string
+    description:
+      type: string
+    baseUrl:
+      type: string
+      format: uri
+    icon:
+      type: string
+  required:
+    - code
+    - name
+    - baseUrl
+  additionalProperties: false

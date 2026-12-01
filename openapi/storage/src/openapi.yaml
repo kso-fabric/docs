@@ -1,0 +1,108 @@
+openapi: 3.1.0
+info:
+  title: Storage API
+  version: 0.2.2
+  description: Fabric file storage service.
+servers:
+  - url: /storage-api/v1
+security:
+  - bearerAuth: []
+tags:
+  - name: File
+  - name: Directory
+  - name: Item
+  - name: Storage
+paths:
+  /files:
+    $ref: 'paths/file/files.yaml'
+  /files/{id}:
+    $ref: 'paths/file/files-id.yaml'
+  /files/{id}/content:
+    $ref: 'paths/file/files-id-content.yaml'
+  /directories:
+    $ref: 'paths/directory/directories.yaml'
+  /directories/{id}:
+    $ref: 'paths/directory/directories-id.yaml'
+  /items:
+    $ref: 'paths/item/items.yaml'
+  /items/{id}:
+    $ref: 'paths/item/items-id.yaml'
+  /storage:
+    $ref: 'paths/storage/storage.yaml'
+  /storage/integrity:
+    $ref: 'paths/storage/storage-integrity.yaml'
+components:
+  securitySchemes:
+    bearerAuth:
+      $ref: 'components/securitySchemes/common.yaml#/bearerAuth'
+  parameters:
+    FileId:
+      $ref: 'components/parameters/file.yaml#/FileId'
+    DirectoryId:
+      $ref: 'components/parameters/directory.yaml#/DirectoryId'
+    DirectoryFilter:
+      $ref: 'components/parameters/common.yaml#/DirectoryFilter'
+    NameFilter:
+      $ref: 'components/parameters/common.yaml#/NameFilter'
+    TagsFilter:
+      $ref: 'components/parameters/common.yaml#/TagsFilter'
+    MinSize:
+      $ref: 'components/parameters/common.yaml#/MinSize'
+    MaxSize:
+      $ref: 'components/parameters/common.yaml#/MaxSize'
+    CreatedFrom:
+      $ref: 'components/parameters/common.yaml#/CreatedFrom'
+    CreatedTo:
+      $ref: 'components/parameters/common.yaml#/CreatedTo'
+    UpdatedFrom:
+      $ref: 'components/parameters/common.yaml#/UpdatedFrom'
+    UpdatedTo:
+      $ref: 'components/parameters/common.yaml#/UpdatedTo'
+    Sort:
+      $ref: 'components/parameters/common.yaml#/Sort'
+    Order:
+      $ref: 'components/parameters/common.yaml#/Order'
+    Limit:
+      $ref: 'components/parameters/common.yaml#/Limit'
+    Page:
+      $ref: 'components/parameters/common.yaml#/Page'
+    TypeFilter:
+      $ref: 'components/parameters/item.yaml#/TypeFilter'
+    ItemId:
+      $ref: 'components/parameters/item.yaml#/ItemId'
+  schemas:
+    Metadata:
+      $ref: 'components/schemas/item.yaml#/Metadata'
+    UpdateMetadataRequest:
+      $ref: 'components/schemas/item.yaml#/UpdateMetadataRequest'
+    UpdateTagItem:
+      $ref: 'components/schemas/item.yaml#/UpdateTagItem'
+    CreateDirectoryRequest:
+      $ref: 'components/schemas/directory.yaml#/CreateDirectoryRequest'
+    StorageInfo:
+      $ref: 'components/schemas/storage.yaml#/StorageInfo'
+    StorageIntegrity:
+      $ref: 'components/schemas/storage.yaml#/StorageIntegrity'
+    ErrorResponse:
+      $ref: 'components/schemas/common.yaml#/ErrorResponse'
+    ItemType:
+      $ref: 'components/schemas/item.yaml#/ItemType'
+    ItemSort:
+      $ref: 'components/schemas/item.yaml#/ItemSort'
+    SortOrder:
+      $ref: 'components/schemas/item.yaml#/SortOrder'
+    ItemDTO:
+      $ref: 'components/schemas/item.yaml#/ItemDTO'
+    ItemListDTO:
+      $ref: 'components/schemas/item.yaml#/ItemListDTO'
+    UpdateFileRequest:
+      $ref: 'components/schemas/file.yaml#/UpdateFileRequest'
+    UpdateDirectoryRequest:
+      $ref: 'components/schemas/directory.yaml#/UpdateDirectoryRequest'
+  responses:
+    BadRequest:
+      $ref: 'components/responses/common.yaml#/BadRequest'
+    NotFound:
+      $ref: 'components/responses/common.yaml#/NotFound'
+    Conflict:
+      $ref: 'components/responses/common.yaml#/Conflict'

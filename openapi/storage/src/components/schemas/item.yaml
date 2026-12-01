@@ -1,0 +1,140 @@
+Metadata:
+  type: object
+  properties:
+    description:
+      type: string
+      maxLength: 2000
+    tags:
+      type: array
+      uniqueItems: true
+      items:
+        type: string
+        minLength: 1
+        maxLength: 100
+    custom:
+      type: object
+      additionalProperties: true
+UpdateMetadataRequest:
+  type: object
+  minProperties: 1
+  properties:
+    description:
+      type:
+        - string
+        - 'null'
+      maxLength: 2000
+    tags:
+      type: array
+      items:
+        $ref: '#/UpdateTagItem'
+    custom:
+      type:
+        - object
+        - 'null'
+      additionalProperties: true
+UpdateTagItem:
+  type: object
+  required:
+    - value
+    - action
+  properties:
+    value:
+      type: string
+      minLength: 1
+      maxLength: 100
+    action:
+      type: string
+      enum:
+        - ADD
+        - DELETE
+ItemType:
+  type: string
+  enum:
+    - FILE
+    - DIRECTORY
+ItemSort:
+  type: string
+  enum:
+    - NAME
+    - SIZE
+    - CREATED_AT
+    - UPDATED_AT
+    - TYPE
+SortOrder:
+  type: string
+  enum:
+    - ASC
+    - DESC
+ItemDTO:
+  type: object
+  required:
+    - id
+    - name
+    - type
+    - size
+    - createdAt
+    - updatedAt
+  properties:
+    id:
+      type: string
+      format: uuid
+    name:
+      type: string
+      minLength: 1
+      maxLength: 255
+    size:
+      type: integer
+      format: int64
+      minimum: 0
+      description: File size or recursive sum of descendant file sizes in bytes.
+    contentType:
+      type: string
+      description: Stored MIME type; omitted for directories.
+    checksum:
+      type: string
+      description: SHA-256 hexadecimal checksum; required for files, omitted for directories.
+      pattern: ^[a-fA-F0-9]{64}$
+    createdAt:
+      type: string
+      format: date-time
+    updatedAt:
+      type: string
+      format: date-time
+    additionalData:
+      $ref: '#/Metadata'
+      description: Metadata associated with the item.
+    parentId:
+      type: string
+      format: uuid
+      description: Parent directory UUID; omitted for virtual root.
+    type:
+      $ref: '#/ItemType'
+ItemListDTO:
+  type: object
+  required:
+    - items
+    - total
+    - page
+    - limit
+    - totalPages
+  properties:
+    items:
+      type: array
+      items:
+        $ref: '#/ItemDTO'
+    total:
+      type: integer
+      format: int64
+      minimum: 0
+      description: Total matching items before pagination.
+    page:
+      type: integer
+      minimum: 0
+    limit:
+      type: integer
+      minimum: 1
+      maximum: 1000
+    totalPages:
+      type: integer
+      format: int64
+      minimum: 0

@@ -1,0 +1,53 @@
+parameters:
+  - $ref: '../../components/parameters/file.yaml#/FileId'
+get:
+  tags:
+    - File
+  operationId: getFile
+  summary: Get file metadata
+  responses:
+    '200':
+      description: File metadata
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/schemas/item.yaml#/ItemDTO'
+    '404':
+      $ref: '../../components/responses/common.yaml#/NotFound'
+  description: Returns 404 if the ID does not identify a file.
+patch:
+  tags:
+    - File
+  operationId: updateFile
+  summary: Rename or move a file
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: '../../components/schemas/file.yaml#/UpdateFileRequest'
+  responses:
+    '200':
+      description: Updated file
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/schemas/item.yaml#/ItemDTO'
+    '404':
+      $ref: '../../components/responses/common.yaml#/NotFound'
+    '409':
+      $ref: '../../components/responses/common.yaml#/Conflict'
+    '400':
+      $ref: '../../components/responses/common.yaml#/BadRequest'
+  description: Returns 404 if the ID does not identify a file.
+delete:
+  tags:
+    - File
+  operationId: deleteFile
+  summary: Delete a file
+  responses:
+    '204':
+      description: File deleted
+    '404':
+      $ref: '../../components/responses/common.yaml#/NotFound'
+  description: Returns 404 if the ID does not identify a file.

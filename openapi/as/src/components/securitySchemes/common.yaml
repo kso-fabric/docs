@@ -1,0 +1,7 @@
+bearerAuth:
+  type: http
+  scheme: bearer
+  bearerFormat: JWT
+serviceAuth:
+  type: mutualTLS
+  description: Proposed service identity mechanism; deployment and certificate mapping remain to be decided.
