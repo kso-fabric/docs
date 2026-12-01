@@ -1,0 +1,12 @@
+{
+    "urls": [
+        {
+            "name": "Fabric Authorization Server API",
+            "url": "./openapi/as/latest/openapi.yaml"
+        },
+        {
+            "name": "Storage API",
+            "url": "./openapi/storage/latest/openapi.yaml"
+        }
+    ]
+}
