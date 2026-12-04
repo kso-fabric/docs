@@ -44,19 +44,24 @@ Centralized file and directory management.
 - [ ] Automated data backups
 - [ ] Production-ready release
 
-## Phase 2 — Notifications Service
+## Phase 2 — Authentication Server
 
-Centralized notification and reminder management.
+Centralized authentication and authorization.
 
-- [x] Offline Android application
-- [ ] Service architecture
-- [ ] OpenAPI specification
-- [ ] Database model
+- [x] Service architecture
+- [x] Initial OpenAPI specification
+- [x] Initial database model
+- [x] Authentication and authorization design
 - [ ] Backend implementation
-- [ ] Notification scheduling
-- [ ] Push notification delivery
-- [ ] Android client integration
-- [ ] Authentication Server integration
+- [ ] User management
+- [ ] Credential management
+- [ ] Service registration
+- [ ] JWT issuance and validation
+- [ ] Token lifecycle management
+- [ ] Service-level authorization
+- [ ] Resource-level authorization
+- [ ] Service-to-service authentication
+- [ ] Integration with existing services
 
 ## Phase 3 — Mizar Backend
 
@@ -74,11 +79,119 @@ Remote astrophotography processing and automated image stacking.
 - [ ] Processing progress reporting
 - [ ] Notifications Service integration
 
-## Phase 4 — Authentication Server
+## Phase 4 — Notifications Service
 
-Centralized authentication and authorization.
+Centralized notification and reminder management.
 
-- [x] Service architecture
-- [x] Initial OpenAPI specification
-- [x] Initial database model
-- [x
+- [x] Offline Android application
+- [ ] Service architecture
+- [ ] OpenAPI specification
+- [ ] Database model
+- [ ] Backend implementation
+- [ ] Notification scheduling
+- [ ] Push notification delivery
+- [ ] Android client integration
+- [ ] Authentication Server integration
+
+## Phase 5 — Storage GUI
+
+Web interface for Fabric Storage.
+
+- [x] Initial web interface
+- [ ] Authentication integration
+- [ ] Directory navigation
+- [ ] File management
+- [ ] File upload and download
+- [ ] Metadata and tag management
+- [ ] Resource permission management
+- [ ] File previews
+
+## Phase 6 — Deployment and Observability
+
+Centralized service deployment, monitoring and diagnostics.
+
+- [ ] Deployment Manager architecture
+- [ ] Service discovery
+- [ ] Service version tracking
+- [ ] Deployment management
+- [ ] Service health monitoring
+- [ ] Centralized log collection
+- [ ] Kibana integration
+- [ ] Deployment management interface
+
+## Phase 7 — Mizar GUI
+
+Web interface for remote astrophotography processing.
+
+- [ ] Storage integration
+- [ ] Image selection
+- [ ] Processing configuration
+- [ ] Processing job submission
+- [ ] Processing progress visualization
+- [ ] Image preview
+- [ ] Result management
+
+## Phase 8 — Data
+
+Generic structured data management service.
+
+- [ ] Requirements analysis
+- [ ] Service architecture
+- [ ] OpenAPI specification
+- [ ] Implementation
+
+## Phase 9 — Coob
+
+- [ ] Requirements analysis
+- [ ] Service architecture
+- [ ] Implementation
+
+## Phase 10 — Wiokno
+
+- [ ] Requirements analysis
+- [ ] Service architecture
+- [ ] Implementation
+
+## Phase 11 — Authentication Server Slave
+
+Offline authentication and authorization capabilities.
+
+- [ ] Offline authentication architecture
+- [ ] Synchronization strategy
+- [ ] Local credential and permission management
+- [ ] Backend implementation
+- [ ] Raspberry Pi deployment
+- [ ] Offline operation testing
+
+## Independent Applications
+
+Applications developed alongside the main Fabric ecosystem.
+
+### Alarms
+
+Android alarm application focused on reliable wake-up mechanisms.
+
+- [x] Local alarm management
+- [x] Recurring alarms
+- [x] Persistent alarm configuration
+- [x] QR-based alarm dismissal
+- [ ] Vibration support
+- [ ] Multiple QR checkpoint support
+- [ ] Custom application graphics
+
+## Continuous Development
+
+Activities performed throughout the development of Fabric.
+
+- Documentation maintenance
+- Shared library development
+- Security improvements
+- Automated testing
+- Dependency maintenance
+- Infrastructure improvements
+- Performance optimization
+- Backup and recovery testing
+
+---
+
+*Go far. Get uncomfortable. Come home.*
