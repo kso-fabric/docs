@@ -68,7 +68,7 @@ The analysis should be maintained in the central documentation repository.
 | Backend framework | Spring Boot |
 | Build system | Maven |
 | Database | PostgreSQL |
-| SQL access | jOOQ |
+| SQL access | Hibernate |
 | Database migrations | Liquibase |
 | API specification | OpenAPI 3.1 |
 | API code generation | OpenAPI Generator |

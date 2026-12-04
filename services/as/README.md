@@ -1,5 +1,5 @@
 ---
-name: Authentication Server
+name: Authorization Server
 description: Centralized authentication and authorization
 icon: shield
 order: 20
