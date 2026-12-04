@@ -1,0 +1,361 @@
+:root {
+    color-scheme: dark;
+    --bg: #111318;
+    --panel: #16181d;
+    --line: #30333b;
+    --red: #f05252;
+    --muted: #a0a4af;
+    --text: #e9eaf0
+}
+
+* {
+    box-sizing: border-box
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 15px/1.65 system-ui, sans-serif
+}
+
+a {
+    color: var(--red);
+    text-decoration: none
+}
+
+a:hover {
+    text-decoration: underline
+}
+
+header {
+    height: 68px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 0 28px;
+    background: #1b1d23;
+    border-bottom: 1px solid var(--line);
+    position: sticky;
+    top: 0;
+    z-index: 10
+}
+
+.brand {
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 12px
+}
+
+.brand small {
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 0;
+    color: var(--muted)
+}
+
+.mark {
+    color: var(--red);
+    font-size: 36px;
+    line-height: 1
+}
+
+.github {
+    margin-left: auto;
+    color: var(--muted)
+}
+
+.layout {
+    display: grid;
+    grid-template-columns:245px minmax(0, 1fr);
+    min-height: calc(100vh - 68px)
+}
+
+aside {
+    background: var(--panel);
+    border-right: 1px solid var(--line);
+    padding: 24px 16px;
+    position: sticky;
+    top: 68px;
+    height: calc(100vh - 68px);
+    overflow: auto
+}
+
+aside section {
+    margin-bottom: 24px
+}
+
+aside h2, .eyebrow {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.6px;
+    color: var(--muted);
+    font-weight: 650;
+    margin: 0 12px 8px
+}
+
+aside a {
+    display: block;
+    color: var(--text);
+    padding: 7px 12px;
+    border-left: 2px solid transparent;
+    border-radius: 3px
+}
+
+aside a:hover, aside a.active {
+    background: #242129;
+    color: var(--red);
+    text-decoration: none
+}
+
+aside a.active {
+    border-left-color: var(--red)
+}
+
+main {
+    padding: 48px clamp(24px, 5vw, 76px);
+    max-width: 1250px;
+    width: 100%;
+    margin: auto;
+    align-self: start
+}
+
+.eyebrow {
+    margin-left: 0;
+    color: var(--red)
+}
+
+h1 {
+    font-size: clamp(32px, 5vw, 48px);
+    line-height: 1.15;
+    letter-spacing: -1.5px;
+    margin: 12px 0
+}
+
+h2 {
+    font-size: 23px
+}
+
+h3 {
+    margin: 0;
+    font-size: 18px
+}
+
+.motto {
+    color: var(--muted);
+    font-style: italic
+}
+
+hr {
+    border: 0;
+    border-top: 1px solid var(--line);
+    margin: 30px 0
+}
+
+.cards {
+    display: grid;
+    grid-template-columns:repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+    gap: 16px
+}
+
+article {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--panel);
+    padding: 22px
+}
+
+article:hover {
+    border-color: #794044
+}
+
+.card-title {
+    display: flex;
+    align-items: center;
+    gap: 12px
+}
+
+.service-icon {
+    color: var(--red);
+    font-size: 25px
+}
+
+article p {
+    color: var(--muted);
+    margin: 8px 0 20px
+}
+
+.links, .tabs {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap
+}
+
+.links {
+    font-size: 13px
+}
+
+.tabs {
+    border-bottom: 1px solid var(--line);
+    margin: 24px 0
+}
+
+.tabs a {
+    padding: 8px 0;
+    color: var(--muted)
+}
+
+.tabs .selected {
+    color: var(--red);
+    border-bottom: 2px solid var(--red)
+}
+
+.markdown img {
+    max-width: 100%
+}
+
+.markdown pre {
+    overflow: auto;
+    background: #1c1e25;
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: 6px
+}
+
+.markdown code {
+    background: #23252d;
+    padding: 2px 4px;
+    border-radius: 3px
+}
+
+.markdown pre code {
+    padding: 0;
+    background: none
+}
+
+.markdown table {
+    border-collapse: collapse;
+    display: block;
+    overflow: auto
+}
+
+.markdown td, .markdown th {
+    padding: 8px 14px;
+    border: 1px solid var(--line)
+}
+
+.markdown blockquote {
+    border-left: 3px solid var(--red);
+    padding-left: 16px;
+    color: var(--muted);
+    margin-left: 0
+}
+
+.swagger-ui {
+    background: #f5f5f5;
+    color-scheme: light;
+    border-radius: 8px;
+    padding: 12px;
+    overflow: auto
+}
+
+#menu {
+    display: none;
+    background: none;
+    border: 0;
+    color: var(--text);
+    font-size: 24px
+}
+
+@media (max-width: 720px) {
+    #menu {
+        display: block
+    }
+
+    .layout {
+        display: block
+    }
+
+    aside {
+        display: none;
+        position: fixed;
+        top: 68px;
+        left: 0;
+        width: 245px;
+        z-index: 9;
+        box-shadow: 8px 0 30px #0008
+    }
+
+    aside.open {
+        display: block
+    }
+
+    main {
+        padding: 28px 20px
+    }
+
+    .brand small {
+        display: none
+    }
+
+    header {
+        padding: 0 16px
+    }
+}
+
+.service-tree summary, .tree-children summary {
+    cursor: pointer;
+    padding: 7px 12px;
+    color: var(--text);
+    overflow-wrap: anywhere
+}
+
+.tree-children {
+    margin-left: 10px;
+    border-left: 1px solid var(--line);
+    padding-left: 4px;
+    font-size: 13px
+}
+
+.tree-children a {
+    overflow-wrap: anywhere
+}
+
+.breadcrumbs {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 20px
+}
+
+.mermaid-diagram {
+    overflow: auto;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 16px;
+    margin: 20px 0;
+    text-align: center
+}
+
+.mermaid-diagram svg {
+    max-width: 100%;
+    height: auto
+}
+
+.markdown :is(h1,h2,h3,h4,h5,h6) {
+    scroll-margin-top: 85px
+}
+
+.markdown pre code.hljs {
+    background: transparent;
+    padding: 0;
+}
+
+* {
+    scrollbar-width: thin;
+    scrollbar-color: #3b3e46 transparent;
+}

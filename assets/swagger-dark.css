@@ -1,0 +1,310 @@
+/* ==========================================================
+   Fabric Swagger Dark Theme
+   ========================================================== */
+
+.swagger-ui {
+    --fabric-background: #191b21;
+    --fabric-surface: #20232a;
+    --fabric-input: #121418;
+
+    --fabric-text: #e4e6eb;
+    --fabric-text-secondary: #c4c7cf;
+
+    --fabric-accent: #ef5555;
+    --fabric-blue: #61affe;
+    --fabric-green: #49cc90;
+
+    --fabric-border: #30333b;
+    --fabric-border-input: #3b3e46;
+    --fabric-border-button: #555963;
+
+    --fabric-purple: #c792ea;
+    --fabric-muted: #9ca3af;
+
+    color: var(--fabric-text);
+    background: var(--fabric-background);
+    color-scheme: dark;
+}
+
+
+/* ==========================================================
+   Typography
+   ========================================================== */
+
+.swagger-ui .info .title,
+.swagger-ui .info p,
+.swagger-ui .info li,
+.swagger-ui .opblock-tag,
+.swagger-ui .opblock-description-wrapper p,
+.swagger-ui .opblock-section-header h4,
+.swagger-ui .parameter__name,
+.swagger-ui .parameter__type,
+.swagger-ui .response-col_status,
+.swagger-ui .response-col_description,
+.swagger-ui table thead tr th,
+.swagger-ui label,
+.swagger-ui .model-title,
+.swagger-ui .model {
+    color: var(--fabric-text);
+}
+
+.swagger-ui .info a {
+    color: var(--fabric-accent);
+}
+
+
+/* ==========================================================
+   Containers
+   ========================================================== */
+
+.swagger-ui .scheme-container,
+.swagger-ui .opblock .opblock-section-header {
+    background: var(--fabric-surface);
+    box-shadow: none;
+}
+
+
+/* ==========================================================
+   Form controls
+   ========================================================== */
+
+.swagger-ui select,
+.swagger-ui input,
+.swagger-ui textarea {
+    background: var(--fabric-input);
+    color: var(--fabric-text);
+    border-color: var(--fabric-border-input);
+}
+
+.swagger-ui .btn {
+    color: var(--fabric-text);
+    border-color: var(--fabric-border-button);
+}
+
+.swagger-ui .btn.authorize {
+    color: var(--fabric-accent);
+    border-color: var(--fabric-accent);
+}
+
+
+/* ==========================================================
+   Endpoints
+   ========================================================== */
+
+.swagger-ui .opblock .opblock-summary-path,
+.swagger-ui .opblock .opblock-summary-path a,
+.swagger-ui .opblock .opblock-summary-path__deprecated {
+    color: var(--fabric-text-secondary);
+}
+
+.swagger-ui .opblock .opblock-summary-description {
+    color: var(--fabric-accent);
+}
+
+
+/* ==========================================================
+   Icons
+   ========================================================== */
+
+.swagger-ui svg.arrow,
+.swagger-ui .expand-operation svg {
+    fill: var(--fabric-text);
+}
+
+.swagger-ui .opblock-summary svg,
+.swagger-ui .opblock-tag svg,
+.swagger-ui .authorization__btn svg,
+.swagger-ui .btn.authorize svg,
+.swagger-ui section.models h4 svg,
+.swagger-ui .json-schema-2020-12 svg {
+    color: var(--fabric-accent);
+    fill: var(--fabric-accent);
+}
+
+
+/* ==========================================================
+   Dialogs
+   ========================================================== */
+
+.swagger-ui .dialog-ux .modal-ux {
+    background: var(--fabric-background);
+    border-color: var(--fabric-border-input);
+}
+
+.swagger-ui .dialog-ux .modal-ux-header h3,
+.swagger-ui .dialog-ux .modal-ux-content h4,
+.swagger-ui .dialog-ux .modal-ux-content p {
+    color: var(--fabric-text);
+}
+
+
+/* ==========================================================
+   Schemas
+   ========================================================== */
+
+.swagger-ui section.models {
+    border-color: var(--fabric-border);
+}
+
+.swagger-ui section.models h4 {
+    color: var(--fabric-text);
+    border-color: var(--fabric-border);
+}
+
+.swagger-ui section.models .model-container {
+    background: var(--fabric-background);
+    border: 1px solid var(--fabric-border);
+}
+
+
+/* ==========================================================
+   JSON Schema 2020-12
+   ========================================================== */
+
+.swagger-ui .json-schema-2020-12 {
+    background: transparent;
+    color: var(--fabric-text);
+    border-color: var(--fabric-border);
+}
+
+.swagger-ui .json-schema-2020-12__title,
+.swagger-ui .json-schema-2020-12__title--primary,
+.swagger-ui .json-schema-2020-12-property,
+.swagger-ui .json-schema-2020-12-property__name,
+.swagger-ui .json-schema-2020-12-keyword,
+.swagger-ui .json-schema-2020-12-keyword__name,
+.swagger-ui .json-schema-2020-12-keyword__value {
+    color: var(--fabric-text);
+}
+
+.swagger-ui .json-schema-2020-12-property
+.json-schema-2020-12__title {
+    color: var(--fabric-text-secondary);
+}
+
+.swagger-ui .json-schema-2020-12__attribute {
+    color: var(--fabric-text-secondary);
+}
+
+.swagger-ui .json-schema-2020-12__attribute--primary {
+    color: var(--fabric-blue);
+}
+
+.swagger-ui .json-schema-2020-12 button {
+    background: transparent;
+    color: var(--fabric-accent);
+}
+
+
+/* ==========================================================
+   JSON Viewer
+   ========================================================== */
+
+.swagger-ui .json-schema-2020-12-json-viewer__children,
+.swagger-ui .json-schema-2020-12-json-viewer__name {
+    color: var(--fabric-text-secondary);
+}
+
+.swagger-ui .json-schema-2020-12-json-viewer__value {
+    color: var(--fabric-text);
+}
+
+.swagger-ui .json-schema-2020-12-json-viewer
+.json-schema-2020-12-json-viewer__name--secondary {
+    color: var(--fabric-text-secondary) !important;
+}
+
+
+/* ==========================================================
+   Enum values
+   ========================================================== */
+
+.swagger-ui .json-schema-2020-12-keyword--enum
+.json-schema-2020-12-json-viewer__value {
+    color: var(--fabric-green);
+}
+
+/* Endpoint section headings */
+
+.swagger-ui .opblock .opblock-section-header h4,
+.swagger-ui .opblock .opblock-section-header label,
+.swagger-ui .opblock .opblock-section-header .tab-header {
+    color: var(--fabric-text);
+}
+
+
+/* Example and schema tabs */
+
+.swagger-ui .tab li,
+.swagger-ui .tab li button.tablinks {
+    color: var(--fabric-text-secondary);
+}
+
+.swagger-ui .tab li.active,
+.swagger-ui .tab li.active button.tablinks {
+    color: var(--fabric-accent);
+}
+
+.swagger-ui .tab li:first-of-type::after {
+    background: var(--fabric-border-input);
+}
+
+
+/* Response tables */
+
+.swagger-ui .responses-table th,
+.swagger-ui .responses-table td,
+.swagger-ui .response-col_links,
+.swagger-ui .response-col_links a {
+    color: var(--fabric-text-secondary);
+}
+
+
+/* Content type selector */
+
+.swagger-ui .response-control-media-type__title {
+    color: var(--fabric-text);
+}
+
+.swagger-ui .response-control-media-type__accept-message {
+    color: var(--fabric-green);
+}
+
+.swagger-ui .response-control-media-type--accept-controller select {
+    border-color: var(--fabric-green);
+}
+
+
+/* Response example background */
+
+.swagger-ui .highlight-code,
+.swagger-ui .highlight-code pre {
+    background: var(--fabric-input) !important;
+    border-radius: 6px;
+}
+
+/* Parameter types and formats */
+
+.swagger-ui .parameter__type {
+    color: var(--fabric-blue);
+}
+
+.swagger-ui .parameter__type .prop-format {
+    color: var(--fabric-purple);
+}
+
+.swagger-ui .parameter__in {
+    color: var(--fabric-muted);
+}
+
+.swagger-ui .parameters-col_description input,
+.swagger-ui .parameters-col_description textarea {
+    background: var(--fabric-input);
+    color: var(--fabric-text);
+    border-color: var(--fabric-border-input);
+}
+
+.swagger-ui input::placeholder,
+.swagger-ui textarea::placeholder {
+    color: var(--fabric-muted);
+}

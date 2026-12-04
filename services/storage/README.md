@@ -1,4 +1,11 @@
-# Storage documentation
+---
+name: Storage
+description: File and directory management
+icon: database
+order: 10
+---
+
+# Storage
 
 - Scope: Storage server, current `main` service implementation.
 - API contract: [OpenAPI](../api/storageapi.yaml).
