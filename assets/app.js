@@ -140,13 +140,41 @@ async function render() {
                                                                                                                    'api')}">OpenAPI</a>` : ''}</nav><div id="document"></div>`;
     const target = document.querySelector('#document');
     if (mode === 'api' && item.openapi) {
-        SwaggerUIBundle({
-                            url: new URL(item.openapi, document.baseURI).href,
-                            domNode: target,
-                            deepLinking: false,
-                            validatorUrl: null,
-                            supportedSubmitMethods: []
-                        });
+        target.innerHTML = `
+        <div class="api-toolbar">
+            <label for="api-version">API version</label>
+            <select id="api-version">
+                <option value="${esc(item.openapi)}">Latest</option>
+                ${(item.versions || []).map(version => `
+                    <option value="${esc(version.url)}">
+                        ${esc(version.version)}
+                    </option>
+                `).join('')}
+            </select>
+        </div>
+        <div id="swagger"></div>
+    `;
+
+        const selector = target.querySelector('#api-version');
+        const swagger = target.querySelector('#swagger');
+
+        function loadApi(url) {
+            swagger.innerHTML = '';
+
+            SwaggerUIBundle({
+                                url: new URL(url, document.baseURI).href,
+                                domNode: swagger,
+                                deepLinking: false,
+                                validatorUrl: null,
+                                supportedSubmitMethods: []
+                            });
+        }
+
+        selector.addEventListener('change', () => {
+            loadApi(selector.value);
+        });
+
+        loadApi(selector.value);
         return;
     }
     if (!item.markdown) {

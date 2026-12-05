@@ -51,7 +51,15 @@ Centralized authentication and authorization.
 - [x] Service architecture
 - [x] Initial OpenAPI specification
 - [x] Initial database model
-- [x] Authentication and authorization design
+- [ ] Authentication and authorization design
+  - [x] Service-level permissions
+  - [ ] JWT
+  - [ ] mTLS
+  - [ ] Bootstrap
+  - [ ] Password policy
+  - [ ] Token lifecycle
+  - [ ] OAuth2 clients and SSO
+  - [ ] Management authorization
 - [ ] Backend implementation
 - [ ] User management
 - [ ] Credential management

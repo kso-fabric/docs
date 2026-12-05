@@ -31,7 +31,7 @@
 
 ## External dependencies
 
-- Build information endpoint will be provided by Fabric Build.
+- Build information endpoint will be provided by [Service Info](../../libraries/service-info/README.md).
 
 ## Verification scope
 

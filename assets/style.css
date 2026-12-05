@@ -359,3 +359,34 @@ article p {
     scrollbar-width: thin;
     scrollbar-color: #3b3e46 transparent;
 }
+
+.api-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.api-toolbar label {
+    color: #9ca3af;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.api-toolbar select {
+    min-width: 140px;
+    padding: 8px 12px;
+    background: #191b21;
+    color: #e4e6eb;
+    border: 1px solid #3b3e46;
+    border-radius: 6px;
+    color-scheme: dark;
+    cursor: pointer;
+}
+
+.api-toolbar select:hover,
+.api-toolbar select:focus {
+    border-color: #ef5555;
+    outline: none;
+}

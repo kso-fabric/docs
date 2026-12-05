@@ -134,7 +134,7 @@ sequenceDiagram
 - Nginx handles routing and TLS; no JWT parsing or authorization in the gateway.
 - Validate JWT signature, issuer, audience and time claims before trusting permissions.
 - Resolve only the grant for the current service UUID.
-- Proposed service-level flags: `ACCESS = 1`, `ADMIN = 2`; additional flags may be defined by the owning service.
+- Service-level flags: `ACCESS = 1`, `ADMIN = 2`; additional flags may be defined by the owning service.
 - Protected service endpoints require ACCESS; administrative endpoints additionally require ADMIN or a more specific permission.
 - Map service-level bits to Spring Security authorities using a custom JWT authentication converter.
 - Enforce permissions through request matchers and/or method security (`@PreAuthorize`).

@@ -18,7 +18,9 @@
 | List/read/register/update services | MANAGE_SERVICES |
 | Read/change service-level grants | MANAGE_PERMISSIONS |
 | Resource grant operations | Authenticated service in own namespace |
-| Credential listing | TBD: owner and/or MANAGE_USERS |
+| Credential listing | owner and/or MANAGE_USERS |
+| List service-specific permission definitions | MANAGE_SERVICES or MANAGE_PERMISSIONS |
+| Register service-specific permission definition | MANAGE_SERVICES |
 
 - ACCESS bit indicates service access.
 - Default deny for protected operations.
