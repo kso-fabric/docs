@@ -12,9 +12,9 @@
 
 ## Process flow
 
-1. Authenticate caller; authorize administrative reads.
+1. Authenticate caller; authorize administrative reads according to [authorization](../authorization.md). Available services is self-service for authenticated enabled users.
 2. For available services, resolve current user.
-3. Query AS namespace grants with ACCESS bit set (proposed).
+3. Query AS namespace grants with ACCESS bit set.
 4. Return matching service metadata.
 
 ## Database operations
@@ -36,4 +36,4 @@
 
 ## Known limitations
 
-- No pagination; exact ACCESS flag and read policy TBD.
+- No pagination; administrative read policy remains proposed.

@@ -12,7 +12,7 @@
 
 ## Process flow
 
-1. Authenticate and authorize caller.
+1. Authenticate and authorize owner or MANAGE_USERS according to [authorization](../authorization.md).
 2. Load user and credential metadata.
 3. Return IDs and types only; never return credential values.
 
@@ -35,4 +35,4 @@
 
 ## Known limitations
 
-- Self-service versus administrative access TBD; PASSWORD only.
+- PASSWORD only.

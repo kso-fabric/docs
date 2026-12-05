@@ -29,12 +29,8 @@ flowchart TD
 - Account and initial credential creation are atomic.
 - Grant replacement is atomic within AS.
 - Resource creation/deletion and AS grant changes do not share a transaction.
-- AS stores opaque signed 32-bit masks; owning services evaluate effective permissions.
-- Service namespace is derived from authenticated identity, never from untrusted input.
+- See [data model](data-model.md) and [authorization](authorization.md).
 
-## Authentication
+## Security
 
-- Proposed: Authorization Code + PKCE for user-facing clients; JWT access tokens and JWKS.
-- Proposed: persistent OAuth2 authorizations and refresh token rotation.
-- Management API uses bearer JWT; resource grant endpoints use mutual TLS in OpenAPI 0.1.0.
-- Certificate mapping, client registration, token claims and lifetimes: TBD.
+- See [authentication](authentication.md), [JWT](jwt.md), [mTLS](mtls.md) and [token lifecycle](processes/token-lifecycle.md).

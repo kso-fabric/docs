@@ -15,8 +15,9 @@
 1. Authenticate user; authorize management operation.
 2. Resolve AS namespace UUID and target service UUID.
 3. Validate target service and user.
-4. Read, replace or remove grant keyed by AS UUID, target service UUID and user UUID.
-5. Return zero for absent grant on GET (proposed).
+4. For PUT, validate mask against defined common and registered service-specific bits. Zero removes the grant.
+5. Read, replace or remove grant keyed by AS UUID, target service UUID and user UUID.
+6. Return zero for absent grant on GET.
 
 ## Database operations
 
@@ -37,4 +38,4 @@
 
 ## Known limitations
 
-- AS flag definitions, zero handling for service grants and last-admin protection TBD.
+- Last administrator protection TBD. See [authorization](../authorization.md).

@@ -82,7 +82,7 @@ GET /oauth2/authorize?response_type=code&client_id=storage-gui&redirect_uri=<enc
 ### Token request
 
 ```http
-POST /oauth2/token HTTP/1.1
+POST /oauth2/token
 Content-Type: application/x-www-form-urlencoded
 
 grant_type=authorization_code&client_id=storage-gui&code=<code>&redirect_uri=<encoded-redirect-uri>&code_verifier=<verifier>
@@ -104,21 +104,7 @@ grant_type=authorization_code&client_id=storage-gui&code=<code>&redirect_uri=<en
 
 ## Fabric implementation
 
-- Require PKCE with `S256` for all Authorization Code clients.
-- Use Spring Authorization Server for server-side PKCE validation.
-- Use existing OAuth2/OIDC libraries on clients.
-- Android clients use the system browser and registered redirect URIs.
-- Public clients do not embed a client secret.
-
-```java
-ClientSettings.builder()
-        .requireProofKey(true)
-        .requireAuthorizationConsent(false)
-        .build();
-```
-
-- Disabling consent is intended only for trusted first-party Fabric clients.
-- Refresh token issuance for public clients requires separate implementation decisions; PKCE alone does not enable it.
+- See [authentication policy](../authentication.md) for Fabric-specific requirements.
 
 ## Error handling
 

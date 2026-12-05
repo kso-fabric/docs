@@ -4,23 +4,23 @@
 - Existing JWTs may remain valid until expiry after account or grant changes.
 - No distributed transaction between AS and resource-owning services.
 - AS is deployed as a single instance.
-- No offline authorization or permission caching.
-- Operations requiring AS authorization fail with 503 if AS is unavailable.
+- No offline authorization or permission caching planned for MVP.
 - No pagination in the current API contract.
 
 ## Open design decisions
 
-- OAuth2/OIDC client registration.
-- Login UI and authentication flow.
-- JWT claims and audiences.
-- Access and refresh token lifetimes.
+- OAuth2/OIDC client registration, login UI, web SPA versus BFF and session lifetime.
+- JWT claims, audiences, signing configuration and key rotation.
+- Access and refresh token lifetimes, refresh family lifetime, concurrency and lost-response handling.
 - Logout and token invalidation policy.
+- Public-client refresh issuance, reuse detection and persistence integration require verification.
 - mTLS enrollment, certificate mapping, rotation and proxy termination.
+- Bootstrap mechanism and secret provisioning.
 - Password policy and authentication rate limiting.
-- Last administrator protection.
-- Orphan resource grant cleanup.
-- Service deactivation.
-- Bulk service-grant listing.
+- Management authorization, privilege escalation and last administrator protection.
+- AS unavailability: proposed fail-closed 503 for required resource checks; confirmation pending.
+- Orphan resource grant cleanup, service deactivation and bulk service-grant listing.
+- Physical database schema and OAuth2 persistence.
 
 ## Outside MVP scope
 
@@ -35,7 +35,6 @@
 
 ## Verification scope
 
-- Documentation structure based on kso-fabric/docs/storage on main.
-- Management interfaces based on published openapi/as/0.1.0/openapi.yaml in the repository.
-- Process flows, persistence and authorization matrix are proposed designs, not observed implementation.
-- Review all TBD items before implementation; update documentation when decisions are finalized.
+- Management interfaces based on OpenAPI 0.1.0.
+- Process flows, persistence and authorization matrix are designs, not observed implementation.
+- Review remaining TBD items before implementing affected security behavior.

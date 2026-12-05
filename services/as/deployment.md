@@ -4,11 +4,11 @@
 
 - Planned: AS Master and PostgreSQL in separate containers on Fabric RPi.
 - Oracle Cloud Nginx gateway and WireGuard tunnel; RPi reverse proxy.
+- Nginx handles routing and TLS; no JWT parsing or authorization in the gateway.
 - Configure application and Liquibase database credentials separately.
 - Persist database and JWT signing keys; keep private keys outside source control.
 - Configure stable public issuer URI and trusted proxy headers.
-- Service certificate trust and identity mapping: TBD; do not trust arbitrary forwarded certificate headers.
-- Bootstrap first administrator and AS service identity through controlled database initialization.
+- See [mTLS](mtls.md) for service identity and [bootstrap](processes/bootstrap.md) for initialization.
 
 ## Deployment checks
 
