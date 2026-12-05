@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Fabric Authorization Server API
-  version: 0.1.0
+  version: 0.1.1
   description: Management API. OAuth2/OIDC protocol endpoints are provided separately by Spring Authorization Server.
 servers:
   - url: /as-api/v1
