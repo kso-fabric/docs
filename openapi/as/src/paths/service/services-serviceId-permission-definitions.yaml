@@ -1,0 +1,122 @@
+get:
+  tags:
+    - Service
+  operationId: listServicePermissionDefinitions
+  summary: List service-specific permission definitions
+  description: |
+    Requires MANAGE_SERVICES or MANAGE_PERMISSIONS in AS.
+    Requires ACCESS to AS.
+    Returns only registered service-specific permission definitions.
+  responses:
+    '200':
+      description: Success
+      content:
+        application/json:
+          schema:
+            type: array
+            items:
+              $ref: '../../components/schemas/service-permission.yaml#/ServicePermission'
+    '400':
+      description: Invalid request
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../../components/schemas/common.yaml#/Problem'
+    '401':
+      description: Authentication required
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../../components/schemas/common.yaml#/Problem'
+    '403':
+      description: Insufficient permission
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../../components/schemas/common.yaml#/Problem'
+    '404':
+      description: Service not found
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../../components/schemas/common.yaml#/Problem'
+    '503':
+      description: Service unavailable
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../../components/schemas/common.yaml#/Problem'
+  parameters:
+    - name: serviceId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+
+post:
+  tags:
+    - Service
+  operationId: createServicePermissionDefinition
+  summary: Register service-specific permission definition
+  description: |
+    Requires MANAGE_SERVICES in AS.
+    Requires ACCESS to AS.
+    Registered permission definitions are immutable.
+    Previously assigned bits must never be reassigned.
+  responses:
+    '201':
+      description: Created
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/schemas/service-permission.yaml#/ServicePermission'
+    '400':
+      description: Invalid request
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../../components/schemas/common.yaml#/Problem'
+    '401':
+      description: Authentication required
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../../components/schemas/common.yaml#/Problem'
+    '403':
+      description: Insufficient permission
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../../components/schemas/common.yaml#/Problem'
+    '404':
+      description: Service not found
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../../components/schemas/common.yaml#/Problem'
+    '409':
+      description: Permission bit or name already registered
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../../components/schemas/common.yaml#/Problem'
+    '503':
+      description: Service unavailable
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../../components/schemas/common.yaml#/Problem'
+  parameters:
+    - name: serviceId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: '../../components/schemas/service-permission.yaml#/ServicePermissionCreate'

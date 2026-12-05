@@ -37,6 +37,8 @@ paths:
     $ref: 'paths/resource-access/resources-resourceId-permissions.yaml'
   /permissions/query:
     $ref: 'paths/resource-access/permissions-query.yaml'
+  /services/{serviceId}/permission-definitions:
+    $ref: 'paths/service/services-serviceId-permission-definitions.yaml'
   /services/{serviceId}/permissions/{userId}:
     $ref: 'paths/resource-access/services-serviceId-permissions-userId.yaml'
 components:
@@ -68,6 +70,10 @@ components:
       $ref: 'components/schemas/resource-access.yaml#/ResourceAccess'
     PermissionQuery:
       $ref: 'components/schemas/resource-access.yaml#/PermissionQuery'
+    ServicePermission:
+      $ref: 'components/schemas/service-permission.yaml#/ServicePermission'
+    ServicePermissionCreate:
+      $ref: 'components/schemas/service-permission.yaml#/ServicePermissionCreate'
     PermissionResult:
       $ref: 'components/schemas/resource-access.yaml#/PermissionResult'
     Problem:
