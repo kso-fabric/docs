@@ -19,7 +19,7 @@
 
 ## Database operations
 
-- SELECT service and service_permission; INSERT service_permission for POST.
+- SELECT service and `service_permission`; INSERT `service_permission` for POST.
 
 ## Transaction boundaries
 

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-- Enforce endpoint permissions locally and resource permissions through AS.
+- Enforce endpoint permissions locally and resource permissions through `AS`.
 
 ## Authorization flow
 
@@ -35,9 +35,9 @@ sequenceDiagram
 ## Resource authorization
 
 1. Determine the resource and required permission from the requested operation.
-2. Query AS using the authenticated service identity and the user UUID from the validated JWT.
-3. AS derives the service namespace from the authenticated caller, never from an untrusted request parameter.
-4. AS returns the explicit permission mask; absent grant returns zero.
+2. Query `AS` using the authenticated service identity and the user UUID from the validated JWT.
+3. `AS` derives the service namespace from the authenticated caller, never from an untrusted request parameter.
+4. `AS` returns the explicit permission mask; absent grant returns zero.
 5. Resource-owning service combines the mask with its own visibility and permission rules.
 6. Execute the operation only if effective permissions allow it.
 
@@ -59,7 +59,7 @@ sequenceDiagram
 
 - 401: missing or invalid token on protected endpoint.
 - 403: insufficient permissions.
-- 503: AS unavailable when resource check is required; fail closed (proposed policy).
+- 503: `AS` unavailable when resource check is required; fail closed (proposed policy).
 
 ## Related policies
 

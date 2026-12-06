@@ -7,7 +7,7 @@ order: 20
 
 # Authorization Server
 
-- Scope: AS Master, proposed MVP design; implementation not verified.
+- Scope: `AS` Master, proposed MVP design; implementation not verified.
 - API contract: [OpenAPI 0.1.0](../../openapi/as/0.1.0/openapi.yaml).
 - OAuth2/OIDC protocol endpoints are separate from the Management API.
 - [Architecture](architecture.md)
@@ -44,4 +44,5 @@ order: 20
 
 ## Concepts
 
-- [PKCE](concepts/pkce.md)
+- [Authorization Server concepts](../../concepts/as/README.md)
+- [Common concepts](../../concepts/common/README.md)

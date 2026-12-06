@@ -2,7 +2,7 @@
 
 ## Purpose
 
-- Manage grants to registered services in AS namespace.
+- Manage grants to registered services in `AS` namespace.
 
 ## Interface
 
@@ -13,15 +13,15 @@
 ## Process flow
 
 1. Authenticate user; authorize management operation and enforce [management safeguards](../authorization.md).
-2. Resolve AS namespace UUID and target service UUID.
+2. Resolve `AS` namespace UUID and target service UUID.
 3. Validate target service and user.
 4. For PUT, validate mask against defined common and registered service-specific bits. Zero removes the grant.
-5. Read, replace or remove grant keyed by AS UUID, target service UUID and user UUID.
+5. Read, replace or remove grant keyed by `AS` UUID, target service UUID and user UUID.
 6. Return zero for absent grant on GET.
 
 ## Database operations
 
-- SELECT/INSERT/UPDATE/DELETE resource_access.
+- SELECT/INSERT/UPDATE/DELETE `resource_access`.
 
 ## File system operations
 

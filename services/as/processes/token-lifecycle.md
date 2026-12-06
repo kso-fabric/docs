@@ -16,7 +16,7 @@
 |---|---|---|
 | Format | Signed JWT | Opaque random token |
 | Default lifetime | 15 minutes | 30 days |
-| Recipient | Resource service | AS only |
+| Recipient | Resource service | `AS` only |
 | Validation | Local JWT validation | Persistent authorization state |
 | Reuse | Until expiry | Single use (rotation) |
 | Revocation | Normally effective at expiry | Immediate for subsequent refresh requests |
@@ -24,7 +24,7 @@
 - Refresh tokens are bound to the issuing OAuth2 client and authorization (device/session).
 - Refresh does not require the browser SSO cookie or user credentials.
 - Refresh uses `POST /oauth2/token` with `grant_type=refresh_token`, `refresh_token` and client identification/authentication as applicable.
-- AS reloads account status and current service grants before issuing each new JWT.
+- `AS` reloads account status and current service grants before issuing each new JWT.
 - Rotation issues a new refresh token and invalidates the previous one atomically.
 - Retain sufficient consumed-token state to detect reuse; revoke the affected token family on detected reuse.
 - Clients serialize refresh requests and replace stored tokens atomically; concurrent refresh is prohibited by clients; server enforces atomic single use.
@@ -58,7 +58,7 @@ sequenceDiagram
 - Revoke refresh tokens through the standard OAuth2 revocation endpoint where applicable.
 - Account deactivation and password change/reset revoke all user token families and terminate all SSO sessions; disabled accounts cannot authenticate.
 - Support independent authorization revocation per device/client without revoking unrelated sessions.
-- Local application logout clears its tokens/session; global SSO logout additionally terminates the AS session.
+- Local application logout clears its tokens/session; global SSO logout additionally terminates the `AS` session.
 - Local logout revokes the current token family; global logout terminates all user SSO sessions and revokes all user token families.
 - Previously issued JWTs may remain valid until expiry.
 - Device/session management UI and API are outside MVP.
@@ -81,3 +81,7 @@ sequenceDiagram
 
 - Public-client refresh issuance, reuse detection and concurrency handling require implementation and verification.
 - See [authentication policy](../authentication.md) for client storage and [JWT](../jwt.md) for access token validation.
+
+## Related concepts
+
+- [Refresh tokens and rotation](../../../concepts/as/refresh-tokens.md)

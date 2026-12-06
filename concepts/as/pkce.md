@@ -104,7 +104,7 @@ grant_type=authorization_code&client_id=storage-gui&code=<code>&redirect_uri=<en
 
 ## Fabric implementation
 
-- See [authentication policy](../authentication.md) for Fabric-specific requirements.
+- See [authentication policy](../../services/as/authentication.md) for Fabric-specific requirements.
 
 ## Error handling
 

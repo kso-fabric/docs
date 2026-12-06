@@ -10,7 +10,7 @@
 
 | Claim | Meaning |
 |---|---|
-| iss | AS issuer |
+| iss | `AS` issuer |
 | sub | User UUID |
 | aud | Intended resource services |
 | iat / exp | Issue and expiration timestamps |
@@ -49,4 +49,10 @@
 - Production target: non-exportable TPM 2.0 signing keys on Raspberry Pi; signing occurs in hardware.
 - Development alternative: PKCS#12. Abstract signing/key operations from storage provider.
 - TPM hardware, supported algorithm, JCA/PKCS#11 integration and recovery procedure require verification. Never silently fall back to software in production.
-- TPM failure may require new keys and reauthorization; TPM does not prevent misuse by a compromised AS.
+- TPM failure may require new keys and reauthorization; TPM does not prevent misuse by a compromised `AS`.
+
+## Related concepts
+
+- [JSON Web Token and JWKS](../../concepts/as/jwt.md)
+- [Signing key rotation](../../concepts/common/key-rotation.md)
+- [Trusted Platform Module](../../concepts/common/tpm.md)

@@ -12,7 +12,7 @@
 
 ## Process flow
 
-1. Authorize administrator (MANAGE_USERS).
+1. Authorize administrator (`MANAGE_USERS`).
 2. Validate input and uniqueness.
 3. Allocate user UUID; hash password using configured password encoder.
 4. Persist user and password credential atomically.

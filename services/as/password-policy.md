@@ -26,3 +26,7 @@
 - Account-based throttling can be abused to temporarily deny access to another user.
 - Counter/window implementation and cleanup to finalize.
 - See [token lifecycle](processes/token-lifecycle.md) for password change/reset revocation.
+
+## Related concepts
+
+- [Password hashing](../../concepts/as/password-hashing.md)

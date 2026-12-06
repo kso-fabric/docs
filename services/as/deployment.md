@@ -2,7 +2,7 @@
 
 ## Runtime
 
-- Planned: AS Master and PostgreSQL in separate containers on Fabric RPi.
+- Planned: `AS` Master and PostgreSQL in separate containers on Fabric RPi.
 - Oracle Cloud Nginx gateway and WireGuard tunnel; RPi reverse proxy.
 - Nginx handles routing and TLS; no JWT parsing or authorization in the gateway.
 - Configure application and Liquibase database credentials separately.

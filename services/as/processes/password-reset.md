@@ -12,7 +12,7 @@
 
 ## Process flow
 
-1. Authorize MANAGE_USERS and enforce [management safeguards](../authorization.md).
+1. Authorize `MANAGE_USERS` and enforce [management safeguards](../authorization.md).
 2. Load user; validate and hash replacement password.
 3. Replace password credential; revoke all user token families and SSO sessions.
 

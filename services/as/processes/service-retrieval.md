@@ -14,12 +14,12 @@
 
 1. Authenticate caller; authorize administrative reads according to [authorization](../authorization.md). Available services is self-service for authenticated enabled users.
 2. For available services, resolve current user.
-3. Query AS namespace grants with ACCESS bit set.
+3. Query `AS` namespace grants with `ACCESS` bit set.
 4. Return matching service metadata.
 
 ## Database operations
 
-- SELECT service and resource_access as applicable.
+- SELECT service and `resource_access` as applicable.
 
 ## File system operations
 

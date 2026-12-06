@@ -2,8 +2,8 @@
 
 - Design only; implementation and tests have not been verified.
 - Existing JWTs may remain valid until expiry after account or grant changes.
-- No distributed transaction between AS and resource-owning services.
-- Single AS instance; no offline authorization or permission caching in MVP.
+- No distributed transaction between `AS` and resource-owning services.
+- Single `AS` instance; no offline authorization or permission caching in MVP.
 - No pagination in current API contract.
 - Account-based throttling can temporarily deny legitimate login.
 - Strict refresh reuse detection can require reauthorization after lost responses.
@@ -17,7 +17,7 @@
 - mTLS listener configuration, CRL distribution/freshness and certificate renewal deployment.
 - Bootstrap marker, password classification/blocklist, throttling implementation and Argon2 benchmark.
 - Confirm live management authorization proposal; prevent indirect escalation via reactivation and concurrent mutations.
-- AS unavailability: proposed fail-closed 503 for required resource checks; confirmation pending.
+- `AS` unavailability: proposed fail-closed 503 for required resource checks; confirmation pending.
 - Orphan resource grant cleanup, service deactivation, bulk service-grant listing and physical schema.
 - Service-to-service delegation for background jobs.
 
@@ -25,9 +25,9 @@
 
 - OAuth2 client and session management API.
 - Additional credential types and proposed MFA (TOTP/WebAuthn).
-- Personal Access Tokens (PAT): restricted audiences and service-level permissions, expiry and individual revocation. Proposed effective permissions intersect owner grants with token restrictions after ADMIN expansion; validation mechanism TBD.
+- Personal Access Tokens (PAT): restricted audiences and service-level permissions, expiry and individual revocation. Proposed effective permissions intersect owner grants with token restrictions after `ADMIN` expansion; validation mechanism TBD.
 - Automated certificate enrollment through Deployment Manager.
-- Distributed AS architecture (AS Slave).
+- Distributed `AS` architecture (`AS` Slave).
 - Dedicated audit API.
 
 ## External dependencies
