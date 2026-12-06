@@ -21,6 +21,8 @@ Development is divided into incremental phases. Each component should remain ind
 - [x] Documentation portal
 - [x] Automated OpenAPI versioning
 - [x] Service Info library
+- [ ] Fabric CA
+- [ ] PKI Library
 - [ ] Centralized logging
 - [ ] Automated backups
 - [ ] Infrastructure monitoring
@@ -51,25 +53,33 @@ Centralized authentication and authorization.
 - [x] Service architecture
 - [x] Initial OpenAPI specification
 - [x] Initial database model
-- [ ] Authentication and authorization design
+- [x] Authentication and authorization design
   - [x] Service-level permissions
-  - [ ] JWT
-  - [ ] mTLS
-  - [ ] Bootstrap
-  - [ ] Password policy
-  - [ ] Token lifecycle
-  - [ ] OAuth2 clients and SSO
-  - [ ] Management authorization
+  - [x] JWT
+  - [x] mTLS
+  - [x] Bootstrap
+  - [x] Password policy
+  - [x] Token lifecycle
+  - [x] OAuth2 clients and SSO (remaining proposals documented)
+  - [x] Management authorization
 - [ ] Backend implementation
 - [ ] User management
 - [ ] Credential management
 - [ ] Service registration
 - [ ] JWT issuance and validation
+- [ ] Automatic signing key rotation
+- [ ] TPM signing integration
 - [ ] Token lifecycle management
 - [ ] Service-level authorization
 - [ ] Resource-level authorization
 - [ ] Service-to-service authentication
 - [ ] Integration with existing services
+- [ ] Next API contract revision (last-administrator conflict responses; verify permission-definition endpoints)
+
+### Future extensions (outside MVP)
+
+- [ ] Personal Access Tokens (PAT)
+- [ ] Multi-factor authentication (proposed)
 
 ## Phase 3 — Mizar Backend
 
@@ -126,6 +136,7 @@ Centralized service deployment, monitoring and diagnostics.
 - [ ] Centralized log collection
 - [ ] Kibana integration
 - [ ] Deployment management interface
+- [ ] Automated certificate enrollment and renewal
 
 ## Phase 7 — Mizar GUI
 

@@ -15,7 +15,7 @@
 1. Authorize administrator.
 2. Load user; validate supplied fields and uniqueness.
 3. Apply supplied changes.
-4. Persist changes; apply account disable policy if required.
+4. Enforce management safeguards; persist changes. On deactivation revoke all token families and SSO sessions.
 
 ## Database operations
 
@@ -27,7 +27,7 @@
 
 ## Transaction boundaries
 
-- Single database transaction for account changes.
+- Serialize invariant-affecting account changes and enforce last administrator invariant in the transaction.
 
 ## Error handling
 
@@ -36,4 +36,4 @@
 
 ## Known limitations
 
-- Token invalidation and last administrator protection TBD.
+- See [authorization](../authorization.md) and [token lifecycle](token-lifecycle.md).

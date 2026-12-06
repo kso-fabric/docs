@@ -11,7 +11,9 @@
 - Opening another application initiates its own authorization flow; an existing AS session avoids repeated credential entry.
 - Trusted first-party clients may skip consent where configured.
 - No shared authentication cookie across Fabric subdomains; no shared access token required.
-- AS session lifetime: proposed 7 days; idle and absolute limits TBD.
+- Spring Session JDBC with PostgreSQL; Liquibase-managed tables; sessions survive AS restart.
+- Proposed idle timeout: 7 days; configurable absolute timeout disabled by default (confirm).
+- Session activity on AS extends idle timeout; resource requests and token refresh do not.
 
 ## Client token storage
 
@@ -19,11 +21,15 @@
 - Android: access token in memory; refresh token encrypted at rest using an Android Keystore-backed key.
 - Android: register redirect URIs and validate authorization state; prefer verified app links where practical.
 - Web SPA: access token in memory; renew through the existing AS session and authorization flow when refresh tokens are not available.
-- Web BFF (alternative): store both tokens server-side; browser receives only a session cookie; enforce CSRF protection.
-- Web SPA versus BFF remains TBD. No custom cookie-based refresh endpoint assumed.
+- Web BFF is an alternative outside the proposed MVP SPA approach.
+- Web SPA without BFF is the proposed MVP approach. No custom cookie-based refresh endpoint assumed.
 - Public-client refresh token issuance and reuse detection require extensions beyond default Spring Authorization Server behavior; implementation must be verified.
 
 ## Open decisions
 
-- Client registration, login UI and web SPA versus BFF remain TBD.
+- Use persistent RegisteredClientRepository in PostgreSQL; proposed provisioning through deployment configuration, no client management API in MVP.
+- Each client has explicit redirect URIs, grant types, authentication method, allowed audiences and consent settings.
+- CLI: proposed public client with system browser, PKCE and loopback redirect.
+- Backend confidential clients and service delegation remain open.
+- Login UI and final confirmation of SPA/client provisioning and session timeouts remain open.
 - See [token lifecycle](processes/token-lifecycle.md) for refresh and logout.

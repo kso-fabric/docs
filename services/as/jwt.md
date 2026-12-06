@@ -1,26 +1,52 @@
 # JWT access tokens
 
-- Signed JWT access tokens; resource services validate locally using JWKS.
-- Signing algorithm, key size, header, audience selection and final lifetime: TBD.
-- Persist signing keys outside source control; see [deployment](deployment.md).
+- Issuer: `https://as.kso-fabric.cz`.
+- Access token lifetime: 15 minutes (configurable).
+- RS256, RSA 3072 preferred; verify TPM support before finalizing key size/algorithm.
+- Header: `alg`, `typ: at+jwt`, unique `kid`.
+- Public keys distributed through JWKS; private keys never published.
 
-## JWT claims
+## Claims
 
 | Claim | Meaning |
 |---|---|
 | iss | AS issuer |
 | sub | User UUID |
-| aud | Intended token recipients; not a permission grant |
+| aud | Intended resource services |
 | iat / exp | Issue and expiration timestamps |
-| services | Map of service UUIDs to service-level permission masks (proposed) |
+| jti | Unique token identifier |
+| client_id | OAuth2 client identifier |
+| services | Service UUID to signed int32 permission mask |
 
-- Resource-level permissions are not included in JWTs.
-- Audience selection: TBD. Proposed access token lifetime: 15 minutes.
-- Service-level grants are snapshots at token issuance; changes may not take effect until token expiry or refresh.
-- Refresh must reload current grants and verify account status.
+- Allowed audiences configured per OAuth2 client; one or multiple services.
+- Audience is independent of user grants and SSO session.
+- Include only grants for services in the token audience; missing grants evaluate to zero.
+- No username, email or resource-level permissions.
+- Reload current account status and grants on issuance and refresh.
+- Audience identifiers must map unambiguously to stable service UUIDs; exact representation to finalize during implementation.
 
 ## Validation
 
-- Validate signature, issuer, intended audience and time claims before trusting permissions.
-- See [authorization](authorization.md) for permission evaluation.
-- Key rotation policy: TBD.
+- Validate allowed algorithm, access-token type, key identifier, signature, issuer, audience, required claims and expiration; validate nbf if present.
+- Cache JWKS locally; refresh on unknown key with bounded retry/rate limiting.
+- Evaluate permissions only after validation; see [authorization](authorization.md).
+- Existing JWTs normally remain valid until expiry; no per-request blacklist.
+
+## Signing keys and rotation
+
+| Setting | Default |
+|---|---|
+| Rotation interval | 30 days |
+| Prepublication | 24 hours |
+| Retention after deactivation | 24 hours |
+| Rotation check | 1 hour and startup |
+
+- Intervals configurable; retention must cover maximum issued token lifetime and clock tolerance.
+- Exactly one active signing key; pending and retiring public keys are published in JWKS.
+- Generate pending key, publish, activate after prepublication, retire previous key, remove after retention.
+- Persist lifecycle metadata in PostgreSQL; rotation must survive restart and be idempotent.
+- Manual emergency rotation; compromised-key removal must account for cached JWKS.
+- Production target: non-exportable TPM 2.0 signing keys on Raspberry Pi; signing occurs in hardware.
+- Development alternative: PKCS#12. Abstract signing/key operations from storage provider.
+- TPM hardware, supported algorithm, JCA/PKCS#11 integration and recovery procedure require verification. Never silently fall back to software in production.
+- TPM failure may require new keys and reauthorization; TPM does not prevent misuse by a compromised AS.

@@ -12,7 +12,7 @@
 
 ## Process flow
 
-1. Authenticate user; authorize management operation.
+1. Authenticate user; authorize management operation and enforce [management safeguards](../authorization.md).
 2. Resolve AS namespace UUID and target service UUID.
 3. Validate target service and user.
 4. For PUT, validate mask against defined common and registered service-specific bits. Zero removes the grant.
@@ -29,13 +29,13 @@
 
 ## Transaction boundaries
 
-- Single transaction for mutation; read-only for GET.
+- Single transaction for mutation; serialize invariant-affecting changes; read-only for GET.
 
 ## Error handling
 
-- 400 invalid input; 404 unknown user or service; 403 insufficient permission.
+- 400 invalid input; 404 unknown user or service; 403 insufficient permission; 409 last administrator invariant violation.
 - Management API errors use Problem responses as defined by OpenAPI; 503 for service unavailability.
 
 ## Known limitations
 
-- Last administrator protection TBD. See [authorization](../authorization.md).
+- Last administrator protection is mandatory. See [authorization](../authorization.md).

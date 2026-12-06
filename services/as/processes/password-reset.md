@@ -12,9 +12,9 @@
 
 ## Process flow
 
-1. Authorize administrator (proposed MANAGE_USERS).
+1. Authorize MANAGE_USERS and enforce [management safeguards](../authorization.md).
 2. Load user; validate and hash replacement password.
-3. Replace password credential; apply token/session policy.
+3. Replace password credential; revoke all user token families and SSO sessions.
 
 ## Database operations
 
@@ -35,4 +35,4 @@
 
 ## Known limitations
 
-- Forced password change and token revocation TBD.
+- Forced password change TBD.

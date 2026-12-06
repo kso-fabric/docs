@@ -15,9 +15,10 @@ sequenceDiagram
     participant DB as AS database
     Client->>AS: Start authorization
     User->>AS: Submit credentials
-    AS->>DB: Verify account and load service grants
+    AS->>DB: Verify account
     AS-->>Client: Authorization code
     Client->>AS: Exchange code with PKCE verifier
+    AS->>DB: Verify account and load current service grants
     AS-->>Client: Access token and optional refresh token
     Client->>Service: Request with Bearer JWT
     Service->>Service: Validate signature, issuer, audience and expiry

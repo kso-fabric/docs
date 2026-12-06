@@ -17,6 +17,7 @@ order: 20
 - [mTLS](mtls.md)
 - [Password policy](password-policy.md)
 - [Data model](data-model.md)
+- [Security persistence](persistence.md)
 - [Configuration and deployment](deployment.md)
 - [Known limitations](limitations.md)
 

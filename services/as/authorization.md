@@ -9,9 +9,9 @@
 - AS does not interpret resource permission bits of other services.
 - AS namespace is reserved for AS-managed service-level grants.
 
-## Proposed management permissions
+## Management permissions
 
-| Operation | Required authority (proposal) |
+| Operation | Required authority |
 |---|---|
 | Current user profile, own password, available services | Authenticated enabled user |
 | List/read other users, create/update user, reset password | MANAGE_USERS |
@@ -23,7 +23,7 @@
 | Register service-specific permission definition | MANAGE_SERVICES |
 
 - Management operations require ACCESS to AS unless explicitly exempted by endpoint policy.
-- Last administrator protection and privilege escalation policy: TBD.
+- See management safeguards below.
 
 ## Numeric flag assignments
 
@@ -76,3 +76,15 @@
 - Public or authenticated-only endpoints may explicitly bypass service grant requirements (e.g. Storage PUBLIC and INTERNAL).
 - AS interprets its own flags; other services interpret their respective masks.
 - See [authorization flow](processes/authorization-flow.md).
+
+## Management safeguards
+
+- Users cannot modify their own service-level grants.
+- For AS grants, a caller cannot grant or remove permissions they do not effectively possess; evaluate changes to effective permissions, including ADMIN implications.
+- Only an AS administrator may grant or remove AS ADMIN.
+- MANAGE_PERMISSIONS permits management of all registered flags in other services, subject to the self-modification prohibition.
+- MANAGE_USERS cannot reset passwords or deactivate AS administrators unless caller is also an AS administrator.
+- Always retain at least one enabled user with both ACCESS and ADMIN in AS.
+- Reject invariant violations with 409 Conflict; serialize relevant mutations and check invariant within the transaction.
+- Proposed additional safeguard: recheck current caller status and grants in the database for sensitive management operations; confirmation pending.
+- Implementation must address indirect escalation via account reactivation and concurrent grant changes before enabling delegated administration.

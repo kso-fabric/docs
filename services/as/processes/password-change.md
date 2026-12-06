@@ -15,7 +15,7 @@
 1. Resolve authenticated user.
 2. Verify current password against stored hash.
 3. Validate and hash new password.
-4. Replace password credential; apply token/session policy.
+4. Replace password credential; revoke all user token families and SSO sessions.
 
 ## Database operations
 
@@ -36,4 +36,4 @@
 
 ## Known limitations
 
-- Exact wrong-password status and token revocation policy TBD.
+- Exact wrong-password status TBD.
