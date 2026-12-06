@@ -7,7 +7,7 @@ mkdir -p dist
 
 cp index.html dist/
 
-for directory in assets openapi services libraries infrastructure; do
+for directory in assets openapi services libraries infrastructure concepts; do
     if [ -d "$directory" ]; then
         cp -r "$directory" dist/
     fi
