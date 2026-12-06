@@ -22,6 +22,7 @@
 
 ## Fabric implementation
 
+- See [JWKS](jwks.md) for key publication and selection.
 - [JWT policy](../../services/as/jwt.md); [Key rotation](../common/key-rotation.md).
 
 ## References

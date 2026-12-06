@@ -24,7 +24,11 @@
 ## Outside MVP scope
 
 - OAuth2 client and session management API.
-- Additional credential types and proposed MFA (TOTP/WebAuthn).
+- Key-based user authentication (`PUBLIC_KEY` or `CERTIFICATE`) for automation, planned before PAT; exact protocol TBD. Credentials authenticate the user and initially inherit current user permissions; use dedicated least-privilege accounts for scripts.
+- Prefer standardized proof-of-possession mechanisms; OAuth2 client authentication alone does not establish user identity.
+- Individual credential revocation and token/session invalidation policy TBD.
+- Proposed MFA (TOTP/WebAuthn).
+- Future online [Fabric CA](../../infrastructure/ca/README.md) with user certificate enrollment and AS credential registration.
 - Personal Access Tokens (PAT): restricted audiences and service-level permissions, expiry and individual revocation. Proposed effective permissions intersect owner grants with token restrictions after `ADMIN` expansion; validation mechanism TBD.
 - Automated certificate enrollment through Deployment Manager.
 - Distributed `AS` architecture (`AS` Slave).

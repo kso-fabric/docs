@@ -78,7 +78,9 @@ Centralized authentication and authorization.
 
 ### Future extensions (outside MVP)
 
+- [ ] Key-based user credentials for automation (public key / certificate; protocol TBD)
 - [ ] Personal Access Tokens (PAT)
+- [ ] Online Fabric CA Service (proposed): user certificate enrollment, GUI/CLI and AS credential integration
 - [ ] Multi-factor authentication (proposed)
 
 ## Phase 3 — Mizar Backend

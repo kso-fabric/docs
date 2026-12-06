@@ -12,6 +12,7 @@ order: 20
 - OAuth2/OIDC protocol endpoints are separate from the Management API.
 - [Architecture](architecture.md)
 - [Authentication policy](authentication.md)
+- [OAuth2 and OIDC endpoints](oauth2-endpoints.md)
 - [Authorization](authorization.md)
 - [JWT](jwt.md)
 - [mTLS](mtls.md)

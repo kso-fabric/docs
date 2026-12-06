@@ -22,6 +22,7 @@
 
 ## Fabric implementation
 
+- See [OIDC](oidc.md) for identity and discovery.
 - [Authentication policy](../../services/as/authentication.md); [PKCE](pkce.md).
 
 ## References

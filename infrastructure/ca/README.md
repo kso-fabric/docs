@@ -26,3 +26,14 @@ order: 40
 - [X.509 certificates](../../concepts/common/x509.md)
 - [Certificate Signing Request](../../concepts/common/csr.md)
 - [Certificate Revocation List](../../concepts/common/crl.md)
+
+## Future extension — CA Service (outside MVP)
+
+- Proposed online issuing service with GUI and CLI; keep root CA offline and preserve independent bootstrap/recovery.
+- Generate or import private keys locally; submit only signed CSRs, never private keys.
+- Authenticate requester and authorize enrollment; verify CSR signature and derive identity from trusted account data, not untrusted CSR fields.
+- Separate user and service certificate profiles and preferably issuing CAs; proposed user SAN URI: `urn:fabric:user:<user-uuid>`.
+- User certificates must never authenticate as backend services.
+- Return issued certificate to requester and optionally register it as an AS credential through a narrowly authorized integration.
+- Define issuance approval, renewal, revocation, audit, credential binding and failure recovery before implementation.
+- Avoid circular dependency between CA enrollment and AS service authentication.
