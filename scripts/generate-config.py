@@ -4,7 +4,7 @@ import re
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-CATEGORIES = ('services', 'libraries', 'infrastructure')
+CATEGORIES = ('services', 'libraries', 'infrastructure', 'concepts')
 ICONS = {'database': '▤', 'shield': '◇', 'bell': '◉', 'stars': '✧', 'code': '⌘', 'server': '▣'}
 
 
@@ -74,6 +74,8 @@ def main():
             if not readme.is_file() or readme.suffix.lower() != '.md':
                 continue
             identifier = path.name if path.is_dir() else path.stem
+            if category == 'concepts':
+                identifier = f'concepts-{identifier}'
             if identifier in seen:
                 raise ValueError(f'Duplicate or reserved ID: {identifier}')
             seen.add(identifier)
