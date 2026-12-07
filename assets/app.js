@@ -1,4 +1,4 @@
-const groups = window.FABRIC_DOCS, items = groups.flatMap(g => g.items), content = document.querySelector('#content'),
+const groups = window.FABRIC_DOCS, items = groups.flatMap(g => [...g.items, ...(g.categories || []).flatMap(c => c.children)]), content = document.querySelector('#content'),
     sidebar = document.querySelector('#sidebar');
 const esc = s => String(s ?? '').replace(/[&<>"']/g,
                                          c => ({
@@ -9,8 +9,6 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g,
                                              "'": '&#39;'
                                          }[c]));
 const route = (id, mode = 'docs') => `#/${id}${mode === 'api' ? '/api' : ''}`;
-sidebar.innerHTML = groups.map(g => `<section><h2>${esc(g.group)}</h2>${g.items.map(i => `<a data-id="${esc(i.id)}" href="${i.id === 'home' ? '#/' : route(
-    i.id)}">${esc(i.name)}</a>`).join('')}</section>`).join('');
 const root = new URL('.', document.baseURI);
 const markdownRoute = (url) => '#/doc/' + url.pathname.slice(root.pathname.length) + (url.hash ? '?anchor=' + encodeURIComponent(
     url.hash.slice(1)) : '');
@@ -31,21 +29,52 @@ function docLink(path) {
     return markdownRoute(new URL(path, root));
 }
 
-function branch(nodes) {
-    return nodes.map(n => n.children ? `<details><summary>${esc(n.name)}</summary><div class="tree-children">${branch(n.children)}</div></details>` : `<a data-path="${esc(
-        n.path)}" href="${esc(docLink(n.path))}">${esc(n.name)}</a>`).join('');
+function folder(name, href, children) {
+    return `<div class="nav-folder"><div class="nav-row"><button class="nav-toggle" aria-expanded="false" aria-label="Toggle ${esc(name)}">▸</button>${href ? `<a href="${esc(href)}">${esc(name)}</a>` : `<span>${esc(name)}</span>`}</div><div class="tree-children" hidden>${children}</div></div>`;
 }
-
-for (const item of items) {
-    if (!tree[item.id]?.length) continue;
-    const link = [...sidebar.querySelectorAll('a')].find(a => a.dataset.id === item.id);
-    if (!link) continue;
-    const details = document.createElement('details');
-    details.className = 'service-tree';
-    details.innerHTML = `<summary>${esc(item.name)}</summary><div class="tree-children"><a data-id="${esc(item.id)}" href="${route(
-        item.id)}">Overview</a>${branch(tree[item.id])}${item.openapi ? `<a href="${route(item.id,
-                                                                                          'api')}">OpenAPI</a>` : ''}</div>`;
-    link.replaceWith(details);
+function branch(nodes) {
+    return nodes.map(n => n.children ? folder(n.name, null, branch(n.children)) : `<a href="${esc(docLink(n.path))}">${esc(n.name)}</a>`).join('');
+}
+function navItem(i) {
+    const href = i.id === 'home' ? '#/' : route(i.id);
+    const children = branch(tree[i.id] || []) + (i.openapi ? `<a href="${route(i.id,'api')}">OpenAPI</a>` : '');
+    return children ? folder(i.name, href, children) : `<a href="${href}">${esc(i.name)}</a>`;
+}
+sidebar.innerHTML = groups.map(g => `
+    <section>
+        <h2>${esc(g.group)}</h2>
+        ${g.items.map(navItem).join('')}
+        ${(g.categories || []).map(c =>
+            folder(
+                c.name,
+                null,
+                c.children.map(navItem).join('')
+            )
+        ).join('')}
+    </section>
+`).join('');
+function expand(folder, open) {
+    const button = folder.querySelector(':scope > .nav-row > button');
+    button.setAttribute('aria-expanded', String(open)); button.textContent = open ? '▾' : '▸';
+    folder.querySelector(':scope > .tree-children').hidden = !open;
+}
+sidebar.addEventListener('click', e => {
+    const button = e.target.closest('.nav-toggle');
+    if (button) expand(button.closest('.nav-folder'), button.getAttribute('aria-expanded') !== 'true');
+});
+function breadcrumbs(item, owner, id, mode) {
+    const group = groups.find(g => g.items.includes(owner || item) || (g.categories || []).some(c => c.children.includes(owner || item)));
+    if (!group) return '';
+    const crumbs = [{name:group.group, href:group.group === 'Libraries' ? route('libraries-overview') : '#/'}];
+    const category = (group.categories || []).find(c => c.children.includes(owner || item));
+    if (category) crumbs.push({name:category.name,href:docLink('libraries/README.md')+'?anchor='+encodeURIComponent(category.anchor)});
+    if (owner && id === 'doc' && new URL(owner.markdown,root).pathname !== new URL(item.markdown,root).pathname) {
+        crumbs.push({name:owner.name,href:route(owner.id)});
+        const find = (nodes) => { for (const n of nodes) { if(n.path && new URL(n.path,root).pathname === new URL(item.markdown,root).pathname) return [n]; if(n.children) { const result=find(n.children); if(result) return [n,...result]; } } };
+        const nodes=find(tree[owner.id] || []) || [];
+        nodes.forEach((n,i)=>crumbs.push({name:n.name,href:i===nodes.length-1?null:route(owner.id)}));
+    } else { crumbs.push({name:item.name,href:mode==='api'?route(item.id):null}); if(mode==='api') crumbs.push({name:'OpenAPI'}); }
+    return `<nav class="breadcrumbs">${crumbs.map((c,i)=>i===crumbs.length-1?`<span>${esc(c.name)}</span>`:`<a href="${esc(c.href)}">${esc(c.name)}</a>`).join('<span class="crumb-separator"> / </span>')}</nav>`;
 }
 
 function stripFrontMatter(markdown) {
@@ -106,20 +135,14 @@ async function render() {
             content.textContent = 'Invalid document path.';
             return;
         }
-        owner = items.find(i => i.markdown && url.pathname.startsWith(new URL('.',
-                                                                              new URL(i.markdown,
-                                                                                      root)).pathname) && i.markdown.includes(
-            '/'));
+        owner = items.filter(i => i.markdown && i.markdown.includes('/') && url.pathname.startsWith(new URL('.',new URL(i.markdown,root)).pathname)).sort((a,b)=>b.markdown.length-a.markdown.length)[0];
         item = {...owner, id: owner?.id || 'document', name: owner?.name || 'Documentation', markdown: url.href};
     }
-    sidebar.querySelectorAll('a').forEach(a => a.classList.toggle('active', a.dataset.id === item?.id));
-    sidebar.querySelectorAll('a[data-path]').forEach(a => {
-        const active = id === 'doc' && new URL(a.dataset.path, root).pathname === new URL(item.markdown, root).pathname;
-        a.classList.toggle('active', active);
-        if (active) for (let p = a.parentElement; p && p !== sidebar; p = p.parentElement) if (p.tagName === 'DETAILS') p.open = true;
-    });
-    sidebar.querySelectorAll('.service-tree').forEach(d => {
-        if (d.querySelector('a.active')) d.open = true;
+    const activeHref = id === 'doc' && owner && new URL(owner.markdown,root).pathname === new URL(item.markdown,root).pathname ? route(owner.id) : id === 'doc' ? docLink(item.markdown) : route(item?.id || 'home',mode);
+    sidebar.querySelectorAll('a').forEach(a => {
+        const active = a.getAttribute('href') === activeHref || (item?.id === 'home' && a.getAttribute('href') === '#/');
+        a.classList.toggle('active',active);
+        if(active) for(let p=a.parentElement;p && p!==sidebar;p=p.parentElement) if(p.classList.contains('nav-folder')) expand(p,true);
     });
     sidebar.classList.remove('open');
     if (!item) {
@@ -130,11 +153,7 @@ async function render() {
         home();
         return;
     }
-    content.innerHTML = `${id === 'doc' ? `<nav class="breadcrumbs"><a href="${esc(parentLink(new URL(item.markdown,
-                                                                                                      root),
-                                                                                              owner))}">← Back to overview</a><span> / ${esc(
-        new URL(item.markdown,
-                root).pathname.split('/').slice(-2).join('/'))}</span></nav>` : ''}<div class="eyebrow">FABRIC / ${esc(
+    content.innerHTML = `${breadcrumbs(item, owner, id, mode)}<div class="eyebrow">FABRIC / ${esc(
         item.name.toUpperCase())}</div><h1>${esc(item.name)}</h1><nav class="tabs"><a class="${mode !== 'api' ? 'selected' : ''}" href="${route(
         item.id)}">Documentation</a>${item.openapi ? `<a class="${mode === 'api' ? 'selected' : ''}" href="${route(item.id,
                                                                                                                    'api')}">OpenAPI</a>` : ''}</nav><div id="document"></div>`;

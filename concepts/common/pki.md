@@ -22,7 +22,7 @@
 
 ## Fabric implementation
 
-- [Fabric CA](../../infrastructure/ca/README.md); [PKI library](../../libraries/pki/README.md).
+- [Fabric CA](../../infrastructure/ca/README.md); [PKI library](../../libraries/java/pki/README.md).
 
 ## References
 

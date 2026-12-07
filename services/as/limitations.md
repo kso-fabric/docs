@@ -36,8 +36,8 @@
 
 ## External dependencies
 
-- [Service Info](../../libraries/service-info/README.md).
-- [Fabric CA](../../infrastructure/ca/README.md) and [PKI Library](../../libraries/pki/README.md).
+- [Service Info](../../libraries/java/service-info/README.md).
+- [Fabric CA](../../infrastructure/ca/README.md) and [PKI Library](../../libraries/java/pki/README.md).
 
 ## Verification scope
 

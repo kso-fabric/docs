@@ -56,6 +56,12 @@ jobs:
       - name: Bundle OpenAPI contracts
         run: bash scripts/bundle-openapi.sh
 
+      - name: Generate library catalog
+        env:
+          PACKAGES_READ_TOKEN: ${{ secrets.PACKAGES_READ_TOKEN }}
+          PACKAGES_READ_USER: ${{ vars.PACKAGES_READ_USER }}
+        run: python scripts/generate-libraries.py
+
       - name: Generate documentation configuration
         run: python scripts/generate-config.py
 

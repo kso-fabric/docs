@@ -42,7 +42,7 @@ def scan(folder, skip_readme=False):
                 nodes.append(dict(name=title(path), children=children))
         elif path.suffix.lower() == '.md' and not (skip_readme and path.name.lower() == 'readme.md'):
             nodes.append(dict(name=title(path), path=relative(path)))
-    return nodes
+    return sorted(nodes, key=lambda n: (not bool(n.get("children")), n["name"].casefold()))
 
 
 def api_config(identifier):
@@ -67,6 +67,28 @@ def main():
     tree = {}
     for category in CATEGORIES:
         entries = []
+        if category == 'libraries':
+            catalog = dict(id='libraries-overview', name='Overview', markdown='libraries/README.md')
+            if catalog['id'] in seen:
+                raise ValueError('Duplicate library catalog ID')
+            seen.add(catalog['id'])
+            technologies = []
+            for tech in sorted((ROOT / category).iterdir()):
+                if not tech.is_dir() or tech.is_symlink(): continue
+                libraries = []
+                for readme in sorted(tech.glob('*/README.md')):
+                    identifier = f'library-{tech.name}-{readme.parent.name}'
+                    if identifier in seen: raise ValueError(f'Duplicate ID: {identifier}')
+                    seen.add(identifier)
+                    metadata, _ = read_document(readme)
+                    item = dict(id=identifier, name=title(readme), markdown=relative(readme), description=metadata.get('description', ''))
+                    tree[identifier] = scan(readme.parent, True)
+                    libraries.append(item)
+                if libraries:
+                    name = {'java':'Java','npm':'npm','dotnet':'.NET'}.get(tech.name, tech.name.title())
+                    technologies.append(dict(name=name, anchor=re.sub(r'[^\w\s_-]', '', name.lower()).replace(' ', '-'), children=sorted(libraries,key=lambda i:(not bool(tree[i['id']]),i['name'].casefold()))))
+            groups.append(dict(group='Libraries', items=[catalog], categories=technologies))
+            continue
         for path in sorted((ROOT / category).glob('*')):
             if path.name.startswith('.') or path.is_symlink():
                 continue

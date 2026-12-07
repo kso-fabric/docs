@@ -3,6 +3,12 @@ name: Service Info
 description: Build metadata and service information
 icon: code
 order: 10
+package:
+  registry: github-packages
+  type: maven
+  repository: kso-fabric/lib-service-info
+  group-id: cz.kso.fabric
+  artifact-id: service-info-parent
 ---
 
 # Service Info

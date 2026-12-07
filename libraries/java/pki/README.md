@@ -3,6 +3,8 @@ name: PKI Library
 description: Service key and CSR generation
 icon: key
 order: 20
+package:
+  status: unreleased
 ---
 
 # PKI Library
@@ -15,10 +17,10 @@ order: 20
 - Proposed additional scope: certificate import, keystore/truststore handling and expiry checks.
 - Verify returned certificate matches generated key and intended identity before use.
 - Manual CSR/certificate transfer in MVP; automated provisioning later.
-- See [Fabric CA](../../infrastructure/ca/README.md).
+- See [Fabric CA](../../../infrastructure/ca/README.md).
 
 ## Related concepts
 
-- [Public Key Infrastructure](../../concepts/common/pki.md)
-- [Certificate Signing Request](../../concepts/common/csr.md)
-- [X.509 certificates](../../concepts/common/x509.md)
+- [Public Key Infrastructure](../../../concepts/common/pki.md)
+- [Certificate Signing Request](../../../concepts/common/csr.md)
+- [X.509 certificates](../../../concepts/common/x509.md)

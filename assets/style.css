@@ -390,3 +390,27 @@ article p {
     border-color: #ef5555;
     outline: none;
 }
+
+/* Navigation */
+aside a { border-left: 0; border-radius: 6px; }
+aside a.active { background: #35272e; color: var(--red); }
+.nav-row { display: flex; align-items: center; gap: 2px; }
+.nav-row a { flex: 1; min-width: 0; padding-left: 6px; overflow-wrap: anywhere; }
+.nav-row span { padding: 7px 6px; }
+.nav-toggle { background: none; border: 0; color: var(--text); cursor: pointer; padding: 6px; font-size: 13px; }
+.nav-folder > .tree-children[hidden] { display: none; }
+.crumb-separator { color: var(--muted); white-space: pre; }
+.nav-row > span {
+    flex: 1;
+    padding: 7px 12px;
+    color: var(--text);
+    cursor: default;
+    overflow-wrap: anywhere;
+}
+.tree-label {
+    display: block;
+    padding: 7px 12px;
+    color: var(--text);
+    cursor: default;
+    overflow-wrap: anywhere;
+}
