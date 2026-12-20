@@ -1,0 +1,8 @@
+DryRun:
+  name: dryRun
+  in: query
+  required: false
+  schema:
+    type: boolean
+    default: true
+  description: Defaults to validation only. Explicit false commits to an empty collection.

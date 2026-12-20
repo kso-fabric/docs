@@ -1,0 +1,62 @@
+get:
+  tags:
+    - Ruler
+  operationId: listRulers
+  summary: List rulers
+  description: Order by name, then id. Search matches name.
+  parameters:
+    - $ref: ../../components/parameters/common.yaml#/PeriodId
+    - $ref: ../../components/parameters/common.yaml#/Search
+  responses:
+    '200':
+      description: Success
+      content:
+        application/json:
+          schema:
+            type: array
+            items:
+              $ref: ../../components/schemas/ruler.yaml#/Ruler
+    '400':
+      $ref: ../../components/responses/common.yaml#/BadRequest
+    '401':
+      $ref: ../../components/responses/common.yaml#/Unauthorized
+    '403':
+      $ref: ../../components/responses/common.yaml#/Forbidden
+    '503':
+      $ref: ../../components/responses/common.yaml#/Unavailable
+post:
+  tags:
+    - Ruler
+  operationId: createRuler
+  summary: Create ruler
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../components/schemas/ruler.yaml#/RulerCreate
+  responses:
+    '201':
+      description: Created
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/ruler.yaml#/Ruler
+      headers:
+        Location:
+          description: URL of created resource.
+          schema:
+            type: string
+            format: uri-reference
+    '400':
+      $ref: ../../components/responses/common.yaml#/BadRequest
+    '401':
+      $ref: ../../components/responses/common.yaml#/Unauthorized
+    '403':
+      $ref: ../../components/responses/common.yaml#/Forbidden
+    '404':
+      $ref: ../../components/responses/common.yaml#/NotFound
+    '409':
+      $ref: ../../components/responses/common.yaml#/Conflict
+    '503':
+      $ref: ../../components/responses/common.yaml#/Unavailable

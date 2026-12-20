@@ -1,0 +1,129 @@
+RulerCreate:
+  type: object
+  additionalProperties: false
+  properties:
+    periodId:
+      type: string
+      description: Historical period containing this issuer.
+      format: uuid
+    name:
+      type: string
+      description: Issuer or ruler name.
+      maxLength: 250
+      minLength: 1
+    lifeSpan:
+      type:
+        - string
+        - 'null'
+      description: Historical life dates or descriptive text.
+      maxLength: 1000
+    reign:
+      type:
+        - string
+        - 'null'
+      description: Historical reign or descriptive text.
+      maxLength: 1000
+    monetaryReform:
+      type:
+        - string
+        - 'null'
+      description: Default monetary reform or ordinance.
+      maxLength: 1000
+  required:
+    - periodId
+    - name
+RulerUpdate:
+  type: object
+  additionalProperties: false
+  properties:
+    periodId:
+      type: string
+      description: Historical period containing this issuer.
+      format: uuid
+    name:
+      type: string
+      description: Issuer or ruler name.
+      maxLength: 250
+      minLength: 1
+    lifeSpan:
+      type:
+        - string
+        - 'null'
+      description: Historical life dates or descriptive text.
+      maxLength: 1000
+    reign:
+      type:
+        - string
+        - 'null'
+      description: Historical reign or descriptive text.
+      maxLength: 1000
+    monetaryReform:
+      type:
+        - string
+        - 'null'
+      description: Default monetary reform or ordinance.
+      maxLength: 1000
+  required:
+    - periodId
+    - name
+  description: Full replacement of editable fields; omitted optional fields are cleared to null. Server-managed fields are
+    not accepted.
+Ruler:
+  type: object
+  additionalProperties: false
+  properties:
+    id:
+      type: string
+      description: Server-assigned UUID.
+      format: uuid
+    periodId:
+      type: string
+      description: Historical period containing this issuer.
+      format: uuid
+    name:
+      type: string
+      description: Issuer or ruler name.
+      maxLength: 250
+      minLength: 1
+    lifeSpan:
+      type:
+        - string
+        - 'null'
+      description: Historical life dates or descriptive text.
+      maxLength: 1000
+    reign:
+      type:
+        - string
+        - 'null'
+      description: Historical reign or descriptive text.
+      maxLength: 1000
+    monetaryReform:
+      type:
+        - string
+        - 'null'
+      description: Default monetary reform or ordinance.
+      maxLength: 1000
+    portraitFileId:
+      type:
+        - string
+        - 'null'
+      description: Storage file UUID for ruler portrait.
+      format: uuid
+    createdAt:
+      type: string
+      description: Creation timestamp (UTC).
+      format: date-time
+    updatedAt:
+      type: string
+      description: Last successful modification timestamp (UTC).
+      format: date-time
+  required:
+    - id
+    - periodId
+    - name
+    - lifeSpan
+    - reign
+    - monetaryReform
+    - portraitFileId
+    - createdAt
+    - updatedAt

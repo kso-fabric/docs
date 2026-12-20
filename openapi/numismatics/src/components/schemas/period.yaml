@@ -1,0 +1,138 @@
+PeriodCreate:
+  type: object
+  additionalProperties: false
+  properties:
+    name:
+      type: string
+      description: Historical period name.
+      maxLength: 250
+      minLength: 1
+    shortName:
+      type:
+        - string
+        - 'null'
+      description: Navigation label.
+      maxLength: 250
+    defaultMint:
+      type:
+        - string
+        - 'null'
+      description: UI suggestion; not a constraint.
+      maxLength: 250
+    defaultMetal:
+      anyOf:
+        - $ref: common.yaml#/Metal
+        - type: 'null'
+    order:
+      type: integer
+      format: int64
+      minimum: 0
+      description: Non-negative display order. Ties are ordered by id.
+    legacyKey:
+      type:
+        - string
+        - 'null'
+      description: Original sheet key; nullable for newly created periods.
+      maxLength: 100
+  required:
+    - name
+    - order
+PeriodUpdate:
+  type: object
+  additionalProperties: false
+  properties:
+    name:
+      type: string
+      description: Historical period name.
+      maxLength: 250
+      minLength: 1
+    shortName:
+      type:
+        - string
+        - 'null'
+      description: Navigation label.
+      maxLength: 250
+    defaultMint:
+      type:
+        - string
+        - 'null'
+      description: UI suggestion; not a constraint.
+      maxLength: 250
+    defaultMetal:
+      anyOf:
+        - $ref: common.yaml#/Metal
+        - type: 'null'
+    order:
+      type: integer
+      format: int64
+      minimum: 0
+      description: Non-negative display order. Ties are ordered by id.
+    legacyKey:
+      type:
+        - string
+        - 'null'
+      description: Original sheet key; nullable for newly created periods.
+      maxLength: 100
+  required:
+    - name
+    - order
+  description: Full replacement of editable fields; omitted optional fields are cleared to null. Server-managed fields are
+    not accepted.
+Period:
+  type: object
+  additionalProperties: false
+  properties:
+    id:
+      type: string
+      description: Server-assigned UUID.
+      format: uuid
+    name:
+      type: string
+      description: Historical period name.
+      maxLength: 250
+      minLength: 1
+    shortName:
+      type:
+        - string
+        - 'null'
+      description: Navigation label.
+      maxLength: 250
+    defaultMint:
+      type:
+        - string
+        - 'null'
+      description: UI suggestion; not a constraint.
+      maxLength: 250
+    defaultMetal:
+      anyOf:
+        - $ref: common.yaml#/Metal
+        - type: 'null'
+    order:
+      type: integer
+      format: int64
+      minimum: 0
+      description: Non-negative display order. Ties are ordered by id.
+    legacyKey:
+      type:
+        - string
+        - 'null'
+      description: Original sheet key; nullable for newly created periods.
+      maxLength: 100
+    createdAt:
+      type: string
+      description: Creation timestamp (UTC).
+      format: date-time
+    updatedAt:
+      type: string
+      description: Last successful modification timestamp (UTC).
+      format: date-time
+  required:
+    - id
+    - name
+    - shortName
+    - defaultMint
+    - defaultMetal
+    - order
+    - legacyKey
+    - createdAt
+    - updatedAt

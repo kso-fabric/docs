@@ -1,0 +1,80 @@
+Id:
+  name: id
+  in: path
+  required: true
+  schema:
+    type: string
+    format: uuid
+PeriodId:
+  name: periodId
+  in: query
+  required: false
+  schema:
+    type: string
+    format: uuid
+RulerId:
+  name: rulerId
+  in: query
+  required: false
+  schema:
+    type: string
+    format: uuid
+Search:
+  name: search
+  in: query
+  required: false
+  schema:
+    type: string
+    maxLength: 250
+  description: Case-insensitive substring search.
+Page:
+  name: page
+  in: query
+  required: false
+  schema:
+    type: integer
+    minimum: 0
+    default: 0
+Size:
+  name: size
+  in: query
+  required: false
+  schema:
+    type: integer
+    minimum: 1
+    maximum: 200
+    default: 50
+Sort:
+  name: sort
+  in: query
+  required: false
+  schema:
+    type: string
+    enum:
+      - inventoryNumber
+      - rulerName
+      - denomination
+      - mintYear
+      - mint
+      - mintMaster
+      - catalogReference
+      - condition
+      - metal
+      - weight
+      - diameter
+      - purchasePrice
+      - purchaseSource
+      - quantity
+      - createdAt
+      - updatedAt
+    default: inventoryNumber
+Order:
+  name: order
+  in: query
+  required: false
+  schema:
+    type: string
+    enum:
+      - asc
+      - desc
+    default: asc

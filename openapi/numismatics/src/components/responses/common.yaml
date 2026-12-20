@@ -1,0 +1,48 @@
+BadRequest:
+  description: Malformed request or validation failure.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../schemas/common.yaml#/Problem
+Unauthorized:
+  description: Authentication required.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../schemas/common.yaml#/Problem
+Forbidden:
+  description: Insufficient permission.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../schemas/common.yaml#/Problem
+NotFound:
+  description: Resource or referenced image not found.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../schemas/common.yaml#/Problem
+Conflict:
+  description: Relationship, uniqueness or import-state conflict.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../schemas/common.yaml#/Problem
+PayloadTooLarge:
+  description: Payload exceeds configured size limit.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../schemas/common.yaml#/Problem
+UnsupportedMediaType:
+  description: Unsupported content type or image format.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../schemas/common.yaml#/Problem
+Unavailable:
+  description: Database or required Storage operation unavailable.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../schemas/common.yaml#/Problem

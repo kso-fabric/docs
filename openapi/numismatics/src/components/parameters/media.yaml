@@ -1,0 +1,9 @@
+FileName:
+  name: fileName
+  in: query
+  required: false
+  schema:
+    type: string
+    maxLength: 255
+    minLength: 1
+  description: Optional original image filename; sanitized before storing.

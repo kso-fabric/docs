@@ -1,0 +1,176 @@
+CollectionSummary:
+  type: object
+  additionalProperties: false
+  properties:
+    recordCount:
+      type: integer
+      format: int64
+      minimum: 0
+      description: Matching records, including zero-quantity records.
+    coinCount:
+      type: integer
+      format: int64
+      minimum: 0
+      description: Sum of quantities.
+    pricedRecordCount:
+      type: integer
+      format: int64
+      minimum: 0
+      description: Records with non-null acquisition price.
+    rulerCount:
+      type: integer
+      format: int64
+      minimum: 0
+      description: Distinct referenced rulers.
+    mintCount:
+      type: integer
+      format: int64
+      minimum: 0
+      description: Distinct non-null mint labels.
+    coinPhotoCount:
+      type: integer
+      format: int64
+      minimum: 0
+      description: Records with a coin photo.
+    rulerPortraitCount:
+      type: integer
+      format: int64
+      minimum: 0
+      description: Distinct referenced rulers with a portrait.
+    mintMarkPhotoCount:
+      type: integer
+      format: int64
+      minimum: 0
+      description: Records with a mint mark image.
+    totalPurchasePrice:
+      type: number
+      minimum: 0
+      description: Sum of known record acquisition prices in CZK; zero when none are known.
+  required:
+    - recordCount
+    - coinCount
+    - pricedRecordCount
+    - rulerCount
+    - mintCount
+    - coinPhotoCount
+    - rulerPortraitCount
+    - mintMarkPhotoCount
+    - totalPurchasePrice
+MetalStatistics:
+  type: object
+  additionalProperties: false
+  properties:
+    metal:
+      $ref: common.yaml#/Metal
+    recordCount:
+      type: integer
+      format: int64
+      minimum: 0
+      description: Records in this group.
+    coinCount:
+      type: integer
+      format: int64
+      minimum: 0
+      description: Sum of quantities.
+    pricedRecordCount:
+      type: integer
+      format: int64
+      minimum: 0
+      description: Records with known acquisition price.
+    totalPurchasePrice:
+      type: number
+      minimum: 0
+      description: Sum of known record prices in CZK.
+  required:
+    - metal
+    - recordCount
+    - coinCount
+    - pricedRecordCount
+    - totalPurchasePrice
+RulerStatistics:
+  type: object
+  additionalProperties: false
+  properties:
+    rulerId:
+      type: string
+      format: uuid
+    rulerName:
+      type: string
+    periodId:
+      type: string
+      format: uuid
+    recordCount:
+      type: integer
+      format: int64
+      minimum: 0
+      description: Records in this group.
+    coinCount:
+      type: integer
+      format: int64
+      minimum: 0
+      description: Sum of quantities.
+    pricedRecordCount:
+      type: integer
+      format: int64
+      minimum: 0
+      description: Records with known acquisition price.
+    totalPurchasePrice:
+      type: number
+      minimum: 0
+      description: Sum of known record prices in CZK.
+    averagePurchasePrice:
+      type:
+        - number
+        - 'null'
+      minimum: 0
+      description: Total divided by pricedRecordCount; null when none priced.
+  required:
+    - rulerId
+    - rulerName
+    - periodId
+    - recordCount
+    - coinCount
+    - pricedRecordCount
+    - totalPurchasePrice
+    - averagePurchasePrice
+MintStatistics:
+  type: object
+  additionalProperties: false
+  properties:
+    mint:
+      type:
+        - string
+        - 'null'
+      description: Null groups all missing mints.
+      maxLength: 250
+    recordCount:
+      type: integer
+      format: int64
+      minimum: 0
+      description: Records in this group.
+    coinCount:
+      type: integer
+      format: int64
+      minimum: 0
+      description: Sum of quantities.
+    pricedRecordCount:
+      type: integer
+      format: int64
+      minimum: 0
+      description: Records with known acquisition price.
+    totalPurchasePrice:
+      type: number
+      minimum: 0
+      description: Sum of known record prices in CZK.
+    sharePercent:
+      type: number
+      minimum: 0
+      maximum: 100
+      description: Percentage of filtered physical pieces; 0 if all quantities sum to zero.
+  required:
+    - mint
+    - recordCount
+    - coinCount
+    - pricedRecordCount
+    - totalPurchasePrice
+    - sharePercent

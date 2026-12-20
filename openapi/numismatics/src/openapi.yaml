@@ -1,0 +1,154 @@
+openapi: 3.1.0
+info:
+  title: Fabric Numismatics API
+  version: 0.1.0
+  description: Draft private collection management API. The service owns catalog metadata and delegates managed images to
+    Fabric Storage. Monetary amounts are CZK.
+servers:
+  - url: /api/v1
+    description: Direct backend API
+  - url: /numismatics-api/v1
+    description: Proposed Fabric gateway route
+security:
+  - basicAuth: []
+tags:
+  - name: Period
+  - name: Ruler
+  - name: Coin
+  - name: Statistics
+  - name: Import
+  - name: Export
+paths:
+  /period:
+    $ref: paths/period/period.yaml
+  /period/{id}:
+    $ref: paths/period/period-id.yaml
+  /ruler:
+    $ref: paths/ruler/ruler.yaml
+  /ruler/{id}:
+    $ref: paths/ruler/ruler-id.yaml
+  /coin:
+    $ref: paths/coin/coin.yaml
+  /coin/{id}:
+    $ref: paths/coin/coin-id.yaml
+  /coin/{id}/photo:
+    $ref: paths/coin/coin-id-photo.yaml
+  /coin/{id}/mint-mark:
+    $ref: paths/coin/coin-id-mint-mark.yaml
+  /ruler/{id}/portrait:
+    $ref: paths/ruler/ruler-id-portrait.yaml
+  /statistics/summary:
+    $ref: paths/statistics/statistics-summary.yaml
+  /statistics/metal:
+    $ref: paths/statistics/statistics-metal.yaml
+  /statistics/ruler:
+    $ref: paths/statistics/statistics-ruler.yaml
+  /statistics/mint:
+    $ref: paths/statistics/statistics-mint.yaml
+  /import/json:
+    $ref: paths/import/import-json.yaml
+  /export/json:
+    $ref: paths/export/export-json.yaml
+  /export/csv:
+    $ref: paths/export/export-csv.yaml
+components:
+  securitySchemes:
+    basicAuth:
+      $ref: components/securitySchemes/common.yaml#/basicAuth
+  parameters:
+    Id:
+      $ref: components/parameters/common.yaml#/Id
+    PeriodId:
+      $ref: components/parameters/common.yaml#/PeriodId
+    InventoryNumber:
+      $ref: components/parameters/coin.yaml#/InventoryNumber
+    FileName:
+      $ref: components/parameters/media.yaml#/FileName
+    RulerId:
+      $ref: components/parameters/common.yaml#/RulerId
+    Search:
+      $ref: components/parameters/common.yaml#/Search
+    Mint:
+      $ref: components/parameters/coin.yaml#/Mint
+    Metal:
+      $ref: components/parameters/coin.yaml#/Metal
+    HasPrice:
+      $ref: components/parameters/coin.yaml#/HasPrice
+    HasPhoto:
+      $ref: components/parameters/coin.yaml#/HasPhoto
+    Page:
+      $ref: components/parameters/common.yaml#/Page
+    Size:
+      $ref: components/parameters/common.yaml#/Size
+    Sort:
+      $ref: components/parameters/common.yaml#/Sort
+    Order:
+      $ref: components/parameters/common.yaml#/Order
+    DryRun:
+      $ref: components/parameters/import.yaml#/DryRun
+  responses:
+    BadRequest:
+      $ref: components/responses/common.yaml#/BadRequest
+    Unauthorized:
+      $ref: components/responses/common.yaml#/Unauthorized
+    Forbidden:
+      $ref: components/responses/common.yaml#/Forbidden
+    NotFound:
+      $ref: components/responses/common.yaml#/NotFound
+    Conflict:
+      $ref: components/responses/common.yaml#/Conflict
+    PayloadTooLarge:
+      $ref: components/responses/common.yaml#/PayloadTooLarge
+    UnsupportedMediaType:
+      $ref: components/responses/common.yaml#/UnsupportedMediaType
+    Unavailable:
+      $ref: components/responses/common.yaml#/Unavailable
+  schemas:
+    Metal:
+      $ref: components/schemas/common.yaml#/Metal
+    PeriodCreate:
+      $ref: components/schemas/period.yaml#/PeriodCreate
+    PeriodUpdate:
+      $ref: components/schemas/period.yaml#/PeriodUpdate
+    Period:
+      $ref: components/schemas/period.yaml#/Period
+    RulerCreate:
+      $ref: components/schemas/ruler.yaml#/RulerCreate
+    RulerUpdate:
+      $ref: components/schemas/ruler.yaml#/RulerUpdate
+    Ruler:
+      $ref: components/schemas/ruler.yaml#/Ruler
+    CoinCreate:
+      $ref: components/schemas/coin.yaml#/CoinCreate
+    CoinUpdate:
+      $ref: components/schemas/coin.yaml#/CoinUpdate
+    Coin:
+      $ref: components/schemas/coin.yaml#/Coin
+    CoinPatch:
+      $ref: components/schemas/coin.yaml#/CoinPatch
+    CoinPage:
+      $ref: components/schemas/coin.yaml#/CoinPage
+    CollectionSummary:
+      $ref: components/schemas/statistics.yaml#/CollectionSummary
+    MetalStatistics:
+      $ref: components/schemas/statistics.yaml#/MetalStatistics
+    RulerStatistics:
+      $ref: components/schemas/statistics.yaml#/RulerStatistics
+    MintStatistics:
+      $ref: components/schemas/statistics.yaml#/MintStatistics
+    Problem:
+      $ref: components/schemas/common.yaml#/Problem
+    LegacySheetMeta:
+      $ref: components/schemas/backup.yaml#/LegacySheetMeta
+    LegacyImage:
+      $ref: components/schemas/backup.yaml#/LegacyImage
+    LegacyCoin:
+      $ref: components/schemas/backup.yaml#/LegacyCoin
+    LegacyBackup:
+      $ref: components/schemas/backup.yaml#/LegacyBackup
+    BackupImage:
+      $ref: components/schemas/backup.yaml#/BackupImage
+    CollectionBackup:
+      $ref: components/schemas/backup.yaml#/CollectionBackup
+    ImportReport:
+      $ref: components/schemas/backup.yaml#/ImportReport

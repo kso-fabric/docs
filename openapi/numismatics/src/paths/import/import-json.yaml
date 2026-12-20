@@ -1,0 +1,39 @@
+post:
+  tags:
+    - Import
+  operationId: importCollection
+  summary: Validate or import collection JSON
+  description: Supports legacy version 4 and native version 1. Dry run is non-mutating; commit requires an empty collection
+    and exclusive import lock. Validation and image staging precede one database transaction. Never silently overwrite existing
+    records.
+  parameters:
+    - $ref: ../../components/parameters/import.yaml#/DryRun
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          oneOf:
+            - $ref: ../../components/schemas/backup.yaml#/LegacyBackup
+            - $ref: ../../components/schemas/backup.yaml#/CollectionBackup
+  responses:
+    '200':
+      description: Success
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/backup.yaml#/ImportReport
+    '400':
+      $ref: ../../components/responses/common.yaml#/BadRequest
+    '401':
+      $ref: ../../components/responses/common.yaml#/Unauthorized
+    '403':
+      $ref: ../../components/responses/common.yaml#/Forbidden
+    '409':
+      $ref: ../../components/responses/common.yaml#/Conflict
+    '413':
+      $ref: ../../components/responses/common.yaml#/PayloadTooLarge
+    '415':
+      $ref: ../../components/responses/common.yaml#/UnsupportedMediaType
+    '503':
+      $ref: ../../components/responses/common.yaml#/Unavailable

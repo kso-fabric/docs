@@ -1,0 +1,52 @@
+Metal:
+  type: string
+  description: Material designation, not a closed enum. Preserve the collector’s terminology.
+  maxLength: 80
+  minLength: 1
+  examples:
+    - Ag
+    - Au
+    - Cu
+    - bronz
+    - Ag (billon)
+    - electrum
+Problem:
+  type: object
+  additionalProperties: false
+  properties:
+    type:
+      type: string
+      description: Problem type URI-reference.
+      format: uri-reference
+    title:
+      type: string
+    status:
+      type: integer
+      format: int64
+      minimum: 400
+      maximum: 599
+    detail:
+      type: string
+    instance:
+      type: string
+      format: uri-reference
+    code:
+      type: string
+      description: Stable application error code.
+    errors:
+      type: array
+      items:
+        type: object
+        additionalProperties: false
+        properties:
+          field:
+            type: string
+          message:
+            type: string
+        required:
+          - field
+          - message
+  required:
+    - title
+    - status
+    - code

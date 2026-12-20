@@ -1,0 +1,75 @@
+parameters:
+  - $ref: ../../components/parameters/common.yaml#/Id
+get:
+  tags:
+    - Period
+  operationId: getPeriod
+  summary: Get period
+  responses:
+    '200':
+      description: Success
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/period.yaml#/Period
+    '400':
+      $ref: ../../components/responses/common.yaml#/BadRequest
+    '401':
+      $ref: ../../components/responses/common.yaml#/Unauthorized
+    '403':
+      $ref: ../../components/responses/common.yaml#/Forbidden
+    '404':
+      $ref: ../../components/responses/common.yaml#/NotFound
+    '503':
+      $ref: ../../components/responses/common.yaml#/Unavailable
+put:
+  tags:
+    - Period
+  operationId: updatePeriod
+  summary: Replace editable period fields
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../components/schemas/period.yaml#/PeriodUpdate
+  responses:
+    '200':
+      description: Success
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/period.yaml#/Period
+    '400':
+      $ref: ../../components/responses/common.yaml#/BadRequest
+    '401':
+      $ref: ../../components/responses/common.yaml#/Unauthorized
+    '403':
+      $ref: ../../components/responses/common.yaml#/Forbidden
+    '404':
+      $ref: ../../components/responses/common.yaml#/NotFound
+    '409':
+      $ref: ../../components/responses/common.yaml#/Conflict
+    '503':
+      $ref: ../../components/responses/common.yaml#/Unavailable
+delete:
+  tags:
+    - Period
+  operationId: deletePeriod
+  summary: Delete period
+  description: Reject deletion while referenced by coins or rulers.
+  responses:
+    '204':
+      description: Deleted
+    '400':
+      $ref: ../../components/responses/common.yaml#/BadRequest
+    '401':
+      $ref: ../../components/responses/common.yaml#/Unauthorized
+    '403':
+      $ref: ../../components/responses/common.yaml#/Forbidden
+    '404':
+      $ref: ../../components/responses/common.yaml#/NotFound
+    '409':
+      $ref: ../../components/responses/common.yaml#/Conflict
+    '503':
+      $ref: ../../components/responses/common.yaml#/Unavailable

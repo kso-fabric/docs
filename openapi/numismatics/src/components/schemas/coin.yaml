@@ -1,0 +1,664 @@
+CoinCreate:
+  type: object
+  additionalProperties: false
+  properties:
+    periodId:
+      type: string
+      description: Historical period.
+      format: uuid
+    rulerId:
+      type: string
+      description: Issuer belonging to the same period.
+      format: uuid
+    denomination:
+      type: string
+      description: Coin denomination.
+      maxLength: 250
+      minLength: 1
+    fraction:
+      type:
+        - string
+        - 'null'
+      description: Free-form fraction or denomination part.
+      maxLength: 250
+    mintYear:
+      type:
+        - string
+        - 'null'
+      description: Literal minting year or range, BCE notation and uncertainty allowed.
+      maxLength: 250
+    mint:
+      type:
+        - string
+        - 'null'
+      description: Mint name.
+      maxLength: 250
+    mintMaster:
+      type:
+        - string
+        - 'null'
+      description: Mint master or masters.
+      maxLength: 250
+    mintMark:
+      type:
+        - string
+        - 'null'
+      description: Textual mint mark.
+      maxLength: 250
+    catalogReference:
+      type:
+        - string
+        - 'null'
+      description: Catalog citation and variant.
+      maxLength: 4000
+    condition:
+      type:
+        - string
+        - 'null'
+      description: Grade or condition.
+      maxLength: 250
+    defectDescription:
+      type:
+        - string
+        - 'null'
+      description: Defects and patina.
+      maxLength: 10000
+    metal:
+      $ref: common.yaml#/Metal
+    prescribedFineness:
+      type:
+        - string
+        - 'null'
+      description: Literal fineness including alloy or notation.
+      maxLength: 250
+    weight:
+      type:
+        - number
+        - 'null'
+      minimum: 0
+      description: Measured weight in grams.
+    referenceWeight:
+      type:
+        - number
+        - 'null'
+      minimum: 0
+      description: Catalog reference weight in grams (Halačka in the legacy UI).
+    diameter:
+      type:
+        - number
+        - 'null'
+      minimum: 0
+      description: Measured diameter in millimeters.
+    referenceDiameter:
+      type:
+        - number
+        - 'null'
+      minimum: 0
+      description: Catalog reference diameter in millimeters.
+    purchasePrice:
+      type:
+        - number
+        - 'null'
+      minimum: 0
+      description: Total acquisition price of this record in CZK; null means unknown.
+    purchaseSource:
+      type:
+        - string
+        - 'null'
+      description: Seller, auction or other source.
+      maxLength: 1000
+    quantity:
+      type: integer
+      format: int64
+      minimum: 0
+      description: Number of physical pieces represented; zero is allowed for reference/duplicate records.
+    notes:
+      type:
+        - string
+        - 'null'
+      description: Notes and provenance.
+      maxLength: 20000
+    lifeSpanOverride:
+      type:
+        - string
+        - 'null'
+      description: Coin-specific issuer life dates; null inherits ruler default.
+      maxLength: 1000
+    reignOverride:
+      type:
+        - string
+        - 'null'
+      description: Coin-specific reign; null inherits ruler default.
+      maxLength: 1000
+    monetaryReformOverride:
+      type:
+        - string
+        - 'null'
+      description: Coin-specific reform; null inherits ruler default.
+      maxLength: 1000
+  required:
+    - periodId
+    - rulerId
+    - denomination
+    - metal
+    - quantity
+CoinUpdate:
+  type: object
+  additionalProperties: false
+  properties:
+    periodId:
+      type: string
+      description: Historical period.
+      format: uuid
+    rulerId:
+      type: string
+      description: Issuer belonging to the same period.
+      format: uuid
+    denomination:
+      type: string
+      description: Coin denomination.
+      maxLength: 250
+      minLength: 1
+    fraction:
+      type:
+        - string
+        - 'null'
+      description: Free-form fraction or denomination part.
+      maxLength: 250
+    mintYear:
+      type:
+        - string
+        - 'null'
+      description: Literal minting year or range, BCE notation and uncertainty allowed.
+      maxLength: 250
+    mint:
+      type:
+        - string
+        - 'null'
+      description: Mint name.
+      maxLength: 250
+    mintMaster:
+      type:
+        - string
+        - 'null'
+      description: Mint master or masters.
+      maxLength: 250
+    mintMark:
+      type:
+        - string
+        - 'null'
+      description: Textual mint mark.
+      maxLength: 250
+    catalogReference:
+      type:
+        - string
+        - 'null'
+      description: Catalog citation and variant.
+      maxLength: 4000
+    condition:
+      type:
+        - string
+        - 'null'
+      description: Grade or condition.
+      maxLength: 250
+    defectDescription:
+      type:
+        - string
+        - 'null'
+      description: Defects and patina.
+      maxLength: 10000
+    metal:
+      $ref: common.yaml#/Metal
+    prescribedFineness:
+      type:
+        - string
+        - 'null'
+      description: Literal fineness including alloy or notation.
+      maxLength: 250
+    weight:
+      type:
+        - number
+        - 'null'
+      minimum: 0
+      description: Measured weight in grams.
+    referenceWeight:
+      type:
+        - number
+        - 'null'
+      minimum: 0
+      description: Catalog reference weight in grams (Halačka in the legacy UI).
+    diameter:
+      type:
+        - number
+        - 'null'
+      minimum: 0
+      description: Measured diameter in millimeters.
+    referenceDiameter:
+      type:
+        - number
+        - 'null'
+      minimum: 0
+      description: Catalog reference diameter in millimeters.
+    purchasePrice:
+      type:
+        - number
+        - 'null'
+      minimum: 0
+      description: Total acquisition price of this record in CZK; null means unknown.
+    purchaseSource:
+      type:
+        - string
+        - 'null'
+      description: Seller, auction or other source.
+      maxLength: 1000
+    quantity:
+      type: integer
+      format: int64
+      minimum: 0
+      description: Number of physical pieces represented; zero is allowed for reference/duplicate records.
+    notes:
+      type:
+        - string
+        - 'null'
+      description: Notes and provenance.
+      maxLength: 20000
+    lifeSpanOverride:
+      type:
+        - string
+        - 'null'
+      description: Coin-specific issuer life dates; null inherits ruler default.
+      maxLength: 1000
+    reignOverride:
+      type:
+        - string
+        - 'null'
+      description: Coin-specific reign; null inherits ruler default.
+      maxLength: 1000
+    monetaryReformOverride:
+      type:
+        - string
+        - 'null'
+      description: Coin-specific reform; null inherits ruler default.
+      maxLength: 1000
+  required:
+    - periodId
+    - rulerId
+    - denomination
+    - metal
+    - quantity
+  description: Full replacement of editable fields; omitted optional fields are cleared to null. Server-managed fields are
+    not accepted.
+Coin:
+  type: object
+  additionalProperties: false
+  properties:
+    id:
+      type: string
+      description: Server-assigned UUID.
+      format: uuid
+    inventoryNumber:
+      type: integer
+      format: int64
+      minimum: 1
+      description: Unique, immutable, globally allocated display number.
+    periodId:
+      type: string
+      description: Historical period.
+      format: uuid
+    rulerId:
+      type: string
+      description: Issuer belonging to the same period.
+      format: uuid
+    denomination:
+      type: string
+      description: Coin denomination.
+      maxLength: 250
+      minLength: 1
+    fraction:
+      type:
+        - string
+        - 'null'
+      description: Free-form fraction or denomination part.
+      maxLength: 250
+    mintYear:
+      type:
+        - string
+        - 'null'
+      description: Literal minting year or range, BCE notation and uncertainty allowed.
+      maxLength: 250
+    mint:
+      type:
+        - string
+        - 'null'
+      description: Mint name.
+      maxLength: 250
+    mintMaster:
+      type:
+        - string
+        - 'null'
+      description: Mint master or masters.
+      maxLength: 250
+    mintMark:
+      type:
+        - string
+        - 'null'
+      description: Textual mint mark.
+      maxLength: 250
+    catalogReference:
+      type:
+        - string
+        - 'null'
+      description: Catalog citation and variant.
+      maxLength: 4000
+    condition:
+      type:
+        - string
+        - 'null'
+      description: Grade or condition.
+      maxLength: 250
+    defectDescription:
+      type:
+        - string
+        - 'null'
+      description: Defects and patina.
+      maxLength: 10000
+    metal:
+      $ref: common.yaml#/Metal
+    prescribedFineness:
+      type:
+        - string
+        - 'null'
+      description: Literal fineness including alloy or notation.
+      maxLength: 250
+    weight:
+      type:
+        - number
+        - 'null'
+      minimum: 0
+      description: Measured weight in grams.
+    referenceWeight:
+      type:
+        - number
+        - 'null'
+      minimum: 0
+      description: Catalog reference weight in grams (Halačka in the legacy UI).
+    diameter:
+      type:
+        - number
+        - 'null'
+      minimum: 0
+      description: Measured diameter in millimeters.
+    referenceDiameter:
+      type:
+        - number
+        - 'null'
+      minimum: 0
+      description: Catalog reference diameter in millimeters.
+    purchasePrice:
+      type:
+        - number
+        - 'null'
+      minimum: 0
+      description: Total acquisition price of this record in CZK; null means unknown.
+    purchaseSource:
+      type:
+        - string
+        - 'null'
+      description: Seller, auction or other source.
+      maxLength: 1000
+    quantity:
+      type: integer
+      format: int64
+      minimum: 0
+      description: Number of physical pieces represented; zero is allowed for reference/duplicate records.
+    notes:
+      type:
+        - string
+        - 'null'
+      description: Notes and provenance.
+      maxLength: 20000
+    lifeSpanOverride:
+      type:
+        - string
+        - 'null'
+      description: Coin-specific issuer life dates; null inherits ruler default.
+      maxLength: 1000
+    reignOverride:
+      type:
+        - string
+        - 'null'
+      description: Coin-specific reign; null inherits ruler default.
+      maxLength: 1000
+    monetaryReformOverride:
+      type:
+        - string
+        - 'null'
+      description: Coin-specific reform; null inherits ruler default.
+      maxLength: 1000
+    photoFileId:
+      type:
+        - string
+        - 'null'
+      description: Storage file UUID for combined obverse/reverse picture.
+      format: uuid
+    mintMarkFileId:
+      type:
+        - string
+        - 'null'
+      description: Storage file UUID for mint mark image.
+      format: uuid
+    createdAt:
+      type: string
+      description: Creation timestamp (UTC).
+      format: date-time
+    updatedAt:
+      type: string
+      description: Last successful modification timestamp (UTC).
+      format: date-time
+  required:
+    - id
+    - inventoryNumber
+    - periodId
+    - rulerId
+    - denomination
+    - fraction
+    - mintYear
+    - mint
+    - mintMaster
+    - mintMark
+    - catalogReference
+    - condition
+    - defectDescription
+    - metal
+    - prescribedFineness
+    - weight
+    - referenceWeight
+    - diameter
+    - referenceDiameter
+    - purchasePrice
+    - purchaseSource
+    - quantity
+    - notes
+    - lifeSpanOverride
+    - reignOverride
+    - monetaryReformOverride
+    - photoFileId
+    - mintMarkFileId
+    - createdAt
+    - updatedAt
+CoinPatch:
+  type: object
+  additionalProperties: false
+  properties:
+    periodId:
+      type: string
+      description: Historical period.
+      format: uuid
+    rulerId:
+      type: string
+      description: Issuer belonging to the same period.
+      format: uuid
+    denomination:
+      type: string
+      description: Coin denomination.
+      maxLength: 250
+      minLength: 1
+    fraction:
+      type:
+        - string
+        - 'null'
+      description: Free-form fraction or denomination part.
+      maxLength: 250
+    mintYear:
+      type:
+        - string
+        - 'null'
+      description: Literal minting year or range, BCE notation and uncertainty allowed.
+      maxLength: 250
+    mint:
+      type:
+        - string
+        - 'null'
+      description: Mint name.
+      maxLength: 250
+    mintMaster:
+      type:
+        - string
+        - 'null'
+      description: Mint master or masters.
+      maxLength: 250
+    mintMark:
+      type:
+        - string
+        - 'null'
+      description: Textual mint mark.
+      maxLength: 250
+    catalogReference:
+      type:
+        - string
+        - 'null'
+      description: Catalog citation and variant.
+      maxLength: 4000
+    condition:
+      type:
+        - string
+        - 'null'
+      description: Grade or condition.
+      maxLength: 250
+    defectDescription:
+      type:
+        - string
+        - 'null'
+      description: Defects and patina.
+      maxLength: 10000
+    metal:
+      $ref: common.yaml#/Metal
+    prescribedFineness:
+      type:
+        - string
+        - 'null'
+      description: Literal fineness including alloy or notation.
+      maxLength: 250
+    weight:
+      type:
+        - number
+        - 'null'
+      minimum: 0
+      description: Measured weight in grams.
+    referenceWeight:
+      type:
+        - number
+        - 'null'
+      minimum: 0
+      description: Catalog reference weight in grams (Halačka in the legacy UI).
+    diameter:
+      type:
+        - number
+        - 'null'
+      minimum: 0
+      description: Measured diameter in millimeters.
+    referenceDiameter:
+      type:
+        - number
+        - 'null'
+      minimum: 0
+      description: Catalog reference diameter in millimeters.
+    purchasePrice:
+      type:
+        - number
+        - 'null'
+      minimum: 0
+      description: Total acquisition price of this record in CZK; null means unknown.
+    purchaseSource:
+      type:
+        - string
+        - 'null'
+      description: Seller, auction or other source.
+      maxLength: 1000
+    quantity:
+      type: integer
+      format: int64
+      minimum: 0
+      description: Number of physical pieces represented; zero is allowed for reference/duplicate records.
+    notes:
+      type:
+        - string
+        - 'null'
+      description: Notes and provenance.
+      maxLength: 20000
+    lifeSpanOverride:
+      type:
+        - string
+        - 'null'
+      description: Coin-specific issuer life dates; null inherits ruler default.
+      maxLength: 1000
+    reignOverride:
+      type:
+        - string
+        - 'null'
+      description: Coin-specific reign; null inherits ruler default.
+      maxLength: 1000
+    monetaryReformOverride:
+      type:
+        - string
+        - 'null'
+      description: Coin-specific reform; null inherits ruler default.
+      maxLength: 1000
+  required: []
+  minProperties: 1
+  description: 'JSON Merge Patch: absent fields remain unchanged; explicit null clears nullable fields; required fields cannot
+    be removed.'
+CoinPage:
+  type: object
+  additionalProperties: false
+  properties:
+    items:
+      type: array
+      items:
+        $ref: '#/Coin'
+    page:
+      type: integer
+      format: int64
+      minimum: 0
+      description: Zero-based page index.
+    size:
+      type: integer
+      format: int64
+      minimum: 1
+      description: Requested page size.
+    totalElements:
+      type: integer
+      format: int64
+      minimum: 0
+      description: Matching records before pagination.
+    totalPages:
+      type: integer
+      format: int64
+      minimum: 0
+      description: Ceiling of totalElements / size.
+  required:
+    - items
+    - page
+    - size
+    - totalElements
+    - totalPages

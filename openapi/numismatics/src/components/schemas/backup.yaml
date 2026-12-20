@@ -1,0 +1,312 @@
+LegacySheetMeta:
+  type: object
+  additionalProperties: false
+  properties:
+    label:
+      type: string
+    shortLabel:
+      type: string
+    period:
+      type: string
+      minLength: 1
+    defaultMint:
+      type:
+        - string
+        - 'null'
+      maxLength: 1000
+    defaultMetal:
+      anyOf:
+        - $ref: common.yaml#/Metal
+        - type: 'null'
+  required:
+    - period
+LegacyImage:
+  type: object
+  additionalProperties: false
+  properties:
+    dataUrl:
+      type: string
+      description: Base64 image data URL; JPEG, PNG or WebP only.
+    fileName:
+      type: string
+      maxLength: 255
+      minLength: 1
+  required:
+    - dataUrl
+    - fileName
+LegacyCoin:
+  type: object
+  additionalProperties: false
+  properties:
+    ID:
+      type: integer
+      format: int64
+      minimum: 1
+    Období:
+      type: string
+    Panovník:
+      type: string
+      minLength: 1
+    Životní_data:
+      type:
+        - string
+        - 'null'
+      maxLength: 1000
+    Období_vlády:
+      type:
+        - string
+        - 'null'
+      maxLength: 1000
+    Mincovní_reforma:
+      type:
+        - string
+        - 'null'
+      maxLength: 1000
+    Nominál:
+      type: string
+      minLength: 1
+    Díl:
+      type:
+        - string
+        - 'null'
+      maxLength: 1000
+    Rok_ražby:
+      type:
+        - string
+        - 'null'
+      maxLength: 1000
+    Mincovna:
+      type:
+        - string
+        - 'null'
+      maxLength: 1000
+    Mincmistr:
+      type:
+        - string
+        - 'null'
+      maxLength: 1000
+    Mincovní_značka:
+      type:
+        - string
+        - 'null'
+      maxLength: 1000
+    Katalog_varianta:
+      type:
+        - string
+        - 'null'
+      maxLength: 4000
+    Stav:
+      type:
+        - string
+        - 'null'
+      maxLength: 1000
+    Popis_vady:
+      type:
+        - string
+        - 'null'
+      maxLength: 10000
+    Kov:
+      $ref: common.yaml#/Metal
+    Předepsaná_jakost:
+      type:
+        - string
+        - 'null'
+      maxLength: 1000
+    Skutečná_hmotnost_g:
+      type:
+        - number
+        - 'null'
+      minimum: 0
+      description: Grams.
+    Průměrná_hmotnost_Halačka_g:
+      type:
+        - number
+        - 'null'
+      minimum: 0
+      description: Grams.
+    Skutečná_velikost_mm:
+      type:
+        - number
+        - 'null'
+      minimum: 0
+      description: Millimeters.
+    Průměrná_velikost_Halačka_mm:
+      type:
+        - number
+        - 'null'
+      minimum: 0
+      description: Millimeters.
+    Nákupní_cena_Kč:
+      type:
+        - number
+        - 'null'
+      minimum: 0
+      description: Record acquisition price in CZK.
+    Zdroj_nákupu:
+      type:
+        - string
+        - 'null'
+      maxLength: 1000
+    Počet_kusů:
+      type: integer
+      format: int64
+      minimum: 0
+    Poznámka:
+      type:
+        - string
+        - 'null'
+      maxLength: 20000
+  required:
+    - ID
+    - Panovník
+    - Nominál
+    - Kov
+    - Počet_kusů
+LegacyBackup:
+  type: object
+  additionalProperties: false
+  properties:
+    version:
+      type: integer
+      const: 4
+    exportedAt:
+      type: string
+      description: Legacy export timestamp.
+      format: date-time
+    sheetsMeta:
+      type: object
+      additionalProperties:
+        $ref: '#/LegacySheetMeta'
+    sheetsData:
+      type: object
+      additionalProperties:
+        type: array
+        items:
+          $ref: '#/LegacyCoin'
+    coins:
+      type: array
+      items:
+        $ref: '#/LegacyCoin'
+    customPhotos:
+      type: object
+      additionalProperties:
+        $ref: '#/LegacyImage'
+    customPortraits:
+      type: object
+      additionalProperties:
+        $ref: '#/LegacyImage'
+    customMintMarks:
+      type: object
+      additionalProperties:
+        $ref: '#/LegacyImage'
+  required:
+    - version
+    - sheetsMeta
+    - sheetsData
+  description: Legacy version 4. sheetsData is authoritative; coins is a redundant TOLAR alias and is never imported twice.
+BackupImage:
+  type: object
+  additionalProperties: false
+  properties:
+    fileId:
+      type: string
+      description: Source Storage UUID; remapped on restore.
+      format: uuid
+    fileName:
+      type: string
+      maxLength: 255
+      minLength: 1
+    contentType:
+      type: string
+      enum:
+        - image/jpeg
+        - image/png
+        - image/webp
+    contentBase64:
+      type: string
+      description: Base64 encoded binary content.
+      contentEncoding: base64
+  required:
+    - fileId
+    - fileName
+    - contentType
+    - contentBase64
+CollectionBackup:
+  type: object
+  additionalProperties: false
+  properties:
+    format:
+      type: string
+      const: fabric-numismatics
+    version:
+      type: integer
+      const: 1
+    exportedAt:
+      type: string
+      description: Snapshot timestamp.
+      format: date-time
+    periods:
+      type: array
+      items:
+        $ref: period.yaml#/Period
+    rulers:
+      type: array
+      items:
+        $ref: ruler.yaml#/Ruler
+    coins:
+      type: array
+      items:
+        $ref: coin.yaml#/Coin
+    images:
+      type: array
+      items:
+        $ref: '#/BackupImage'
+  required:
+    - format
+    - version
+    - exportedAt
+    - periods
+    - rulers
+    - coins
+    - images
+  description: Self-contained portable backup. Domain UUIDs and inventory numbers are retained; Storage UUIDs are remapped
+    on restore.
+ImportReport:
+  type: object
+  additionalProperties: false
+  properties:
+    dryRun:
+      type: boolean
+    periodCount:
+      type: integer
+      format: int64
+      minimum: 0
+    rulerCount:
+      type: integer
+      format: int64
+      minimum: 0
+    recordCount:
+      type: integer
+      format: int64
+      minimum: 0
+    coinCount:
+      type: integer
+      format: int64
+      minimum: 0
+    imageCount:
+      type: integer
+      format: int64
+      minimum: 0
+      description: Unique binary files to be imported or actually imported.
+    warnings:
+      type: array
+      items:
+        type: string
+  required:
+    - dryRun
+    - periodCount
+    - rulerCount
+    - recordCount
+    - coinCount
+    - imageCount
+    - warnings

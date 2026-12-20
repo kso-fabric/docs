@@ -1,0 +1,71 @@
+get:
+  tags:
+    - Coin
+  operationId: listCoins
+  summary: List coins
+  description: Filters combine with AND; search across inventory number, issuer, denomination, mint year, mint, mint master,
+    catalog reference, condition, purchase source and notes. Sort ties by inventoryNumber ascending; nulls last.
+  parameters:
+    - $ref: ../../components/parameters/coin.yaml#/InventoryNumber
+    - $ref: ../../components/parameters/common.yaml#/PeriodId
+    - $ref: ../../components/parameters/common.yaml#/RulerId
+    - $ref: ../../components/parameters/coin.yaml#/Mint
+    - $ref: ../../components/parameters/coin.yaml#/Metal
+    - $ref: ../../components/parameters/coin.yaml#/HasPrice
+    - $ref: ../../components/parameters/coin.yaml#/HasPhoto
+    - $ref: ../../components/parameters/common.yaml#/Search
+    - $ref: ../../components/parameters/common.yaml#/Page
+    - $ref: ../../components/parameters/common.yaml#/Size
+    - $ref: ../../components/parameters/common.yaml#/Sort
+    - $ref: ../../components/parameters/common.yaml#/Order
+  responses:
+    '200':
+      description: Success
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/coin.yaml#/CoinPage
+    '400':
+      $ref: ../../components/responses/common.yaml#/BadRequest
+    '401':
+      $ref: ../../components/responses/common.yaml#/Unauthorized
+    '403':
+      $ref: ../../components/responses/common.yaml#/Forbidden
+    '503':
+      $ref: ../../components/responses/common.yaml#/Unavailable
+post:
+  tags:
+    - Coin
+  operationId: createCoin
+  summary: Create coin
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../components/schemas/coin.yaml#/CoinCreate
+  responses:
+    '201':
+      description: Created
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/coin.yaml#/Coin
+      headers:
+        Location:
+          description: URL of created resource.
+          schema:
+            type: string
+            format: uri-reference
+    '400':
+      $ref: ../../components/responses/common.yaml#/BadRequest
+    '401':
+      $ref: ../../components/responses/common.yaml#/Unauthorized
+    '403':
+      $ref: ../../components/responses/common.yaml#/Forbidden
+    '404':
+      $ref: ../../components/responses/common.yaml#/NotFound
+    '409':
+      $ref: ../../components/responses/common.yaml#/Conflict
+    '503':
+      $ref: ../../components/responses/common.yaml#/Unavailable

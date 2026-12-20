@@ -1,0 +1,38 @@
+InventoryNumber:
+  name: inventoryNumber
+  in: query
+  required: false
+  schema:
+    type: integer
+    format: int64
+    minimum: 1
+  description: Exact visible inventory number, for quick jump.
+Mint:
+  name: mint
+  in: query
+  required: false
+  schema:
+    type: string
+    maxLength: 250
+  description: Exact mint label, case insensitive.
+Metal:
+  name: metal
+  in: query
+  required: false
+  schema:
+    $ref: ../schemas/common.yaml#/Metal
+  description: Exact material label, case insensitive.
+HasPrice:
+  name: hasPrice
+  in: query
+  required: false
+  schema:
+    type: boolean
+  description: 'True: price is known (zero included); false: null.'
+HasPhoto:
+  name: hasPhoto
+  in: query
+  required: false
+  schema:
+    type: boolean
+  description: 'True: custom coin photo exists; false: no photo reference.'

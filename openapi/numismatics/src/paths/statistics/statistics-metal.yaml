@@ -1,0 +1,33 @@
+get:
+  tags:
+    - Statistics
+  operationId: getMetalStatistics
+  summary: Get metal statistics
+  description: Apply identical filters as coin list, before pagination. Amounts in CZK. Group results sorted by physical piece
+    count descending, then label and id.
+  parameters:
+    - $ref: ../../components/parameters/coin.yaml#/InventoryNumber
+    - $ref: ../../components/parameters/common.yaml#/PeriodId
+    - $ref: ../../components/parameters/common.yaml#/RulerId
+    - $ref: ../../components/parameters/coin.yaml#/Mint
+    - $ref: ../../components/parameters/coin.yaml#/Metal
+    - $ref: ../../components/parameters/coin.yaml#/HasPrice
+    - $ref: ../../components/parameters/coin.yaml#/HasPhoto
+    - $ref: ../../components/parameters/common.yaml#/Search
+  responses:
+    '200':
+      description: Success
+      content:
+        application/json:
+          schema:
+            type: array
+            items:
+              $ref: ../../components/schemas/statistics.yaml#/MetalStatistics
+    '400':
+      $ref: ../../components/responses/common.yaml#/BadRequest
+    '401':
+      $ref: ../../components/responses/common.yaml#/Unauthorized
+    '403':
+      $ref: ../../components/responses/common.yaml#/Forbidden
+    '503':
+      $ref: ../../components/responses/common.yaml#/Unavailable
