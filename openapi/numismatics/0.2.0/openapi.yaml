@@ -1,0 +1,3231 @@
+openapi: 3.1.0
+info:
+  title: Fabric Numismatics API
+  version: 0.2.0
+  description: Draft private collection management API. The service owns catalog metadata and delegates managed images to Fabric Storage. Monetary amounts are CZK.
+servers:
+  - url: /api/v1
+    description: Direct backend API
+  - url: /numismatics-api/v1
+    description: Proposed Fabric gateway route
+security:
+  - basicAuth: []
+tags:
+  - name: Period
+  - name: Ruler
+  - name: Coin
+  - name: Statistics
+  - name: Import
+  - name: Export
+paths:
+  /period:
+    get:
+      tags:
+        - Period
+      operationId: listPeriods
+      summary: List periods
+      description: Filters are combined with AND. A page beyond the last page returns empty items with unchanged total and totalPages. No matches return total 0 and totalPages 0. Invalid ranges return 400 (lower bound after/greater than upper bound). Sorting uses nulls last and UUID ascending as final tie-breaker. Pagination is not a snapshot of concurrent changes. Default order is display order ascending.
+      responses:
+        '200':
+          description: Matching period records
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PeriodListDTO'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+      parameters:
+        - $ref: '#/components/parameters/NameFilter'
+        - $ref: '#/components/parameters/ShortNameFilter'
+        - $ref: '#/components/parameters/LegacyKeyFilter'
+        - $ref: '#/components/parameters/DefaultMintFilter'
+        - $ref: '#/components/parameters/DefaultMetalFilter'
+        - $ref: '#/components/parameters/CreatedFrom'
+        - $ref: '#/components/parameters/CreatedTo'
+        - $ref: '#/components/parameters/UpdatedFrom'
+        - $ref: '#/components/parameters/UpdatedTo'
+        - $ref: '#/components/parameters/PeriodSort'
+        - $ref: '#/components/parameters/Order'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Page'
+    post:
+      tags:
+        - Period
+      operationId: createPeriod
+      summary: Create period
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PeriodCreate'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Period'
+          headers:
+            Location:
+              description: URL of created resource.
+              schema:
+                type: string
+                format: uri-reference
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /period/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags:
+        - Period
+      operationId: getPeriod
+      summary: Get period
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Period'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+    put:
+      tags:
+        - Period
+      operationId: updatePeriod
+      summary: Replace editable period fields
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PeriodUpdate'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Period'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+    delete:
+      tags:
+        - Period
+      operationId: deletePeriod
+      summary: Delete period
+      description: Reject deletion while referenced by coins or rulers.
+      responses:
+        '204':
+          description: Deleted
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /ruler:
+    get:
+      tags:
+        - Ruler
+      operationId: listRulers
+      summary: List rulers
+      description: Filters are combined with AND. A page beyond the last page returns empty items with unchanged total and totalPages. No matches return total 0 and totalPages 0. Invalid ranges return 400 (lower bound after/greater than upper bound). Sorting uses nulls last and UUID ascending as final tie-breaker. Pagination is not a snapshot of concurrent changes. Search matches issuer name (same semantics as name). Default sort is name ascending.
+      parameters:
+        - $ref: '#/components/parameters/PeriodId'
+        - $ref: '#/components/parameters/NameFilter'
+        - $ref: '#/components/parameters/LifeSpanFilter'
+        - $ref: '#/components/parameters/ReignFilter'
+        - $ref: '#/components/parameters/MonetaryReformFilter'
+        - $ref: '#/components/parameters/HasPortrait'
+        - $ref: '#/components/parameters/Search'
+        - $ref: '#/components/parameters/CreatedFrom'
+        - $ref: '#/components/parameters/CreatedTo'
+        - $ref: '#/components/parameters/UpdatedFrom'
+        - $ref: '#/components/parameters/UpdatedTo'
+        - $ref: '#/components/parameters/RulerSort'
+        - $ref: '#/components/parameters/Order'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Page'
+      responses:
+        '200':
+          description: Matching ruler records
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RulerListDTO'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+    post:
+      tags:
+        - Ruler
+      operationId: createRuler
+      summary: Create ruler
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RulerCreate'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ruler'
+          headers:
+            Location:
+              description: URL of created resource.
+              schema:
+                type: string
+                format: uri-reference
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /ruler/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags:
+        - Ruler
+      operationId: getRuler
+      summary: Get ruler
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ruler'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+    put:
+      tags:
+        - Ruler
+      operationId: updateRuler
+      summary: Replace editable ruler fields
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RulerUpdate'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ruler'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+    delete:
+      tags:
+        - Ruler
+      operationId: deleteRuler
+      summary: Delete ruler
+      description: Reject deletion while referenced by coins or rulers.
+      responses:
+        '204':
+          description: Deleted
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /coin:
+    get:
+      tags:
+        - Coin
+      operationId: listCoins
+      summary: List coins
+      description: Filters are combined with AND. A page beyond the last page returns empty items with unchanged total and totalPages. No matches return total 0 and totalPages 0. Invalid ranges return 400 (lower bound after/greater than upper bound). Sorting uses nulls last and UUID ascending as final tie-breaker. Pagination is not a snapshot of concurrent changes. Search is case-insensitive across inventory number, issuer, denomination, mint-year text, mint, mint master, catalogue reference, condition, purchase source and notes. Mint years sort lexically. Total counts records, not the sum of quantity.
+      parameters:
+        - $ref: '#/components/parameters/InventoryNumber'
+        - $ref: '#/components/parameters/PeriodId'
+        - $ref: '#/components/parameters/RulerId'
+        - $ref: '#/components/parameters/Mint'
+        - $ref: '#/components/parameters/Metal'
+        - $ref: '#/components/parameters/HasPrice'
+        - $ref: '#/components/parameters/HasPhoto'
+        - $ref: '#/components/parameters/DenominationFilter'
+        - $ref: '#/components/parameters/FractionFilter'
+        - $ref: '#/components/parameters/MintYearFilter'
+        - $ref: '#/components/parameters/RulerNameFilter'
+        - $ref: '#/components/parameters/MintMasterFilter'
+        - $ref: '#/components/parameters/MintMarkFilter'
+        - $ref: '#/components/parameters/CatalogReferenceFilter'
+        - $ref: '#/components/parameters/ConditionFilter'
+        - $ref: '#/components/parameters/FinenessFilter'
+        - $ref: '#/components/parameters/PurchaseSourceFilter'
+        - $ref: '#/components/parameters/NotesFilter'
+        - $ref: '#/components/parameters/DefectDescriptionFilter'
+        - $ref: '#/components/parameters/HasMintMarkPhoto'
+        - $ref: '#/components/parameters/MinPurchasePrice'
+        - $ref: '#/components/parameters/MaxPurchasePrice'
+        - $ref: '#/components/parameters/MinQuantity'
+        - $ref: '#/components/parameters/MaxQuantity'
+        - $ref: '#/components/parameters/MinWeight'
+        - $ref: '#/components/parameters/MaxWeight'
+        - $ref: '#/components/parameters/MinReferenceWeight'
+        - $ref: '#/components/parameters/MaxReferenceWeight'
+        - $ref: '#/components/parameters/MinDiameter'
+        - $ref: '#/components/parameters/MaxDiameter'
+        - $ref: '#/components/parameters/MinReferenceDiameter'
+        - $ref: '#/components/parameters/MaxReferenceDiameter'
+        - $ref: '#/components/parameters/Search'
+        - $ref: '#/components/parameters/CreatedFrom'
+        - $ref: '#/components/parameters/CreatedTo'
+        - $ref: '#/components/parameters/UpdatedFrom'
+        - $ref: '#/components/parameters/UpdatedTo'
+        - $ref: '#/components/parameters/CoinSort'
+        - $ref: '#/components/parameters/Order'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Page'
+      responses:
+        '200':
+          description: Matching coin records
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CoinListDTO'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+    post:
+      tags:
+        - Coin
+      operationId: createCoin
+      summary: Create coin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CoinCreate'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Coin'
+          headers:
+            Location:
+              description: URL of created resource.
+              schema:
+                type: string
+                format: uri-reference
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /coin/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags:
+        - Coin
+      operationId: getCoin
+      summary: Get coin
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Coin'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+    put:
+      tags:
+        - Coin
+      operationId: updateCoin
+      summary: Replace editable coin fields
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CoinUpdate'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Coin'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+    delete:
+      tags:
+        - Coin
+      operationId: deleteCoin
+      summary: Delete coin
+      description: Delete the record and schedule cleanup of unreferenced managed images. Inventory number is never reused.
+      responses:
+        '204':
+          description: Deleted
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+    patch:
+      tags:
+        - Coin
+      operationId: patchCoin
+      summary: Partially update coin
+      description: Validate merged state, including period/ruler consistency. Omitted fields are unchanged; null clears nullable values.
+      requestBody:
+        required: true
+        content:
+          application/merge-patch+json:
+            schema:
+              $ref: '#/components/schemas/CoinPatch'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Coin'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /coin/{id}/photo:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags:
+        - Coin
+      operationId: getCoinPhoto
+      summary: Download photo image
+      responses:
+        '200':
+          description: Original uploaded image.
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+            image/png:
+              schema:
+                type: string
+                format: binary
+            image/webp:
+              schema:
+                type: string
+                format: binary
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+    put:
+      tags:
+        - Coin
+      operationId: putCoinPhoto
+      summary: Upload or replace photo image
+      description: Raw image body. The backend writes a new managed file to Storage before atomically updating the reference.
+      parameters:
+        - $ref: '#/components/parameters/FileName'
+      requestBody:
+        required: true
+        content:
+          image/jpeg:
+            schema:
+              type: string
+              format: binary
+          image/png:
+            schema:
+              type: string
+              format: binary
+          image/webp:
+            schema:
+              type: string
+              format: binary
+      responses:
+        '200':
+          description: Updated entity with Storage file UUID.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Coin'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+    delete:
+      tags:
+        - Coin
+      operationId: deleteCoinPhoto
+      summary: Remove photo image
+      responses:
+        '204':
+          description: Reference cleared; repeated removal is safe.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /coin/{id}/mint-mark:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags:
+        - Coin
+      operationId: getCoinMintMark
+      summary: Download mint-mark image
+      responses:
+        '200':
+          description: Original uploaded image.
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+            image/png:
+              schema:
+                type: string
+                format: binary
+            image/webp:
+              schema:
+                type: string
+                format: binary
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+    put:
+      tags:
+        - Coin
+      operationId: putCoinMintMark
+      summary: Upload or replace mint-mark image
+      description: Raw image body. The backend writes a new managed file to Storage before atomically updating the reference.
+      parameters:
+        - $ref: '#/components/parameters/FileName'
+      requestBody:
+        required: true
+        content:
+          image/jpeg:
+            schema:
+              type: string
+              format: binary
+          image/png:
+            schema:
+              type: string
+              format: binary
+          image/webp:
+            schema:
+              type: string
+              format: binary
+      responses:
+        '200':
+          description: Updated entity with Storage file UUID.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Coin'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+    delete:
+      tags:
+        - Coin
+      operationId: deleteCoinMintMark
+      summary: Remove mint-mark image
+      responses:
+        '204':
+          description: Reference cleared; repeated removal is safe.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /ruler/{id}/portrait:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags:
+        - Ruler
+      operationId: getRulerPortrait
+      summary: Download portrait image
+      responses:
+        '200':
+          description: Original uploaded image.
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+            image/png:
+              schema:
+                type: string
+                format: binary
+            image/webp:
+              schema:
+                type: string
+                format: binary
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+    put:
+      tags:
+        - Ruler
+      operationId: putRulerPortrait
+      summary: Upload or replace portrait image
+      description: Raw image body. The backend writes a new managed file to Storage before atomically updating the reference.
+      parameters:
+        - $ref: '#/components/parameters/FileName'
+      requestBody:
+        required: true
+        content:
+          image/jpeg:
+            schema:
+              type: string
+              format: binary
+          image/png:
+            schema:
+              type: string
+              format: binary
+          image/webp:
+            schema:
+              type: string
+              format: binary
+      responses:
+        '200':
+          description: Updated entity with Storage file UUID.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ruler'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+    delete:
+      tags:
+        - Ruler
+      operationId: deleteRulerPortrait
+      summary: Remove portrait image
+      responses:
+        '204':
+          description: Reference cleared; repeated removal is safe.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /statistics/summary:
+    get:
+      tags:
+        - Statistics
+      operationId: getSummaryStatistics
+      summary: Get summary statistics
+      description: Apply identical filters as coin list, before pagination. Filters combine with AND; invalid ranges return 400. Amounts in CZK.
+      parameters:
+        - $ref: '#/components/parameters/InventoryNumber'
+        - $ref: '#/components/parameters/PeriodId'
+        - $ref: '#/components/parameters/RulerId'
+        - $ref: '#/components/parameters/Mint'
+        - $ref: '#/components/parameters/Metal'
+        - $ref: '#/components/parameters/HasPrice'
+        - $ref: '#/components/parameters/HasPhoto'
+        - $ref: '#/components/parameters/DenominationFilter'
+        - $ref: '#/components/parameters/FractionFilter'
+        - $ref: '#/components/parameters/MintYearFilter'
+        - $ref: '#/components/parameters/RulerNameFilter'
+        - $ref: '#/components/parameters/MintMasterFilter'
+        - $ref: '#/components/parameters/MintMarkFilter'
+        - $ref: '#/components/parameters/CatalogReferenceFilter'
+        - $ref: '#/components/parameters/ConditionFilter'
+        - $ref: '#/components/parameters/FinenessFilter'
+        - $ref: '#/components/parameters/PurchaseSourceFilter'
+        - $ref: '#/components/parameters/NotesFilter'
+        - $ref: '#/components/parameters/DefectDescriptionFilter'
+        - $ref: '#/components/parameters/HasMintMarkPhoto'
+        - $ref: '#/components/parameters/MinPurchasePrice'
+        - $ref: '#/components/parameters/MaxPurchasePrice'
+        - $ref: '#/components/parameters/MinQuantity'
+        - $ref: '#/components/parameters/MaxQuantity'
+        - $ref: '#/components/parameters/MinWeight'
+        - $ref: '#/components/parameters/MaxWeight'
+        - $ref: '#/components/parameters/MinReferenceWeight'
+        - $ref: '#/components/parameters/MaxReferenceWeight'
+        - $ref: '#/components/parameters/MinDiameter'
+        - $ref: '#/components/parameters/MaxDiameter'
+        - $ref: '#/components/parameters/MinReferenceDiameter'
+        - $ref: '#/components/parameters/MaxReferenceDiameter'
+        - $ref: '#/components/parameters/Search'
+        - $ref: '#/components/parameters/CreatedFrom'
+        - $ref: '#/components/parameters/CreatedTo'
+        - $ref: '#/components/parameters/UpdatedFrom'
+        - $ref: '#/components/parameters/UpdatedTo'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CollectionSummary'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /statistics/metal:
+    get:
+      tags:
+        - Statistics
+      operationId: getMetalStatistics
+      summary: Get metal statistics
+      description: Apply identical filters as coin list, before pagination. Filters combine with AND; invalid ranges return 400. Amounts in CZK. Group results sorted by physical piece count descending, then label and id.
+      parameters:
+        - $ref: '#/components/parameters/InventoryNumber'
+        - $ref: '#/components/parameters/PeriodId'
+        - $ref: '#/components/parameters/RulerId'
+        - $ref: '#/components/parameters/Mint'
+        - $ref: '#/components/parameters/Metal'
+        - $ref: '#/components/parameters/HasPrice'
+        - $ref: '#/components/parameters/HasPhoto'
+        - $ref: '#/components/parameters/DenominationFilter'
+        - $ref: '#/components/parameters/FractionFilter'
+        - $ref: '#/components/parameters/MintYearFilter'
+        - $ref: '#/components/parameters/RulerNameFilter'
+        - $ref: '#/components/parameters/MintMasterFilter'
+        - $ref: '#/components/parameters/MintMarkFilter'
+        - $ref: '#/components/parameters/CatalogReferenceFilter'
+        - $ref: '#/components/parameters/ConditionFilter'
+        - $ref: '#/components/parameters/FinenessFilter'
+        - $ref: '#/components/parameters/PurchaseSourceFilter'
+        - $ref: '#/components/parameters/NotesFilter'
+        - $ref: '#/components/parameters/DefectDescriptionFilter'
+        - $ref: '#/components/parameters/HasMintMarkPhoto'
+        - $ref: '#/components/parameters/MinPurchasePrice'
+        - $ref: '#/components/parameters/MaxPurchasePrice'
+        - $ref: '#/components/parameters/MinQuantity'
+        - $ref: '#/components/parameters/MaxQuantity'
+        - $ref: '#/components/parameters/MinWeight'
+        - $ref: '#/components/parameters/MaxWeight'
+        - $ref: '#/components/parameters/MinReferenceWeight'
+        - $ref: '#/components/parameters/MaxReferenceWeight'
+        - $ref: '#/components/parameters/MinDiameter'
+        - $ref: '#/components/parameters/MaxDiameter'
+        - $ref: '#/components/parameters/MinReferenceDiameter'
+        - $ref: '#/components/parameters/MaxReferenceDiameter'
+        - $ref: '#/components/parameters/Search'
+        - $ref: '#/components/parameters/CreatedFrom'
+        - $ref: '#/components/parameters/CreatedTo'
+        - $ref: '#/components/parameters/UpdatedFrom'
+        - $ref: '#/components/parameters/UpdatedTo'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MetalStatistics'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /statistics/ruler:
+    get:
+      tags:
+        - Statistics
+      operationId: getRulerStatistics
+      summary: Get ruler statistics
+      description: Apply identical filters as coin list, before pagination. Filters combine with AND; invalid ranges return 400. Amounts in CZK. Group results sorted by physical piece count descending, then label and id.
+      parameters:
+        - $ref: '#/components/parameters/InventoryNumber'
+        - $ref: '#/components/parameters/PeriodId'
+        - $ref: '#/components/parameters/RulerId'
+        - $ref: '#/components/parameters/Mint'
+        - $ref: '#/components/parameters/Metal'
+        - $ref: '#/components/parameters/HasPrice'
+        - $ref: '#/components/parameters/HasPhoto'
+        - $ref: '#/components/parameters/DenominationFilter'
+        - $ref: '#/components/parameters/FractionFilter'
+        - $ref: '#/components/parameters/MintYearFilter'
+        - $ref: '#/components/parameters/RulerNameFilter'
+        - $ref: '#/components/parameters/MintMasterFilter'
+        - $ref: '#/components/parameters/MintMarkFilter'
+        - $ref: '#/components/parameters/CatalogReferenceFilter'
+        - $ref: '#/components/parameters/ConditionFilter'
+        - $ref: '#/components/parameters/FinenessFilter'
+        - $ref: '#/components/parameters/PurchaseSourceFilter'
+        - $ref: '#/components/parameters/NotesFilter'
+        - $ref: '#/components/parameters/DefectDescriptionFilter'
+        - $ref: '#/components/parameters/HasMintMarkPhoto'
+        - $ref: '#/components/parameters/MinPurchasePrice'
+        - $ref: '#/components/parameters/MaxPurchasePrice'
+        - $ref: '#/components/parameters/MinQuantity'
+        - $ref: '#/components/parameters/MaxQuantity'
+        - $ref: '#/components/parameters/MinWeight'
+        - $ref: '#/components/parameters/MaxWeight'
+        - $ref: '#/components/parameters/MinReferenceWeight'
+        - $ref: '#/components/parameters/MaxReferenceWeight'
+        - $ref: '#/components/parameters/MinDiameter'
+        - $ref: '#/components/parameters/MaxDiameter'
+        - $ref: '#/components/parameters/MinReferenceDiameter'
+        - $ref: '#/components/parameters/MaxReferenceDiameter'
+        - $ref: '#/components/parameters/Search'
+        - $ref: '#/components/parameters/CreatedFrom'
+        - $ref: '#/components/parameters/CreatedTo'
+        - $ref: '#/components/parameters/UpdatedFrom'
+        - $ref: '#/components/parameters/UpdatedTo'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RulerStatistics'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /statistics/mint:
+    get:
+      tags:
+        - Statistics
+      operationId: getMintStatistics
+      summary: Get mint statistics
+      description: Apply identical filters as coin list, before pagination. Filters combine with AND; invalid ranges return 400. Amounts in CZK. Group results sorted by physical piece count descending, then label and id.
+      parameters:
+        - $ref: '#/components/parameters/InventoryNumber'
+        - $ref: '#/components/parameters/PeriodId'
+        - $ref: '#/components/parameters/RulerId'
+        - $ref: '#/components/parameters/Mint'
+        - $ref: '#/components/parameters/Metal'
+        - $ref: '#/components/parameters/HasPrice'
+        - $ref: '#/components/parameters/HasPhoto'
+        - $ref: '#/components/parameters/DenominationFilter'
+        - $ref: '#/components/parameters/FractionFilter'
+        - $ref: '#/components/parameters/MintYearFilter'
+        - $ref: '#/components/parameters/RulerNameFilter'
+        - $ref: '#/components/parameters/MintMasterFilter'
+        - $ref: '#/components/parameters/MintMarkFilter'
+        - $ref: '#/components/parameters/CatalogReferenceFilter'
+        - $ref: '#/components/parameters/ConditionFilter'
+        - $ref: '#/components/parameters/FinenessFilter'
+        - $ref: '#/components/parameters/PurchaseSourceFilter'
+        - $ref: '#/components/parameters/NotesFilter'
+        - $ref: '#/components/parameters/DefectDescriptionFilter'
+        - $ref: '#/components/parameters/HasMintMarkPhoto'
+        - $ref: '#/components/parameters/MinPurchasePrice'
+        - $ref: '#/components/parameters/MaxPurchasePrice'
+        - $ref: '#/components/parameters/MinQuantity'
+        - $ref: '#/components/parameters/MaxQuantity'
+        - $ref: '#/components/parameters/MinWeight'
+        - $ref: '#/components/parameters/MaxWeight'
+        - $ref: '#/components/parameters/MinReferenceWeight'
+        - $ref: '#/components/parameters/MaxReferenceWeight'
+        - $ref: '#/components/parameters/MinDiameter'
+        - $ref: '#/components/parameters/MaxDiameter'
+        - $ref: '#/components/parameters/MinReferenceDiameter'
+        - $ref: '#/components/parameters/MaxReferenceDiameter'
+        - $ref: '#/components/parameters/Search'
+        - $ref: '#/components/parameters/CreatedFrom'
+        - $ref: '#/components/parameters/CreatedTo'
+        - $ref: '#/components/parameters/UpdatedFrom'
+        - $ref: '#/components/parameters/UpdatedTo'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MintStatistics'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /import/json:
+    post:
+      tags:
+        - Import
+      operationId: importCollection
+      summary: Validate or import collection JSON
+      description: Supports legacy version 4 and native version 1. Dry run is non-mutating; commit requires an empty collection and exclusive import lock. Validation and image staging precede one database transaction. Never silently overwrite existing records.
+      parameters:
+        - $ref: '#/components/parameters/DryRun'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - $ref: '#/components/schemas/LegacyBackup'
+                - $ref: '#/components/schemas/CollectionBackup'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportReport'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /export/json:
+    get:
+      tags:
+        - Export
+      operationId: exportCollection
+      summary: Export complete collection JSON
+      description: Not filtered. Fail rather than omit missing images. Exports domain IDs and image bytes; not an infrastructure disaster-recovery backup.
+      responses:
+        '200':
+          description: Self-contained native version 1 snapshot, including images.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CollectionBackup'
+          headers:
+            Content-Disposition:
+              schema:
+                type: string
+              description: Attachment filename.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /export/csv:
+    get:
+      tags:
+        - Export
+      operationId: exportCoinsCsv
+      summary: Export filtered coin records as CSV
+      description: Apply all coin-list filters and sort/order; export all matching records without pagination. Filters combine with AND; invalid ranges return 400. Nulls last and UUID ascending as final tie-breaker. Media columns contain names, not binary content. Quote fields and neutralize spreadsheet formulas.
+      parameters:
+        - $ref: '#/components/parameters/InventoryNumber'
+        - $ref: '#/components/parameters/PeriodId'
+        - $ref: '#/components/parameters/RulerId'
+        - $ref: '#/components/parameters/Mint'
+        - $ref: '#/components/parameters/Metal'
+        - $ref: '#/components/parameters/HasPrice'
+        - $ref: '#/components/parameters/HasPhoto'
+        - $ref: '#/components/parameters/DenominationFilter'
+        - $ref: '#/components/parameters/FractionFilter'
+        - $ref: '#/components/parameters/MintYearFilter'
+        - $ref: '#/components/parameters/RulerNameFilter'
+        - $ref: '#/components/parameters/MintMasterFilter'
+        - $ref: '#/components/parameters/MintMarkFilter'
+        - $ref: '#/components/parameters/CatalogReferenceFilter'
+        - $ref: '#/components/parameters/ConditionFilter'
+        - $ref: '#/components/parameters/FinenessFilter'
+        - $ref: '#/components/parameters/PurchaseSourceFilter'
+        - $ref: '#/components/parameters/NotesFilter'
+        - $ref: '#/components/parameters/DefectDescriptionFilter'
+        - $ref: '#/components/parameters/HasMintMarkPhoto'
+        - $ref: '#/components/parameters/MinPurchasePrice'
+        - $ref: '#/components/parameters/MaxPurchasePrice'
+        - $ref: '#/components/parameters/MinQuantity'
+        - $ref: '#/components/parameters/MaxQuantity'
+        - $ref: '#/components/parameters/MinWeight'
+        - $ref: '#/components/parameters/MaxWeight'
+        - $ref: '#/components/parameters/MinReferenceWeight'
+        - $ref: '#/components/parameters/MaxReferenceWeight'
+        - $ref: '#/components/parameters/MinDiameter'
+        - $ref: '#/components/parameters/MaxDiameter'
+        - $ref: '#/components/parameters/MinReferenceDiameter'
+        - $ref: '#/components/parameters/MaxReferenceDiameter'
+        - $ref: '#/components/parameters/Search'
+        - $ref: '#/components/parameters/CreatedFrom'
+        - $ref: '#/components/parameters/CreatedTo'
+        - $ref: '#/components/parameters/UpdatedFrom'
+        - $ref: '#/components/parameters/UpdatedTo'
+        - $ref: '#/components/parameters/CoinSort'
+        - $ref: '#/components/parameters/Order'
+      responses:
+        '200':
+          description: UTF-8 BOM, CSV with original Czech columns, one row per record.
+          content:
+            text/csv:
+              schema:
+                type: string
+          headers:
+            Content-Disposition:
+              schema:
+                type: string
+              description: Attachment filename.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+components:
+  securitySchemes:
+    basicAuth:
+      type: http
+      scheme: basic
+      description: MVP private deployment over TLS; replace with Fabric AS bearer token integration in a later contract revision.
+  parameters:
+    InventoryNumber:
+      name: inventoryNumber
+      in: query
+      required: false
+      schema:
+        type: integer
+        format: int64
+        minimum: 1
+      description: Exact visible inventory number, for quick jump.
+    Mint:
+      name: mint
+      in: query
+      required: false
+      schema:
+        type: string
+        maxLength: 250
+      description: Exact mint label, case insensitive.
+    Metal:
+      name: metal
+      in: query
+      required: false
+      schema:
+        $ref: '#/components/schemas/Metal'
+      description: Exact material label, case insensitive.
+    HasPrice:
+      name: hasPrice
+      in: query
+      required: false
+      schema:
+        type: boolean
+      description: 'True: price is known (zero included); false: null.'
+    HasPhoto:
+      name: hasPhoto
+      in: query
+      required: false
+      schema:
+        type: boolean
+      description: 'True: custom coin photo exists; false: no photo reference.'
+    DenominationFilter:
+      name: denomination
+      in: query
+      description: Case-insensitive literal substring of denomination.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 250
+    FractionFilter:
+      name: fraction
+      in: query
+      description: Exact literal denomination fraction, case insensitive.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 250
+    MintYearFilter:
+      name: mintYear
+      in: query
+      description: Case-insensitive literal substring of minting-year text; supports dates, ranges and BCE notation.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 250
+    RulerNameFilter:
+      name: rulerName
+      in: query
+      description: Case-insensitive literal substring of referenced issuer name.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 250
+    MintMasterFilter:
+      name: mintMaster
+      in: query
+      description: Case-insensitive literal substring of mint master.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 250
+    MintMarkFilter:
+      name: mintMark
+      in: query
+      description: Case-insensitive literal substring of textual mint mark.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 250
+    CatalogReferenceFilter:
+      name: catalogReference
+      in: query
+      description: Case-insensitive literal substring of catalogue reference.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 4000
+    ConditionFilter:
+      name: condition
+      in: query
+      description: Case-insensitive literal substring of condition/grade.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 250
+    FinenessFilter:
+      name: prescribedFineness
+      in: query
+      description: Case-insensitive literal substring of prescribed fineness.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 250
+    PurchaseSourceFilter:
+      name: purchaseSource
+      in: query
+      description: Case-insensitive literal substring of purchase source.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 1000
+    NotesFilter:
+      name: notes
+      in: query
+      description: Case-insensitive literal substring of notes/provenance.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 2000
+    DefectDescriptionFilter:
+      name: defectDescription
+      in: query
+      description: Case-insensitive literal substring of defects/patina.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 1000
+    HasMintMarkPhoto:
+      name: hasMintMarkPhoto
+      in: query
+      description: 'True: managed mint mark photo reference exists; false: no reference.'
+      schema:
+        type: boolean
+    MinPurchasePrice:
+      name: minPurchasePrice
+      in: query
+      description: Inclusive minimum acquisition price per record in CZK. Null values do not match a range.
+      schema:
+        type: number
+        minimum: 0
+    MaxPurchasePrice:
+      name: maxPurchasePrice
+      in: query
+      description: Inclusive maximum acquisition price per record in CZK. Null values do not match a range.
+      schema:
+        type: number
+        minimum: 0
+    MinQuantity:
+      name: minQuantity
+      in: query
+      description: Inclusive minimum physical piece count of the record. Null values do not match a range.
+      schema:
+        type: integer
+        minimum: 0
+        format: int64
+    MaxQuantity:
+      name: maxQuantity
+      in: query
+      description: Inclusive maximum physical piece count of the record. Null values do not match a range.
+      schema:
+        type: integer
+        minimum: 0
+        format: int64
+    MinWeight:
+      name: minWeight
+      in: query
+      description: Inclusive minimum measured weight in grams. Null values do not match a range.
+      schema:
+        type: number
+        minimum: 0
+    MaxWeight:
+      name: maxWeight
+      in: query
+      description: Inclusive maximum measured weight in grams. Null values do not match a range.
+      schema:
+        type: number
+        minimum: 0
+    MinReferenceWeight:
+      name: minReferenceWeight
+      in: query
+      description: Inclusive minimum reference weight in grams. Null values do not match a range.
+      schema:
+        type: number
+        minimum: 0
+    MaxReferenceWeight:
+      name: maxReferenceWeight
+      in: query
+      description: Inclusive maximum reference weight in grams. Null values do not match a range.
+      schema:
+        type: number
+        minimum: 0
+    MinDiameter:
+      name: minDiameter
+      in: query
+      description: Inclusive minimum measured diameter in millimeters. Null values do not match a range.
+      schema:
+        type: number
+        minimum: 0
+    MaxDiameter:
+      name: maxDiameter
+      in: query
+      description: Inclusive maximum measured diameter in millimeters. Null values do not match a range.
+      schema:
+        type: number
+        minimum: 0
+    MinReferenceDiameter:
+      name: minReferenceDiameter
+      in: query
+      description: Inclusive minimum reference diameter in millimeters. Null values do not match a range.
+      schema:
+        type: number
+        minimum: 0
+    MaxReferenceDiameter:
+      name: maxReferenceDiameter
+      in: query
+      description: Inclusive maximum reference diameter in millimeters. Null values do not match a range.
+      schema:
+        type: number
+        minimum: 0
+    CoinSort:
+      name: sort
+      in: query
+      description: Sort field. UUID ascending is always the final tie-breaker.
+      schema:
+        allOf:
+          - $ref: '#/components/schemas/CoinSort'
+        default: INVENTORY_NUMBER
+    Id:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    PeriodId:
+      name: periodId
+      in: query
+      required: false
+      schema:
+        type: string
+        format: uuid
+    RulerId:
+      name: rulerId
+      in: query
+      required: false
+      schema:
+        type: string
+        format: uuid
+    Search:
+      name: search
+      in: query
+      required: false
+      schema:
+        type: string
+        maxLength: 250
+      description: Case-insensitive substring search.
+    NameFilter:
+      name: name
+      in: query
+      description: Case-insensitive literal substring of name.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 250
+    CreatedFrom:
+      name: createdFrom
+      in: query
+      description: Inclusive lower creation timestamp bound.
+      schema:
+        type: string
+        format: date-time
+    CreatedTo:
+      name: createdTo
+      in: query
+      description: Inclusive upper creation timestamp bound.
+      schema:
+        type: string
+        format: date-time
+    UpdatedFrom:
+      name: updatedFrom
+      in: query
+      description: Inclusive lower last update timestamp bound.
+      schema:
+        type: string
+        format: date-time
+    UpdatedTo:
+      name: updatedTo
+      in: query
+      description: Inclusive upper last update timestamp bound.
+      schema:
+        type: string
+        format: date-time
+    Order:
+      name: order
+      in: query
+      description: Sort direction.
+      schema:
+        allOf:
+          - $ref: '#/components/schemas/SortOrder'
+        default: ASC
+    Limit:
+      name: limit
+      in: query
+      description: Items per page.
+      schema:
+        type: integer
+        default: 100
+        minimum: 1
+        maximum: 1000
+    Page:
+      name: page
+      in: query
+      description: Zero-based page number.
+      schema:
+        type: integer
+        default: 0
+        minimum: 0
+    DryRun:
+      name: dryRun
+      in: query
+      required: false
+      schema:
+        type: boolean
+        default: true
+      description: Defaults to validation only. Explicit false commits to an empty collection.
+    FileName:
+      name: fileName
+      in: query
+      required: false
+      schema:
+        type: string
+        maxLength: 255
+        minLength: 1
+      description: Optional original image filename; sanitized before storing.
+    ShortNameFilter:
+      name: shortName
+      in: query
+      description: Case-insensitive literal substring of short navigation name.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 250
+    LegacyKeyFilter:
+      name: legacyKey
+      in: query
+      description: Exact legacy sheet key, case insensitive.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 100
+    DefaultMintFilter:
+      name: defaultMint
+      in: query
+      description: Exact default mint label, case insensitive.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 250
+    DefaultMetalFilter:
+      name: defaultMetal
+      in: query
+      description: Exact default material label, case insensitive.
+      schema:
+        $ref: '#/components/schemas/Metal'
+    PeriodSort:
+      name: sort
+      in: query
+      description: Sort field. UUID ascending is always the final tie-breaker.
+      schema:
+        allOf:
+          - $ref: '#/components/schemas/PeriodSort'
+        default: ORDER
+    LifeSpanFilter:
+      name: lifeSpan
+      in: query
+      description: Case-insensitive literal substring of ruler life-span text.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 1000
+    ReignFilter:
+      name: reign
+      in: query
+      description: Case-insensitive literal substring of ruler reign text.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 1000
+    MonetaryReformFilter:
+      name: monetaryReform
+      in: query
+      description: Case-insensitive literal substring of ruler monetary reform.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 1000
+    HasPortrait:
+      name: hasPortrait
+      in: query
+      description: 'True: managed portrait reference exists; false: no reference.'
+      schema:
+        type: boolean
+    RulerSort:
+      name: sort
+      in: query
+      description: Sort field. UUID ascending is always the final tie-breaker.
+      schema:
+        allOf:
+          - $ref: '#/components/schemas/RulerSort'
+        default: NAME
+  responses:
+    BadRequest:
+      description: Malformed request or validation failure.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Unauthorized:
+      description: Authentication required.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Forbidden:
+      description: Insufficient permission.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    NotFound:
+      description: Resource or referenced image not found.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Conflict:
+      description: Relationship, uniqueness or import-state conflict.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    PayloadTooLarge:
+      description: Payload exceeds configured size limit.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    UnsupportedMediaType:
+      description: Unsupported content type or image format.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Unavailable:
+      description: Database or required Storage operation unavailable.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+  schemas:
+    LegacySheetMeta:
+      type: object
+      additionalProperties: false
+      properties:
+        label:
+          type: string
+        shortLabel:
+          type: string
+        period:
+          type: string
+          minLength: 1
+        defaultMint:
+          type:
+            - string
+            - 'null'
+          maxLength: 1000
+        defaultMetal:
+          anyOf:
+            - $ref: '#/components/schemas/Metal'
+            - type: 'null'
+      required:
+        - period
+    LegacyImage:
+      type: object
+      additionalProperties: false
+      properties:
+        dataUrl:
+          type: string
+          description: Base64 image data URL; JPEG, PNG or WebP only.
+        fileName:
+          type: string
+          maxLength: 255
+          minLength: 1
+      required:
+        - dataUrl
+        - fileName
+    LegacyCoin:
+      type: object
+      additionalProperties: false
+      properties:
+        ID:
+          type: integer
+          format: int64
+          minimum: 1
+        Období:
+          type: string
+        Panovník:
+          type: string
+          minLength: 1
+        Životní_data:
+          type:
+            - string
+            - 'null'
+          maxLength: 1000
+        Období_vlády:
+          type:
+            - string
+            - 'null'
+          maxLength: 1000
+        Mincovní_reforma:
+          type:
+            - string
+            - 'null'
+          maxLength: 1000
+        Nominál:
+          type: string
+          minLength: 1
+        Díl:
+          type:
+            - string
+            - 'null'
+          maxLength: 1000
+        Rok_ražby:
+          type:
+            - string
+            - 'null'
+          maxLength: 1000
+        Mincovna:
+          type:
+            - string
+            - 'null'
+          maxLength: 1000
+        Mincmistr:
+          type:
+            - string
+            - 'null'
+          maxLength: 1000
+        Mincovní_značka:
+          type:
+            - string
+            - 'null'
+          maxLength: 1000
+        Katalog_varianta:
+          type:
+            - string
+            - 'null'
+          maxLength: 4000
+        Stav:
+          type:
+            - string
+            - 'null'
+          maxLength: 1000
+        Popis_vady:
+          type:
+            - string
+            - 'null'
+          maxLength: 10000
+        Kov:
+          $ref: '#/components/schemas/Metal'
+        Předepsaná_jakost:
+          type:
+            - string
+            - 'null'
+          maxLength: 1000
+        Skutečná_hmotnost_g:
+          type:
+            - number
+            - 'null'
+          minimum: 0
+          description: Grams.
+        Průměrná_hmotnost_Halačka_g:
+          type:
+            - number
+            - 'null'
+          minimum: 0
+          description: Grams.
+        Skutečná_velikost_mm:
+          type:
+            - number
+            - 'null'
+          minimum: 0
+          description: Millimeters.
+        Průměrná_velikost_Halačka_mm:
+          type:
+            - number
+            - 'null'
+          minimum: 0
+          description: Millimeters.
+        Nákupní_cena_Kč:
+          type:
+            - number
+            - 'null'
+          minimum: 0
+          description: Record acquisition price in CZK.
+        Zdroj_nákupu:
+          type:
+            - string
+            - 'null'
+          maxLength: 1000
+        Počet_kusů:
+          type: integer
+          format: int64
+          minimum: 0
+        Poznámka:
+          type:
+            - string
+            - 'null'
+          maxLength: 20000
+      required:
+        - ID
+        - Panovník
+        - Nominál
+        - Kov
+        - Počet_kusů
+    LegacyBackup:
+      type: object
+      additionalProperties: false
+      properties:
+        version:
+          type: integer
+          const: 4
+        exportedAt:
+          type: string
+          description: Legacy export timestamp.
+          format: date-time
+        sheetsMeta:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/LegacySheetMeta'
+        sheetsData:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              $ref: '#/components/schemas/LegacyCoin'
+        coins:
+          type: array
+          items:
+            $ref: '#/components/schemas/LegacyCoin'
+        customPhotos:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/LegacyImage'
+        customPortraits:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/LegacyImage'
+        customMintMarks:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/LegacyImage'
+      required:
+        - version
+        - sheetsMeta
+        - sheetsData
+      description: Legacy version 4. sheetsData is authoritative; coins is a redundant TOLAR alias and is never imported twice.
+    BackupImage:
+      type: object
+      additionalProperties: false
+      properties:
+        fileId:
+          type: string
+          description: Source Storage UUID; remapped on restore.
+          format: uuid
+        fileName:
+          type: string
+          maxLength: 255
+          minLength: 1
+        contentType:
+          type: string
+          enum:
+            - image/jpeg
+            - image/png
+            - image/webp
+        contentBase64:
+          type: string
+          description: Base64 encoded binary content.
+          contentEncoding: base64
+      required:
+        - fileId
+        - fileName
+        - contentType
+        - contentBase64
+    CollectionBackup:
+      type: object
+      additionalProperties: false
+      properties:
+        format:
+          type: string
+          const: fabric-numismatics
+        version:
+          type: integer
+          const: 1
+        exportedAt:
+          type: string
+          description: Snapshot timestamp.
+          format: date-time
+        periods:
+          type: array
+          items:
+            $ref: '#/components/schemas/Period'
+        rulers:
+          type: array
+          items:
+            $ref: '#/components/schemas/Ruler'
+        coins:
+          type: array
+          items:
+            $ref: '#/components/schemas/Coin'
+        images:
+          type: array
+          items:
+            $ref: '#/components/schemas/BackupImage'
+      required:
+        - format
+        - version
+        - exportedAt
+        - periods
+        - rulers
+        - coins
+        - images
+      description: Self-contained portable backup. Domain UUIDs and inventory numbers are retained; Storage UUIDs are remapped on restore.
+    ImportReport:
+      type: object
+      additionalProperties: false
+      properties:
+        dryRun:
+          type: boolean
+        periodCount:
+          type: integer
+          format: int64
+          minimum: 0
+        rulerCount:
+          type: integer
+          format: int64
+          minimum: 0
+        recordCount:
+          type: integer
+          format: int64
+          minimum: 0
+        coinCount:
+          type: integer
+          format: int64
+          minimum: 0
+        imageCount:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Unique binary files to be imported or actually imported.
+        warnings:
+          type: array
+          items:
+            type: string
+      required:
+        - dryRun
+        - periodCount
+        - rulerCount
+        - recordCount
+        - coinCount
+        - imageCount
+        - warnings
+    CoinCreate:
+      type: object
+      additionalProperties: false
+      properties:
+        periodId:
+          type: string
+          description: Historical period.
+          format: uuid
+        rulerId:
+          type: string
+          description: Issuer belonging to the same period.
+          format: uuid
+        denomination:
+          type: string
+          description: Coin denomination.
+          maxLength: 250
+          minLength: 1
+        fraction:
+          type:
+            - string
+            - 'null'
+          description: Free-form fraction or denomination part.
+          maxLength: 250
+        mintYear:
+          type:
+            - string
+            - 'null'
+          description: Literal minting year or range, BCE notation and uncertainty allowed.
+          maxLength: 250
+        mint:
+          type:
+            - string
+            - 'null'
+          description: Mint name.
+          maxLength: 250
+        mintMaster:
+          type:
+            - string
+            - 'null'
+          description: Mint master or masters.
+          maxLength: 250
+        mintMark:
+          type:
+            - string
+            - 'null'
+          description: Textual mint mark.
+          maxLength: 250
+        catalogReference:
+          type:
+            - string
+            - 'null'
+          description: Catalog citation and variant.
+          maxLength: 4000
+        condition:
+          type:
+            - string
+            - 'null'
+          description: Grade or condition.
+          maxLength: 250
+        defectDescription:
+          type:
+            - string
+            - 'null'
+          description: Defects and patina.
+          maxLength: 10000
+        metal:
+          $ref: '#/components/schemas/Metal'
+        prescribedFineness:
+          type:
+            - string
+            - 'null'
+          description: Literal fineness including alloy or notation.
+          maxLength: 250
+        weight:
+          type:
+            - number
+            - 'null'
+          minimum: 0
+          description: Measured weight in grams.
+        referenceWeight:
+          type:
+            - number
+            - 'null'
+          minimum: 0
+          description: Catalog reference weight in grams (Halačka in the legacy UI).
+        diameter:
+          type:
+            - number
+            - 'null'
+          minimum: 0
+          description: Measured diameter in millimeters.
+        referenceDiameter:
+          type:
+            - number
+            - 'null'
+          minimum: 0
+          description: Catalog reference diameter in millimeters.
+        purchasePrice:
+          type:
+            - number
+            - 'null'
+          minimum: 0
+          description: Total acquisition price of this record in CZK; null means unknown.
+        purchaseSource:
+          type:
+            - string
+            - 'null'
+          description: Seller, auction or other source.
+          maxLength: 1000
+        quantity:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Number of physical pieces represented; zero is allowed for reference/duplicate records.
+        notes:
+          type:
+            - string
+            - 'null'
+          description: Notes and provenance.
+          maxLength: 20000
+        lifeSpanOverride:
+          type:
+            - string
+            - 'null'
+          description: Coin-specific issuer life dates; null inherits ruler default.
+          maxLength: 1000
+        reignOverride:
+          type:
+            - string
+            - 'null'
+          description: Coin-specific reign; null inherits ruler default.
+          maxLength: 1000
+        monetaryReformOverride:
+          type:
+            - string
+            - 'null'
+          description: Coin-specific reform; null inherits ruler default.
+          maxLength: 1000
+      required:
+        - periodId
+        - rulerId
+        - denomination
+        - metal
+        - quantity
+    CoinUpdate:
+      type: object
+      additionalProperties: false
+      properties:
+        periodId:
+          type: string
+          description: Historical period.
+          format: uuid
+        rulerId:
+          type: string
+          description: Issuer belonging to the same period.
+          format: uuid
+        denomination:
+          type: string
+          description: Coin denomination.
+          maxLength: 250
+          minLength: 1
+        fraction:
+          type:
+            - string
+            - 'null'
+          description: Free-form fraction or denomination part.
+          maxLength: 250
+        mintYear:
+          type:
+            - string
+            - 'null'
+          description: Literal minting year or range, BCE notation and uncertainty allowed.
+          maxLength: 250
+        mint:
+          type:
+            - string
+            - 'null'
+          description: Mint name.
+          maxLength: 250
+        mintMaster:
+          type:
+            - string
+            - 'null'
+          description: Mint master or masters.
+          maxLength: 250
+        mintMark:
+          type:
+            - string
+            - 'null'
+          description: Textual mint mark.
+          maxLength: 250
+        catalogReference:
+          type:
+            - string
+            - 'null'
+          description: Catalog citation and variant.
+          maxLength: 4000
+        condition:
+          type:
+            - string
+            - 'null'
+          description: Grade or condition.
+          maxLength: 250
+        defectDescription:
+          type:
+            - string
+            - 'null'
+          description: Defects and patina.
+          maxLength: 10000
+        metal:
+          $ref: '#/components/schemas/Metal'
+        prescribedFineness:
+          type:
+            - string
+            - 'null'
+          description: Literal fineness including alloy or notation.
+          maxLength: 250
+        weight:
+          type:
+            - number
+            - 'null'
+          minimum: 0
+          description: Measured weight in grams.
+        referenceWeight:
+          type:
+            - number
+            - 'null'
+          minimum: 0
+          description: Catalog reference weight in grams (Halačka in the legacy UI).
+        diameter:
+          type:
+            - number
+            - 'null'
+          minimum: 0
+          description: Measured diameter in millimeters.
+        referenceDiameter:
+          type:
+            - number
+            - 'null'
+          minimum: 0
+          description: Catalog reference diameter in millimeters.
+        purchasePrice:
+          type:
+            - number
+            - 'null'
+          minimum: 0
+          description: Total acquisition price of this record in CZK; null means unknown.
+        purchaseSource:
+          type:
+            - string
+            - 'null'
+          description: Seller, auction or other source.
+          maxLength: 1000
+        quantity:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Number of physical pieces represented; zero is allowed for reference/duplicate records.
+        notes:
+          type:
+            - string
+            - 'null'
+          description: Notes and provenance.
+          maxLength: 20000
+        lifeSpanOverride:
+          type:
+            - string
+            - 'null'
+          description: Coin-specific issuer life dates; null inherits ruler default.
+          maxLength: 1000
+        reignOverride:
+          type:
+            - string
+            - 'null'
+          description: Coin-specific reign; null inherits ruler default.
+          maxLength: 1000
+        monetaryReformOverride:
+          type:
+            - string
+            - 'null'
+          description: Coin-specific reform; null inherits ruler default.
+          maxLength: 1000
+      required:
+        - periodId
+        - rulerId
+        - denomination
+        - metal
+        - quantity
+      description: Full replacement of editable fields; omitted optional fields are cleared to null. Server-managed fields are not accepted.
+    Coin:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          description: Server-assigned UUID.
+          format: uuid
+        inventoryNumber:
+          type: integer
+          format: int64
+          minimum: 1
+          description: Unique, immutable, globally allocated display number.
+        periodId:
+          type: string
+          description: Historical period.
+          format: uuid
+        rulerId:
+          type: string
+          description: Issuer belonging to the same period.
+          format: uuid
+        denomination:
+          type: string
+          description: Coin denomination.
+          maxLength: 250
+          minLength: 1
+        fraction:
+          type:
+            - string
+            - 'null'
+          description: Free-form fraction or denomination part.
+          maxLength: 250
+        mintYear:
+          type:
+            - string
+            - 'null'
+          description: Literal minting year or range, BCE notation and uncertainty allowed.
+          maxLength: 250
+        mint:
+          type:
+            - string
+            - 'null'
+          description: Mint name.
+          maxLength: 250
+        mintMaster:
+          type:
+            - string
+            - 'null'
+          description: Mint master or masters.
+          maxLength: 250
+        mintMark:
+          type:
+            - string
+            - 'null'
+          description: Textual mint mark.
+          maxLength: 250
+        catalogReference:
+          type:
+            - string
+            - 'null'
+          description: Catalog citation and variant.
+          maxLength: 4000
+        condition:
+          type:
+            - string
+            - 'null'
+          description: Grade or condition.
+          maxLength: 250
+        defectDescription:
+          type:
+            - string
+            - 'null'
+          description: Defects and patina.
+          maxLength: 10000
+        metal:
+          $ref: '#/components/schemas/Metal'
+        prescribedFineness:
+          type:
+            - string
+            - 'null'
+          description: Literal fineness including alloy or notation.
+          maxLength: 250
+        weight:
+          type:
+            - number
+            - 'null'
+          minimum: 0
+          description: Measured weight in grams.
+        referenceWeight:
+          type:
+            - number
+            - 'null'
+          minimum: 0
+          description: Catalog reference weight in grams (Halačka in the legacy UI).
+        diameter:
+          type:
+            - number
+            - 'null'
+          minimum: 0
+          description: Measured diameter in millimeters.
+        referenceDiameter:
+          type:
+            - number
+            - 'null'
+          minimum: 0
+          description: Catalog reference diameter in millimeters.
+        purchasePrice:
+          type:
+            - number
+            - 'null'
+          minimum: 0
+          description: Total acquisition price of this record in CZK; null means unknown.
+        purchaseSource:
+          type:
+            - string
+            - 'null'
+          description: Seller, auction or other source.
+          maxLength: 1000
+        quantity:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Number of physical pieces represented; zero is allowed for reference/duplicate records.
+        notes:
+          type:
+            - string
+            - 'null'
+          description: Notes and provenance.
+          maxLength: 20000
+        lifeSpanOverride:
+          type:
+            - string
+            - 'null'
+          description: Coin-specific issuer life dates; null inherits ruler default.
+          maxLength: 1000
+        reignOverride:
+          type:
+            - string
+            - 'null'
+          description: Coin-specific reign; null inherits ruler default.
+          maxLength: 1000
+        monetaryReformOverride:
+          type:
+            - string
+            - 'null'
+          description: Coin-specific reform; null inherits ruler default.
+          maxLength: 1000
+        photoFileId:
+          type:
+            - string
+            - 'null'
+          description: Storage file UUID for combined obverse/reverse picture.
+          format: uuid
+        mintMarkFileId:
+          type:
+            - string
+            - 'null'
+          description: Storage file UUID for mint mark image.
+          format: uuid
+        createdAt:
+          type: string
+          description: Creation timestamp (UTC).
+          format: date-time
+        updatedAt:
+          type: string
+          description: Last successful modification timestamp (UTC).
+          format: date-time
+      required:
+        - id
+        - inventoryNumber
+        - periodId
+        - rulerId
+        - denomination
+        - fraction
+        - mintYear
+        - mint
+        - mintMaster
+        - mintMark
+        - catalogReference
+        - condition
+        - defectDescription
+        - metal
+        - prescribedFineness
+        - weight
+        - referenceWeight
+        - diameter
+        - referenceDiameter
+        - purchasePrice
+        - purchaseSource
+        - quantity
+        - notes
+        - lifeSpanOverride
+        - reignOverride
+        - monetaryReformOverride
+        - photoFileId
+        - mintMarkFileId
+        - createdAt
+        - updatedAt
+    CoinPatch:
+      type: object
+      additionalProperties: false
+      properties:
+        periodId:
+          type: string
+          description: Historical period.
+          format: uuid
+        rulerId:
+          type: string
+          description: Issuer belonging to the same period.
+          format: uuid
+        denomination:
+          type: string
+          description: Coin denomination.
+          maxLength: 250
+          minLength: 1
+        fraction:
+          type:
+            - string
+            - 'null'
+          description: Free-form fraction or denomination part.
+          maxLength: 250
+        mintYear:
+          type:
+            - string
+            - 'null'
+          description: Literal minting year or range, BCE notation and uncertainty allowed.
+          maxLength: 250
+        mint:
+          type:
+            - string
+            - 'null'
+          description: Mint name.
+          maxLength: 250
+        mintMaster:
+          type:
+            - string
+            - 'null'
+          description: Mint master or masters.
+          maxLength: 250
+        mintMark:
+          type:
+            - string
+            - 'null'
+          description: Textual mint mark.
+          maxLength: 250
+        catalogReference:
+          type:
+            - string
+            - 'null'
+          description: Catalog citation and variant.
+          maxLength: 4000
+        condition:
+          type:
+            - string
+            - 'null'
+          description: Grade or condition.
+          maxLength: 250
+        defectDescription:
+          type:
+            - string
+            - 'null'
+          description: Defects and patina.
+          maxLength: 10000
+        metal:
+          $ref: '#/components/schemas/Metal'
+        prescribedFineness:
+          type:
+            - string
+            - 'null'
+          description: Literal fineness including alloy or notation.
+          maxLength: 250
+        weight:
+          type:
+            - number
+            - 'null'
+          minimum: 0
+          description: Measured weight in grams.
+        referenceWeight:
+          type:
+            - number
+            - 'null'
+          minimum: 0
+          description: Catalog reference weight in grams (Halačka in the legacy UI).
+        diameter:
+          type:
+            - number
+            - 'null'
+          minimum: 0
+          description: Measured diameter in millimeters.
+        referenceDiameter:
+          type:
+            - number
+            - 'null'
+          minimum: 0
+          description: Catalog reference diameter in millimeters.
+        purchasePrice:
+          type:
+            - number
+            - 'null'
+          minimum: 0
+          description: Total acquisition price of this record in CZK; null means unknown.
+        purchaseSource:
+          type:
+            - string
+            - 'null'
+          description: Seller, auction or other source.
+          maxLength: 1000
+        quantity:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Number of physical pieces represented; zero is allowed for reference/duplicate records.
+        notes:
+          type:
+            - string
+            - 'null'
+          description: Notes and provenance.
+          maxLength: 20000
+        lifeSpanOverride:
+          type:
+            - string
+            - 'null'
+          description: Coin-specific issuer life dates; null inherits ruler default.
+          maxLength: 1000
+        reignOverride:
+          type:
+            - string
+            - 'null'
+          description: Coin-specific reign; null inherits ruler default.
+          maxLength: 1000
+        monetaryReformOverride:
+          type:
+            - string
+            - 'null'
+          description: Coin-specific reform; null inherits ruler default.
+          maxLength: 1000
+      required: []
+      minProperties: 1
+      description: 'JSON Merge Patch: absent fields remain unchanged; explicit null clears nullable fields; required fields cannot be removed.'
+    CoinSort:
+      type: string
+      enum:
+        - INVENTORY_NUMBER
+        - RULER_NAME
+        - PERIOD_NAME
+        - DENOMINATION
+        - FRACTION
+        - MINT_YEAR
+        - MINT
+        - MINT_MASTER
+        - CATALOG_REFERENCE
+        - CONDITION
+        - METAL
+        - WEIGHT
+        - REFERENCE_WEIGHT
+        - DIAMETER
+        - REFERENCE_DIAMETER
+        - PURCHASE_PRICE
+        - PURCHASE_SOURCE
+        - QUANTITY
+        - CREATED_AT
+        - UPDATED_AT
+    CoinListDTO:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - total
+        - page
+        - limit
+        - totalPages
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Coin'
+        total:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Total matching coin records before pagination.
+        page:
+          type: integer
+          minimum: 0
+        limit:
+          type: integer
+          minimum: 1
+          maximum: 1000
+        totalPages:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Ceiling of total / limit; 0 when total is 0.
+    Metal:
+      type: string
+      description: Material designation, not a closed enum. Preserve the collector’s terminology.
+      maxLength: 80
+      minLength: 1
+      examples:
+        - Ag
+        - Au
+        - Cu
+        - bronz
+        - Ag (billon)
+        - electrum
+    Problem:
+      type: object
+      additionalProperties: false
+      properties:
+        type:
+          type: string
+          description: Problem type URI-reference.
+          format: uri-reference
+        title:
+          type: string
+        status:
+          type: integer
+          format: int64
+          minimum: 400
+          maximum: 599
+        detail:
+          type: string
+        instance:
+          type: string
+          format: uri-reference
+        code:
+          type: string
+          description: Stable application error code.
+        errors:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              field:
+                type: string
+              message:
+                type: string
+            required:
+              - field
+              - message
+      required:
+        - title
+        - status
+        - code
+    SortOrder:
+      type: string
+      enum:
+        - ASC
+        - DESC
+    PeriodCreate:
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          description: Historical period name.
+          maxLength: 250
+          minLength: 1
+        shortName:
+          type:
+            - string
+            - 'null'
+          description: Navigation label.
+          maxLength: 250
+        defaultMint:
+          type:
+            - string
+            - 'null'
+          description: UI suggestion; not a constraint.
+          maxLength: 250
+        defaultMetal:
+          anyOf:
+            - $ref: '#/components/schemas/Metal'
+            - type: 'null'
+        order:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Non-negative display order. Ties are ordered by id.
+        legacyKey:
+          type:
+            - string
+            - 'null'
+          description: Original sheet key; nullable for newly created periods.
+          maxLength: 100
+      required:
+        - name
+        - order
+    PeriodUpdate:
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          description: Historical period name.
+          maxLength: 250
+          minLength: 1
+        shortName:
+          type:
+            - string
+            - 'null'
+          description: Navigation label.
+          maxLength: 250
+        defaultMint:
+          type:
+            - string
+            - 'null'
+          description: UI suggestion; not a constraint.
+          maxLength: 250
+        defaultMetal:
+          anyOf:
+            - $ref: '#/components/schemas/Metal'
+            - type: 'null'
+        order:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Non-negative display order. Ties are ordered by id.
+        legacyKey:
+          type:
+            - string
+            - 'null'
+          description: Original sheet key; nullable for newly created periods.
+          maxLength: 100
+      required:
+        - name
+        - order
+      description: Full replacement of editable fields; omitted optional fields are cleared to null. Server-managed fields are not accepted.
+    Period:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          description: Server-assigned UUID.
+          format: uuid
+        name:
+          type: string
+          description: Historical period name.
+          maxLength: 250
+          minLength: 1
+        shortName:
+          type:
+            - string
+            - 'null'
+          description: Navigation label.
+          maxLength: 250
+        defaultMint:
+          type:
+            - string
+            - 'null'
+          description: UI suggestion; not a constraint.
+          maxLength: 250
+        defaultMetal:
+          anyOf:
+            - $ref: '#/components/schemas/Metal'
+            - type: 'null'
+        order:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Non-negative display order. Ties are ordered by id.
+        legacyKey:
+          type:
+            - string
+            - 'null'
+          description: Original sheet key; nullable for newly created periods.
+          maxLength: 100
+        createdAt:
+          type: string
+          description: Creation timestamp (UTC).
+          format: date-time
+        updatedAt:
+          type: string
+          description: Last successful modification timestamp (UTC).
+          format: date-time
+      required:
+        - id
+        - name
+        - shortName
+        - defaultMint
+        - defaultMetal
+        - order
+        - legacyKey
+        - createdAt
+        - updatedAt
+    PeriodSort:
+      type: string
+      enum:
+        - ORDER
+        - NAME
+        - SHORT_NAME
+        - CREATED_AT
+        - UPDATED_AT
+    PeriodListDTO:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - total
+        - page
+        - limit
+        - totalPages
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Period'
+        total:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Total matching period records before pagination.
+        page:
+          type: integer
+          minimum: 0
+        limit:
+          type: integer
+          minimum: 1
+          maximum: 1000
+        totalPages:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Ceiling of total / limit; 0 when total is 0.
+    RulerCreate:
+      type: object
+      additionalProperties: false
+      properties:
+        periodId:
+          type: string
+          description: Historical period containing this issuer.
+          format: uuid
+        name:
+          type: string
+          description: Issuer or ruler name.
+          maxLength: 250
+          minLength: 1
+        lifeSpan:
+          type:
+            - string
+            - 'null'
+          description: Historical life dates or descriptive text.
+          maxLength: 1000
+        reign:
+          type:
+            - string
+            - 'null'
+          description: Historical reign or descriptive text.
+          maxLength: 1000
+        monetaryReform:
+          type:
+            - string
+            - 'null'
+          description: Default monetary reform or ordinance.
+          maxLength: 1000
+      required:
+        - periodId
+        - name
+    RulerUpdate:
+      type: object
+      additionalProperties: false
+      properties:
+        periodId:
+          type: string
+          description: Historical period containing this issuer.
+          format: uuid
+        name:
+          type: string
+          description: Issuer or ruler name.
+          maxLength: 250
+          minLength: 1
+        lifeSpan:
+          type:
+            - string
+            - 'null'
+          description: Historical life dates or descriptive text.
+          maxLength: 1000
+        reign:
+          type:
+            - string
+            - 'null'
+          description: Historical reign or descriptive text.
+          maxLength: 1000
+        monetaryReform:
+          type:
+            - string
+            - 'null'
+          description: Default monetary reform or ordinance.
+          maxLength: 1000
+      required:
+        - periodId
+        - name
+      description: Full replacement of editable fields; omitted optional fields are cleared to null. Server-managed fields are not accepted.
+    Ruler:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          description: Server-assigned UUID.
+          format: uuid
+        periodId:
+          type: string
+          description: Historical period containing this issuer.
+          format: uuid
+        name:
+          type: string
+          description: Issuer or ruler name.
+          maxLength: 250
+          minLength: 1
+        lifeSpan:
+          type:
+            - string
+            - 'null'
+          description: Historical life dates or descriptive text.
+          maxLength: 1000
+        reign:
+          type:
+            - string
+            - 'null'
+          description: Historical reign or descriptive text.
+          maxLength: 1000
+        monetaryReform:
+          type:
+            - string
+            - 'null'
+          description: Default monetary reform or ordinance.
+          maxLength: 1000
+        portraitFileId:
+          type:
+            - string
+            - 'null'
+          description: Storage file UUID for ruler portrait.
+          format: uuid
+        createdAt:
+          type: string
+          description: Creation timestamp (UTC).
+          format: date-time
+        updatedAt:
+          type: string
+          description: Last successful modification timestamp (UTC).
+          format: date-time
+      required:
+        - id
+        - periodId
+        - name
+        - lifeSpan
+        - reign
+        - monetaryReform
+        - portraitFileId
+        - createdAt
+        - updatedAt
+    RulerSort:
+      type: string
+      enum:
+        - NAME
+        - PERIOD_NAME
+        - CREATED_AT
+        - UPDATED_AT
+    RulerListDTO:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - total
+        - page
+        - limit
+        - totalPages
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Ruler'
+        total:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Total matching ruler records before pagination.
+        page:
+          type: integer
+          minimum: 0
+        limit:
+          type: integer
+          minimum: 1
+          maximum: 1000
+        totalPages:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Ceiling of total / limit; 0 when total is 0.
+    CollectionSummary:
+      type: object
+      additionalProperties: false
+      properties:
+        recordCount:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Matching records, including zero-quantity records.
+        coinCount:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Sum of quantities.
+        pricedRecordCount:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Records with non-null acquisition price.
+        rulerCount:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Distinct referenced rulers.
+        mintCount:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Distinct non-null mint labels.
+        coinPhotoCount:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Records with a coin photo.
+        rulerPortraitCount:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Distinct referenced rulers with a portrait.
+        mintMarkPhotoCount:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Records with a mint mark image.
+        totalPurchasePrice:
+          type: number
+          minimum: 0
+          description: Sum of known record acquisition prices in CZK; zero when none are known.
+      required:
+        - recordCount
+        - coinCount
+        - pricedRecordCount
+        - rulerCount
+        - mintCount
+        - coinPhotoCount
+        - rulerPortraitCount
+        - mintMarkPhotoCount
+        - totalPurchasePrice
+    MetalStatistics:
+      type: object
+      additionalProperties: false
+      properties:
+        metal:
+          $ref: '#/components/schemas/Metal'
+        recordCount:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Records in this group.
+        coinCount:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Sum of quantities.
+        pricedRecordCount:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Records with known acquisition price.
+        totalPurchasePrice:
+          type: number
+          minimum: 0
+          description: Sum of known record prices in CZK.
+      required:
+        - metal
+        - recordCount
+        - coinCount
+        - pricedRecordCount
+        - totalPurchasePrice
+    RulerStatistics:
+      type: object
+      additionalProperties: false
+      properties:
+        rulerId:
+          type: string
+          format: uuid
+        rulerName:
+          type: string
+        periodId:
+          type: string
+          format: uuid
+        recordCount:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Records in this group.
+        coinCount:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Sum of quantities.
+        pricedRecordCount:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Records with known acquisition price.
+        totalPurchasePrice:
+          type: number
+          minimum: 0
+          description: Sum of known record prices in CZK.
+        averagePurchasePrice:
+          type:
+            - number
+            - 'null'
+          minimum: 0
+          description: Total divided by pricedRecordCount; null when none priced.
+      required:
+        - rulerId
+        - rulerName
+        - periodId
+        - recordCount
+        - coinCount
+        - pricedRecordCount
+        - totalPurchasePrice
+        - averagePurchasePrice
+    MintStatistics:
+      type: object
+      additionalProperties: false
+      properties:
+        mint:
+          type:
+            - string
+            - 'null'
+          description: Null groups all missing mints.
+          maxLength: 250
+        recordCount:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Records in this group.
+        coinCount:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Sum of quantities.
+        pricedRecordCount:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Records with known acquisition price.
+        totalPurchasePrice:
+          type: number
+          minimum: 0
+          description: Sum of known record prices in CZK.
+        sharePercent:
+          type: number
+          minimum: 0
+          maximum: 100
+          description: Percentage of filtered physical pieces; 0 if all quantities sum to zero.
+      required:
+        - mint
+        - recordCount
+        - coinCount
+        - pricedRecordCount
+        - totalPurchasePrice
+        - sharePercent
