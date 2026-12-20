@@ -15,6 +15,8 @@ erDiagram
         text short_name
         text default_mint
         text default_metal
+        text default_ruler
+        text default_nominal
         bigint order
         text legacy_key
     }
@@ -51,6 +53,8 @@ erDiagram
 | shortName | text | Optional short sidebar label |
 | defaultMint | text | Optional UI creation suggestion |
 | defaultMetal | text | Optional default material |
+| defaultRuler | uuid | Optional default ruler |
+| defaultNominal | text | Optional default nominal |
 | order | bigint | Required non-negative display sort position |
 | legacyKey | text | Optional original sheet key, unique when non-null |
 | createdAt, updatedAt | timestamptz | Server-managed creation and last update |
