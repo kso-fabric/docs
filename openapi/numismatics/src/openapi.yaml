@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Fabric Numismatics API
-  version: 0.1.0
+  version: 0.2.0
   description: Draft private collection management API. The service owns catalog metadata and delegates managed images to
     Fabric Storage. Monetary amounts are CZK.
 servers:
@@ -56,18 +56,8 @@ components:
     basicAuth:
       $ref: components/securitySchemes/common.yaml#/basicAuth
   parameters:
-    Id:
-      $ref: components/parameters/common.yaml#/Id
-    PeriodId:
-      $ref: components/parameters/common.yaml#/PeriodId
     InventoryNumber:
       $ref: components/parameters/coin.yaml#/InventoryNumber
-    FileName:
-      $ref: components/parameters/media.yaml#/FileName
-    RulerId:
-      $ref: components/parameters/common.yaml#/RulerId
-    Search:
-      $ref: components/parameters/common.yaml#/Search
     Mint:
       $ref: components/parameters/coin.yaml#/Mint
     Metal:
@@ -76,16 +66,106 @@ components:
       $ref: components/parameters/coin.yaml#/HasPrice
     HasPhoto:
       $ref: components/parameters/coin.yaml#/HasPhoto
-    Page:
-      $ref: components/parameters/common.yaml#/Page
-    Size:
-      $ref: components/parameters/common.yaml#/Size
-    Sort:
-      $ref: components/parameters/common.yaml#/Sort
+    DenominationFilter:
+      $ref: components/parameters/coin.yaml#/DenominationFilter
+    FractionFilter:
+      $ref: components/parameters/coin.yaml#/FractionFilter
+    MintYearFilter:
+      $ref: components/parameters/coin.yaml#/MintYearFilter
+    RulerNameFilter:
+      $ref: components/parameters/coin.yaml#/RulerNameFilter
+    MintMasterFilter:
+      $ref: components/parameters/coin.yaml#/MintMasterFilter
+    MintMarkFilter:
+      $ref: components/parameters/coin.yaml#/MintMarkFilter
+    CatalogReferenceFilter:
+      $ref: components/parameters/coin.yaml#/CatalogReferenceFilter
+    ConditionFilter:
+      $ref: components/parameters/coin.yaml#/ConditionFilter
+    FinenessFilter:
+      $ref: components/parameters/coin.yaml#/FinenessFilter
+    PurchaseSourceFilter:
+      $ref: components/parameters/coin.yaml#/PurchaseSourceFilter
+    NotesFilter:
+      $ref: components/parameters/coin.yaml#/NotesFilter
+    DefectDescriptionFilter:
+      $ref: components/parameters/coin.yaml#/DefectDescriptionFilter
+    HasMintMarkPhoto:
+      $ref: components/parameters/coin.yaml#/HasMintMarkPhoto
+    MinPurchasePrice:
+      $ref: components/parameters/coin.yaml#/MinPurchasePrice
+    MaxPurchasePrice:
+      $ref: components/parameters/coin.yaml#/MaxPurchasePrice
+    MinQuantity:
+      $ref: components/parameters/coin.yaml#/MinQuantity
+    MaxQuantity:
+      $ref: components/parameters/coin.yaml#/MaxQuantity
+    MinWeight:
+      $ref: components/parameters/coin.yaml#/MinWeight
+    MaxWeight:
+      $ref: components/parameters/coin.yaml#/MaxWeight
+    MinReferenceWeight:
+      $ref: components/parameters/coin.yaml#/MinReferenceWeight
+    MaxReferenceWeight:
+      $ref: components/parameters/coin.yaml#/MaxReferenceWeight
+    MinDiameter:
+      $ref: components/parameters/coin.yaml#/MinDiameter
+    MaxDiameter:
+      $ref: components/parameters/coin.yaml#/MaxDiameter
+    MinReferenceDiameter:
+      $ref: components/parameters/coin.yaml#/MinReferenceDiameter
+    MaxReferenceDiameter:
+      $ref: components/parameters/coin.yaml#/MaxReferenceDiameter
+    CoinSort:
+      $ref: components/parameters/coin.yaml#/CoinSort
+    Id:
+      $ref: components/parameters/common.yaml#/Id
+    PeriodId:
+      $ref: components/parameters/common.yaml#/PeriodId
+    RulerId:
+      $ref: components/parameters/common.yaml#/RulerId
+    Search:
+      $ref: components/parameters/common.yaml#/Search
+    NameFilter:
+      $ref: components/parameters/common.yaml#/NameFilter
+    CreatedFrom:
+      $ref: components/parameters/common.yaml#/CreatedFrom
+    CreatedTo:
+      $ref: components/parameters/common.yaml#/CreatedTo
+    UpdatedFrom:
+      $ref: components/parameters/common.yaml#/UpdatedFrom
+    UpdatedTo:
+      $ref: components/parameters/common.yaml#/UpdatedTo
     Order:
       $ref: components/parameters/common.yaml#/Order
+    Limit:
+      $ref: components/parameters/common.yaml#/Limit
+    Page:
+      $ref: components/parameters/common.yaml#/Page
     DryRun:
       $ref: components/parameters/import.yaml#/DryRun
+    FileName:
+      $ref: components/parameters/media.yaml#/FileName
+    ShortNameFilter:
+      $ref: components/parameters/period.yaml#/ShortNameFilter
+    LegacyKeyFilter:
+      $ref: components/parameters/period.yaml#/LegacyKeyFilter
+    DefaultMintFilter:
+      $ref: components/parameters/period.yaml#/DefaultMintFilter
+    DefaultMetalFilter:
+      $ref: components/parameters/period.yaml#/DefaultMetalFilter
+    PeriodSort:
+      $ref: components/parameters/period.yaml#/PeriodSort
+    LifeSpanFilter:
+      $ref: components/parameters/ruler.yaml#/LifeSpanFilter
+    ReignFilter:
+      $ref: components/parameters/ruler.yaml#/ReignFilter
+    MonetaryReformFilter:
+      $ref: components/parameters/ruler.yaml#/MonetaryReformFilter
+    HasPortrait:
+      $ref: components/parameters/ruler.yaml#/HasPortrait
+    RulerSort:
+      $ref: components/parameters/ruler.yaml#/RulerSort
   responses:
     BadRequest:
       $ref: components/responses/common.yaml#/BadRequest
@@ -104,40 +184,6 @@ components:
     Unavailable:
       $ref: components/responses/common.yaml#/Unavailable
   schemas:
-    Metal:
-      $ref: components/schemas/common.yaml#/Metal
-    PeriodCreate:
-      $ref: components/schemas/period.yaml#/PeriodCreate
-    PeriodUpdate:
-      $ref: components/schemas/period.yaml#/PeriodUpdate
-    Period:
-      $ref: components/schemas/period.yaml#/Period
-    RulerCreate:
-      $ref: components/schemas/ruler.yaml#/RulerCreate
-    RulerUpdate:
-      $ref: components/schemas/ruler.yaml#/RulerUpdate
-    Ruler:
-      $ref: components/schemas/ruler.yaml#/Ruler
-    CoinCreate:
-      $ref: components/schemas/coin.yaml#/CoinCreate
-    CoinUpdate:
-      $ref: components/schemas/coin.yaml#/CoinUpdate
-    Coin:
-      $ref: components/schemas/coin.yaml#/Coin
-    CoinPatch:
-      $ref: components/schemas/coin.yaml#/CoinPatch
-    CoinPage:
-      $ref: components/schemas/coin.yaml#/CoinPage
-    CollectionSummary:
-      $ref: components/schemas/statistics.yaml#/CollectionSummary
-    MetalStatistics:
-      $ref: components/schemas/statistics.yaml#/MetalStatistics
-    RulerStatistics:
-      $ref: components/schemas/statistics.yaml#/RulerStatistics
-    MintStatistics:
-      $ref: components/schemas/statistics.yaml#/MintStatistics
-    Problem:
-      $ref: components/schemas/common.yaml#/Problem
     LegacySheetMeta:
       $ref: components/schemas/backup.yaml#/LegacySheetMeta
     LegacyImage:
@@ -152,3 +198,49 @@ components:
       $ref: components/schemas/backup.yaml#/CollectionBackup
     ImportReport:
       $ref: components/schemas/backup.yaml#/ImportReport
+    CoinCreate:
+      $ref: components/schemas/coin.yaml#/CoinCreate
+    CoinUpdate:
+      $ref: components/schemas/coin.yaml#/CoinUpdate
+    Coin:
+      $ref: components/schemas/coin.yaml#/Coin
+    CoinPatch:
+      $ref: components/schemas/coin.yaml#/CoinPatch
+    CoinSort:
+      $ref: components/schemas/coin.yaml#/CoinSort
+    CoinListDTO:
+      $ref: components/schemas/coin.yaml#/CoinListDTO
+    Metal:
+      $ref: components/schemas/common.yaml#/Metal
+    Problem:
+      $ref: components/schemas/common.yaml#/Problem
+    SortOrder:
+      $ref: components/schemas/common.yaml#/SortOrder
+    PeriodCreate:
+      $ref: components/schemas/period.yaml#/PeriodCreate
+    PeriodUpdate:
+      $ref: components/schemas/period.yaml#/PeriodUpdate
+    Period:
+      $ref: components/schemas/period.yaml#/Period
+    PeriodSort:
+      $ref: components/schemas/period.yaml#/PeriodSort
+    PeriodListDTO:
+      $ref: components/schemas/period.yaml#/PeriodListDTO
+    RulerCreate:
+      $ref: components/schemas/ruler.yaml#/RulerCreate
+    RulerUpdate:
+      $ref: components/schemas/ruler.yaml#/RulerUpdate
+    Ruler:
+      $ref: components/schemas/ruler.yaml#/Ruler
+    RulerSort:
+      $ref: components/schemas/ruler.yaml#/RulerSort
+    RulerListDTO:
+      $ref: components/schemas/ruler.yaml#/RulerListDTO
+    CollectionSummary:
+      $ref: components/schemas/statistics.yaml#/CollectionSummary
+    MetalStatistics:
+      $ref: components/schemas/statistics.yaml#/MetalStatistics
+    RulerStatistics:
+      $ref: components/schemas/statistics.yaml#/RulerStatistics
+    MintStatistics:
+      $ref: components/schemas/statistics.yaml#/MintStatistics

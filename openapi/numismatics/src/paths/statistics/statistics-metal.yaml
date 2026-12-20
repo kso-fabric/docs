@@ -3,8 +3,8 @@ get:
     - Statistics
   operationId: getMetalStatistics
   summary: Get metal statistics
-  description: Apply identical filters as coin list, before pagination. Amounts in CZK. Group results sorted by physical piece
-    count descending, then label and id.
+  description: Apply identical filters as coin list, before pagination. Filters combine with AND; invalid ranges return 400.
+    Amounts in CZK. Group results sorted by physical piece count descending, then label and id.
   parameters:
     - $ref: ../../components/parameters/coin.yaml#/InventoryNumber
     - $ref: ../../components/parameters/common.yaml#/PeriodId
@@ -13,7 +13,36 @@ get:
     - $ref: ../../components/parameters/coin.yaml#/Metal
     - $ref: ../../components/parameters/coin.yaml#/HasPrice
     - $ref: ../../components/parameters/coin.yaml#/HasPhoto
+    - $ref: ../../components/parameters/coin.yaml#/DenominationFilter
+    - $ref: ../../components/parameters/coin.yaml#/FractionFilter
+    - $ref: ../../components/parameters/coin.yaml#/MintYearFilter
+    - $ref: ../../components/parameters/coin.yaml#/RulerNameFilter
+    - $ref: ../../components/parameters/coin.yaml#/MintMasterFilter
+    - $ref: ../../components/parameters/coin.yaml#/MintMarkFilter
+    - $ref: ../../components/parameters/coin.yaml#/CatalogReferenceFilter
+    - $ref: ../../components/parameters/coin.yaml#/ConditionFilter
+    - $ref: ../../components/parameters/coin.yaml#/FinenessFilter
+    - $ref: ../../components/parameters/coin.yaml#/PurchaseSourceFilter
+    - $ref: ../../components/parameters/coin.yaml#/NotesFilter
+    - $ref: ../../components/parameters/coin.yaml#/DefectDescriptionFilter
+    - $ref: ../../components/parameters/coin.yaml#/HasMintMarkPhoto
+    - $ref: ../../components/parameters/coin.yaml#/MinPurchasePrice
+    - $ref: ../../components/parameters/coin.yaml#/MaxPurchasePrice
+    - $ref: ../../components/parameters/coin.yaml#/MinQuantity
+    - $ref: ../../components/parameters/coin.yaml#/MaxQuantity
+    - $ref: ../../components/parameters/coin.yaml#/MinWeight
+    - $ref: ../../components/parameters/coin.yaml#/MaxWeight
+    - $ref: ../../components/parameters/coin.yaml#/MinReferenceWeight
+    - $ref: ../../components/parameters/coin.yaml#/MaxReferenceWeight
+    - $ref: ../../components/parameters/coin.yaml#/MinDiameter
+    - $ref: ../../components/parameters/coin.yaml#/MaxDiameter
+    - $ref: ../../components/parameters/coin.yaml#/MinReferenceDiameter
+    - $ref: ../../components/parameters/coin.yaml#/MaxReferenceDiameter
     - $ref: ../../components/parameters/common.yaml#/Search
+    - $ref: ../../components/parameters/common.yaml#/CreatedFrom
+    - $ref: ../../components/parameters/common.yaml#/CreatedTo
+    - $ref: ../../components/parameters/common.yaml#/UpdatedFrom
+    - $ref: ../../components/parameters/common.yaml#/UpdatedTo
   responses:
     '200':
       description: Success

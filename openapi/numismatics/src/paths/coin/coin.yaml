@@ -3,8 +3,11 @@ get:
     - Coin
   operationId: listCoins
   summary: List coins
-  description: Filters combine with AND; search across inventory number, issuer, denomination, mint year, mint, mint master,
-    catalog reference, condition, purchase source and notes. Sort ties by inventoryNumber ascending; nulls last.
+  description: Filters are combined with AND. A page beyond the last page returns empty items with unchanged total and totalPages.
+    No matches return total 0 and totalPages 0. Invalid ranges return 400 (lower bound after/greater than upper bound). Sorting
+    uses nulls last and UUID ascending as final tie-breaker. Pagination is not a snapshot of concurrent changes. Search is
+    case-insensitive across inventory number, issuer, denomination, mint-year text, mint, mint master, catalogue reference,
+    condition, purchase source and notes. Mint years sort lexically. Total counts records, not the sum of quantity.
   parameters:
     - $ref: ../../components/parameters/coin.yaml#/InventoryNumber
     - $ref: ../../components/parameters/common.yaml#/PeriodId
@@ -13,18 +16,47 @@ get:
     - $ref: ../../components/parameters/coin.yaml#/Metal
     - $ref: ../../components/parameters/coin.yaml#/HasPrice
     - $ref: ../../components/parameters/coin.yaml#/HasPhoto
+    - $ref: ../../components/parameters/coin.yaml#/DenominationFilter
+    - $ref: ../../components/parameters/coin.yaml#/FractionFilter
+    - $ref: ../../components/parameters/coin.yaml#/MintYearFilter
+    - $ref: ../../components/parameters/coin.yaml#/RulerNameFilter
+    - $ref: ../../components/parameters/coin.yaml#/MintMasterFilter
+    - $ref: ../../components/parameters/coin.yaml#/MintMarkFilter
+    - $ref: ../../components/parameters/coin.yaml#/CatalogReferenceFilter
+    - $ref: ../../components/parameters/coin.yaml#/ConditionFilter
+    - $ref: ../../components/parameters/coin.yaml#/FinenessFilter
+    - $ref: ../../components/parameters/coin.yaml#/PurchaseSourceFilter
+    - $ref: ../../components/parameters/coin.yaml#/NotesFilter
+    - $ref: ../../components/parameters/coin.yaml#/DefectDescriptionFilter
+    - $ref: ../../components/parameters/coin.yaml#/HasMintMarkPhoto
+    - $ref: ../../components/parameters/coin.yaml#/MinPurchasePrice
+    - $ref: ../../components/parameters/coin.yaml#/MaxPurchasePrice
+    - $ref: ../../components/parameters/coin.yaml#/MinQuantity
+    - $ref: ../../components/parameters/coin.yaml#/MaxQuantity
+    - $ref: ../../components/parameters/coin.yaml#/MinWeight
+    - $ref: ../../components/parameters/coin.yaml#/MaxWeight
+    - $ref: ../../components/parameters/coin.yaml#/MinReferenceWeight
+    - $ref: ../../components/parameters/coin.yaml#/MaxReferenceWeight
+    - $ref: ../../components/parameters/coin.yaml#/MinDiameter
+    - $ref: ../../components/parameters/coin.yaml#/MaxDiameter
+    - $ref: ../../components/parameters/coin.yaml#/MinReferenceDiameter
+    - $ref: ../../components/parameters/coin.yaml#/MaxReferenceDiameter
     - $ref: ../../components/parameters/common.yaml#/Search
-    - $ref: ../../components/parameters/common.yaml#/Page
-    - $ref: ../../components/parameters/common.yaml#/Size
-    - $ref: ../../components/parameters/common.yaml#/Sort
+    - $ref: ../../components/parameters/common.yaml#/CreatedFrom
+    - $ref: ../../components/parameters/common.yaml#/CreatedTo
+    - $ref: ../../components/parameters/common.yaml#/UpdatedFrom
+    - $ref: ../../components/parameters/common.yaml#/UpdatedTo
+    - $ref: ../../components/parameters/coin.yaml#/CoinSort
     - $ref: ../../components/parameters/common.yaml#/Order
+    - $ref: ../../components/parameters/common.yaml#/Limit
+    - $ref: ../../components/parameters/common.yaml#/Page
   responses:
     '200':
-      description: Success
+      description: Matching coin records
       content:
         application/json:
           schema:
-            $ref: ../../components/schemas/coin.yaml#/CoinPage
+            $ref: ../../components/schemas/coin.yaml#/CoinListDTO
     '400':
       $ref: ../../components/responses/common.yaml#/BadRequest
     '401':

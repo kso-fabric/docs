@@ -3,19 +3,33 @@ get:
     - Ruler
   operationId: listRulers
   summary: List rulers
-  description: Order by name, then id. Search matches name.
+  description: Filters are combined with AND. A page beyond the last page returns empty items with unchanged total and totalPages.
+    No matches return total 0 and totalPages 0. Invalid ranges return 400 (lower bound after/greater than upper bound). Sorting
+    uses nulls last and UUID ascending as final tie-breaker. Pagination is not a snapshot of concurrent changes. Search matches
+    issuer name (same semantics as name). Default sort is name ascending.
   parameters:
     - $ref: ../../components/parameters/common.yaml#/PeriodId
+    - $ref: ../../components/parameters/common.yaml#/NameFilter
+    - $ref: ../../components/parameters/ruler.yaml#/LifeSpanFilter
+    - $ref: ../../components/parameters/ruler.yaml#/ReignFilter
+    - $ref: ../../components/parameters/ruler.yaml#/MonetaryReformFilter
+    - $ref: ../../components/parameters/ruler.yaml#/HasPortrait
     - $ref: ../../components/parameters/common.yaml#/Search
+    - $ref: ../../components/parameters/common.yaml#/CreatedFrom
+    - $ref: ../../components/parameters/common.yaml#/CreatedTo
+    - $ref: ../../components/parameters/common.yaml#/UpdatedFrom
+    - $ref: ../../components/parameters/common.yaml#/UpdatedTo
+    - $ref: ../../components/parameters/ruler.yaml#/RulerSort
+    - $ref: ../../components/parameters/common.yaml#/Order
+    - $ref: ../../components/parameters/common.yaml#/Limit
+    - $ref: ../../components/parameters/common.yaml#/Page
   responses:
     '200':
-      description: Success
+      description: Matching ruler records
       content:
         application/json:
           schema:
-            type: array
-            items:
-              $ref: ../../components/schemas/ruler.yaml#/Ruler
+            $ref: ../../components/schemas/ruler.yaml#/RulerListDTO
     '400':
       $ref: ../../components/responses/common.yaml#/BadRequest
     '401':

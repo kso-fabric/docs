@@ -3,8 +3,9 @@ get:
     - Export
   operationId: exportCoinsCsv
   summary: Export filtered coin records as CSV
-  description: All matching rows, irrespective of page. Media columns contain names, not binary content. Quote fields and
-    neutralize spreadsheet formulas.
+  description: Apply all coin-list filters and sort/order; export all matching records without pagination. Filters combine
+    with AND; invalid ranges return 400. Nulls last and UUID ascending as final tie-breaker. Media columns contain names,
+    not binary content. Quote fields and neutralize spreadsheet formulas.
   parameters:
     - $ref: ../../components/parameters/coin.yaml#/InventoryNumber
     - $ref: ../../components/parameters/common.yaml#/PeriodId
@@ -13,8 +14,37 @@ get:
     - $ref: ../../components/parameters/coin.yaml#/Metal
     - $ref: ../../components/parameters/coin.yaml#/HasPrice
     - $ref: ../../components/parameters/coin.yaml#/HasPhoto
+    - $ref: ../../components/parameters/coin.yaml#/DenominationFilter
+    - $ref: ../../components/parameters/coin.yaml#/FractionFilter
+    - $ref: ../../components/parameters/coin.yaml#/MintYearFilter
+    - $ref: ../../components/parameters/coin.yaml#/RulerNameFilter
+    - $ref: ../../components/parameters/coin.yaml#/MintMasterFilter
+    - $ref: ../../components/parameters/coin.yaml#/MintMarkFilter
+    - $ref: ../../components/parameters/coin.yaml#/CatalogReferenceFilter
+    - $ref: ../../components/parameters/coin.yaml#/ConditionFilter
+    - $ref: ../../components/parameters/coin.yaml#/FinenessFilter
+    - $ref: ../../components/parameters/coin.yaml#/PurchaseSourceFilter
+    - $ref: ../../components/parameters/coin.yaml#/NotesFilter
+    - $ref: ../../components/parameters/coin.yaml#/DefectDescriptionFilter
+    - $ref: ../../components/parameters/coin.yaml#/HasMintMarkPhoto
+    - $ref: ../../components/parameters/coin.yaml#/MinPurchasePrice
+    - $ref: ../../components/parameters/coin.yaml#/MaxPurchasePrice
+    - $ref: ../../components/parameters/coin.yaml#/MinQuantity
+    - $ref: ../../components/parameters/coin.yaml#/MaxQuantity
+    - $ref: ../../components/parameters/coin.yaml#/MinWeight
+    - $ref: ../../components/parameters/coin.yaml#/MaxWeight
+    - $ref: ../../components/parameters/coin.yaml#/MinReferenceWeight
+    - $ref: ../../components/parameters/coin.yaml#/MaxReferenceWeight
+    - $ref: ../../components/parameters/coin.yaml#/MinDiameter
+    - $ref: ../../components/parameters/coin.yaml#/MaxDiameter
+    - $ref: ../../components/parameters/coin.yaml#/MinReferenceDiameter
+    - $ref: ../../components/parameters/coin.yaml#/MaxReferenceDiameter
     - $ref: ../../components/parameters/common.yaml#/Search
-    - $ref: ../../components/parameters/common.yaml#/Sort
+    - $ref: ../../components/parameters/common.yaml#/CreatedFrom
+    - $ref: ../../components/parameters/common.yaml#/CreatedTo
+    - $ref: ../../components/parameters/common.yaml#/UpdatedFrom
+    - $ref: ../../components/parameters/common.yaml#/UpdatedTo
+    - $ref: ../../components/parameters/coin.yaml#/CoinSort
     - $ref: ../../components/parameters/common.yaml#/Order
   responses:
     '200':

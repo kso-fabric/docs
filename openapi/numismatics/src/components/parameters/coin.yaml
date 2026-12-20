@@ -36,3 +36,199 @@ HasPhoto:
   schema:
     type: boolean
   description: 'True: custom coin photo exists; false: no photo reference.'
+DenominationFilter:
+  name: denomination
+  in: query
+  description: Case-insensitive literal substring of denomination.
+  schema:
+    type: string
+    minLength: 1
+    maxLength: 250
+FractionFilter:
+  name: fraction
+  in: query
+  description: Exact literal denomination fraction, case insensitive.
+  schema:
+    type: string
+    minLength: 1
+    maxLength: 250
+MintYearFilter:
+  name: mintYear
+  in: query
+  description: Case-insensitive literal substring of minting-year text; supports dates, ranges and BCE notation.
+  schema:
+    type: string
+    minLength: 1
+    maxLength: 250
+RulerNameFilter:
+  name: rulerName
+  in: query
+  description: Case-insensitive literal substring of referenced issuer name.
+  schema:
+    type: string
+    minLength: 1
+    maxLength: 250
+MintMasterFilter:
+  name: mintMaster
+  in: query
+  description: Case-insensitive literal substring of mint master.
+  schema:
+    type: string
+    minLength: 1
+    maxLength: 250
+MintMarkFilter:
+  name: mintMark
+  in: query
+  description: Case-insensitive literal substring of textual mint mark.
+  schema:
+    type: string
+    minLength: 1
+    maxLength: 250
+CatalogReferenceFilter:
+  name: catalogReference
+  in: query
+  description: Case-insensitive literal substring of catalogue reference.
+  schema:
+    type: string
+    minLength: 1
+    maxLength: 4000
+ConditionFilter:
+  name: condition
+  in: query
+  description: Case-insensitive literal substring of condition/grade.
+  schema:
+    type: string
+    minLength: 1
+    maxLength: 250
+FinenessFilter:
+  name: prescribedFineness
+  in: query
+  description: Case-insensitive literal substring of prescribed fineness.
+  schema:
+    type: string
+    minLength: 1
+    maxLength: 250
+PurchaseSourceFilter:
+  name: purchaseSource
+  in: query
+  description: Case-insensitive literal substring of purchase source.
+  schema:
+    type: string
+    minLength: 1
+    maxLength: 1000
+NotesFilter:
+  name: notes
+  in: query
+  description: Case-insensitive literal substring of notes/provenance.
+  schema:
+    type: string
+    minLength: 1
+    maxLength: 2000
+DefectDescriptionFilter:
+  name: defectDescription
+  in: query
+  description: Case-insensitive literal substring of defects/patina.
+  schema:
+    type: string
+    minLength: 1
+    maxLength: 1000
+HasMintMarkPhoto:
+  name: hasMintMarkPhoto
+  in: query
+  description: 'True: managed mint mark photo reference exists; false: no reference.'
+  schema:
+    type: boolean
+MinPurchasePrice:
+  name: minPurchasePrice
+  in: query
+  description: Inclusive minimum acquisition price per record in CZK. Null values do not match a range.
+  schema:
+    type: number
+    minimum: 0
+MaxPurchasePrice:
+  name: maxPurchasePrice
+  in: query
+  description: Inclusive maximum acquisition price per record in CZK. Null values do not match a range.
+  schema:
+    type: number
+    minimum: 0
+MinQuantity:
+  name: minQuantity
+  in: query
+  description: Inclusive minimum physical piece count of the record. Null values do not match a range.
+  schema:
+    type: integer
+    minimum: 0
+    format: int64
+MaxQuantity:
+  name: maxQuantity
+  in: query
+  description: Inclusive maximum physical piece count of the record. Null values do not match a range.
+  schema:
+    type: integer
+    minimum: 0
+    format: int64
+MinWeight:
+  name: minWeight
+  in: query
+  description: Inclusive minimum measured weight in grams. Null values do not match a range.
+  schema:
+    type: number
+    minimum: 0
+MaxWeight:
+  name: maxWeight
+  in: query
+  description: Inclusive maximum measured weight in grams. Null values do not match a range.
+  schema:
+    type: number
+    minimum: 0
+MinReferenceWeight:
+  name: minReferenceWeight
+  in: query
+  description: Inclusive minimum reference weight in grams. Null values do not match a range.
+  schema:
+    type: number
+    minimum: 0
+MaxReferenceWeight:
+  name: maxReferenceWeight
+  in: query
+  description: Inclusive maximum reference weight in grams. Null values do not match a range.
+  schema:
+    type: number
+    minimum: 0
+MinDiameter:
+  name: minDiameter
+  in: query
+  description: Inclusive minimum measured diameter in millimeters. Null values do not match a range.
+  schema:
+    type: number
+    minimum: 0
+MaxDiameter:
+  name: maxDiameter
+  in: query
+  description: Inclusive maximum measured diameter in millimeters. Null values do not match a range.
+  schema:
+    type: number
+    minimum: 0
+MinReferenceDiameter:
+  name: minReferenceDiameter
+  in: query
+  description: Inclusive minimum reference diameter in millimeters. Null values do not match a range.
+  schema:
+    type: number
+    minimum: 0
+MaxReferenceDiameter:
+  name: maxReferenceDiameter
+  in: query
+  description: Inclusive maximum reference diameter in millimeters. Null values do not match a range.
+  schema:
+    type: number
+    minimum: 0
+CoinSort:
+  name: sort
+  in: query
+  description: Sort field. UUID ascending is always the final tie-breaker.
+  schema:
+    allOf:
+      - $ref: ../schemas/coin.yaml#/CoinSort
+    default: INVENTORY_NUMBER

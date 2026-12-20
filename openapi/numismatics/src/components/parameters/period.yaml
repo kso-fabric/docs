@@ -1,0 +1,38 @@
+ShortNameFilter:
+  name: shortName
+  in: query
+  description: Case-insensitive literal substring of short navigation name.
+  schema:
+    type: string
+    minLength: 1
+    maxLength: 250
+LegacyKeyFilter:
+  name: legacyKey
+  in: query
+  description: Exact legacy sheet key, case insensitive.
+  schema:
+    type: string
+    minLength: 1
+    maxLength: 100
+DefaultMintFilter:
+  name: defaultMint
+  in: query
+  description: Exact default mint label, case insensitive.
+  schema:
+    type: string
+    minLength: 1
+    maxLength: 250
+DefaultMetalFilter:
+  name: defaultMetal
+  in: query
+  description: Exact default material label, case insensitive.
+  schema:
+    $ref: ../schemas/common.yaml#/Metal
+PeriodSort:
+  name: sort
+  in: query
+  description: Sort field. UUID ascending is always the final tie-breaker.
+  schema:
+    allOf:
+      - $ref: ../schemas/period.yaml#/PeriodSort
+    default: ORDER

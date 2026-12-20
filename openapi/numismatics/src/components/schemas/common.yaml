@@ -50,3 +50,8 @@ Problem:
     - title
     - status
     - code
+SortOrder:
+  type: string
+  enum:
+    - ASC
+    - DESC

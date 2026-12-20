@@ -1,0 +1,38 @@
+LifeSpanFilter:
+  name: lifeSpan
+  in: query
+  description: Case-insensitive literal substring of ruler life-span text.
+  schema:
+    type: string
+    minLength: 1
+    maxLength: 1000
+ReignFilter:
+  name: reign
+  in: query
+  description: Case-insensitive literal substring of ruler reign text.
+  schema:
+    type: string
+    minLength: 1
+    maxLength: 1000
+MonetaryReformFilter:
+  name: monetaryReform
+  in: query
+  description: Case-insensitive literal substring of ruler monetary reform.
+  schema:
+    type: string
+    minLength: 1
+    maxLength: 1000
+HasPortrait:
+  name: hasPortrait
+  in: query
+  description: 'True: managed portrait reference exists; false: no reference.'
+  schema:
+    type: boolean
+RulerSort:
+  name: sort
+  in: query
+  description: Sort field. UUID ascending is always the final tie-breaker.
+  schema:
+    allOf:
+      - $ref: ../schemas/ruler.yaml#/RulerSort
+    default: NAME

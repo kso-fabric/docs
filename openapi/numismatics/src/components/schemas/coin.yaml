@@ -628,37 +628,57 @@ CoinPatch:
   minProperties: 1
   description: 'JSON Merge Patch: absent fields remain unchanged; explicit null clears nullable fields; required fields cannot
     be removed.'
-CoinPage:
+CoinSort:
+  type: string
+  enum:
+    - INVENTORY_NUMBER
+    - RULER_NAME
+    - PERIOD_NAME
+    - DENOMINATION
+    - FRACTION
+    - MINT_YEAR
+    - MINT
+    - MINT_MASTER
+    - CATALOG_REFERENCE
+    - CONDITION
+    - METAL
+    - WEIGHT
+    - REFERENCE_WEIGHT
+    - DIAMETER
+    - REFERENCE_DIAMETER
+    - PURCHASE_PRICE
+    - PURCHASE_SOURCE
+    - QUANTITY
+    - CREATED_AT
+    - UPDATED_AT
+CoinListDTO:
   type: object
   additionalProperties: false
+  required:
+    - items
+    - total
+    - page
+    - limit
+    - totalPages
   properties:
     items:
       type: array
       items:
         $ref: '#/Coin'
+    total:
+      type: integer
+      format: int64
+      minimum: 0
+      description: Total matching coin records before pagination.
     page:
       type: integer
-      format: int64
       minimum: 0
-      description: Zero-based page index.
-    size:
+    limit:
       type: integer
-      format: int64
       minimum: 1
-      description: Requested page size.
-    totalElements:
-      type: integer
-      format: int64
-      minimum: 0
-      description: Matching records before pagination.
+      maximum: 1000
     totalPages:
       type: integer
       format: int64
       minimum: 0
-      description: Ceiling of totalElements / size.
-  required:
-    - items
-    - page
-    - size
-    - totalElements
-    - totalPages
+      description: Ceiling of total / limit; 0 when total is 0.

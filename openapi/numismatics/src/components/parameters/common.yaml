@@ -27,54 +27,64 @@ Search:
     type: string
     maxLength: 250
   description: Case-insensitive substring search.
-Page:
-  name: page
+NameFilter:
+  name: name
   in: query
-  required: false
-  schema:
-    type: integer
-    minimum: 0
-    default: 0
-Size:
-  name: size
-  in: query
-  required: false
-  schema:
-    type: integer
-    minimum: 1
-    maximum: 200
-    default: 50
-Sort:
-  name: sort
-  in: query
-  required: false
+  description: Case-insensitive literal substring of name.
   schema:
     type: string
-    enum:
-      - inventoryNumber
-      - rulerName
-      - denomination
-      - mintYear
-      - mint
-      - mintMaster
-      - catalogReference
-      - condition
-      - metal
-      - weight
-      - diameter
-      - purchasePrice
-      - purchaseSource
-      - quantity
-      - createdAt
-      - updatedAt
-    default: inventoryNumber
+    minLength: 1
+    maxLength: 250
+CreatedFrom:
+  name: createdFrom
+  in: query
+  description: Inclusive lower creation timestamp bound.
+  schema:
+    type: string
+    format: date-time
+CreatedTo:
+  name: createdTo
+  in: query
+  description: Inclusive upper creation timestamp bound.
+  schema:
+    type: string
+    format: date-time
+UpdatedFrom:
+  name: updatedFrom
+  in: query
+  description: Inclusive lower last update timestamp bound.
+  schema:
+    type: string
+    format: date-time
+UpdatedTo:
+  name: updatedTo
+  in: query
+  description: Inclusive upper last update timestamp bound.
+  schema:
+    type: string
+    format: date-time
 Order:
   name: order
   in: query
-  required: false
+  description: Sort direction.
   schema:
-    type: string
-    enum:
-      - asc
-      - desc
-    default: asc
+    allOf:
+      - $ref: ../schemas/common.yaml#/SortOrder
+    default: ASC
+Limit:
+  name: limit
+  in: query
+  description: Items per page.
+  schema:
+    type: integer
+    default: 100
+    minimum: 1
+    maximum: 1000
+Page:
+  name: page
+  in: query
+  description: Zero-based page number.
+  schema:
+    type: integer
+    default: 0
+    minimum: 0
