@@ -33,6 +33,7 @@ order: 90
 
 ## Purpose
 
-Numismatics is the first proposed Fabric application for an external user. It provides the collector with a persistent, searchable and portable replacement for an existing single-file HTML application. Its domain remains independent of the platform's infrastructure services. It is not a new Fabric core service.
-
-The source of requirements is the supplied Czech HTML and its embedded JavaScript data, not a workshop with the collector. No live collection, photos, acquisition prices or credentials are distributed in this documentation.
+- First Fabric application for an external user; not a core service.
+- Replace the single-file HTML with persistent, searchable, portable collection management.
+- Source: supplied Czech HTML and embedded JavaScript data; collector confirmation pending.
+- No live collection data, images, prices or credentials included.

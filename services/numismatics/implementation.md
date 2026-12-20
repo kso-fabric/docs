@@ -29,8 +29,12 @@
 
 ## Delivery criteria
 
-The collector can migrate current data, see and edit all required fields and images, filter the collection, use statistics and download backups without editing HTML. No existing records or photos are discarded without explicit resolution. Document measured limitations before accepting the first production deployment.
+- Collector can migrate, view/edit fields and images, filter, inspect statistics and download backups without editing HTML.
+- No record/image loss without explicit resolution.
+- Document measured limitations before production acceptance.
 
 ## Draft contract checks
 
-The delivered YAML was parsed with duplicate-key detection, internal references resolved, operation IDs and path parameter declarations checked, and component schemas checked against JSON Schema Draft 2020-12. The complete embedded 255-record seed and synthetic v4 envelope passed the legacy input schemas, including zero quantity and nonstandard material labels. This is not a full OpenAPI specification lint or generated-client build; perform those checks in the project's actual CI before freezing the contract.
+- Passed: YAML duplicate-key check, internal refs, operation IDs, path params, JSON Schema Draft 2020-12.
+- Passed: 255 embedded seed records + synthetic v4 envelope (zero quantity and nonstandard metals included).
+- Pending: full OpenAPI lint and generated-client build in actual CI.

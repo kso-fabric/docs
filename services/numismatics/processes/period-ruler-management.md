@@ -1,7 +1,19 @@
 # Period and ruler management
 
-Create a period without a dummy first ruler or coin. Create an issuer independently, within an existing period. The frontend may collect a new coin in the same workflow but issues separate operations; do not hide partial success.
+## Create
 
-Update a ruler's historical defaults on the ruler itself. Coin overrides are not overwritten. Update period metadata without changing existing coin material or mint. Moving a coin to another period requires selecting a ruler in that target period and updating both IDs atomically.
+- Period: no dummy ruler/coin.
+- Ruler: independent, within existing period.
+- GUI workflow may create coin separately; report partial success.
 
-Delete is restricted: reject a ruler with referencing coins; reject a period with rulers or coins. A ruler with existing coins cannot change its period. Return 409 and a meaningful error code; the collector can reassign/delete children explicitly.
+## Update
+
+- Ruler defaults: update ruler; retain coin overrides.
+- Period defaults: do not modify existing coin mint/metal.
+- Move coin: update periodId + rulerId atomically; target ruler belongs to target period.
+
+## Delete / move conflicts
+
+- Reject ruler deletion/move while referenced by coins.
+- Reject period deletion while referenced by rulers/coins.
+- Return 409 with meaningful error code; explicit child reassignment/deletion required.

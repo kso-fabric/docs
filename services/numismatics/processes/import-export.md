@@ -17,6 +17,17 @@ flowchart TD
     OK -->|No| Cleanup[Compensate staged files]
 ```
 
-See [Migration and portability](../migration.md) for precise mapping. Failures during staging must also compensate files already created. Dry run is the default and always revalidated on commit; it is not a promise that later import will succeed. Only an authenticated user may import or export.
+## Import
 
-Native JSON export obtains a coherent metadata snapshot and reserves all referenced immutable images until streaming completes, then releases pins and allows queued cleanup. Validate availability before starting response when possible; abort failed stream and surface incomplete download rather than returning a valid-looking partial backup. CSV export reuses filtered, sorted results and needs no image binary reads (use stored safe filename metadata or resolve managed file names; return 503 if a required name cannot be obtained). Exports must not expose raw private Storage URLs.
+- Mapping: [Migration and portability](../migration.md).
+- Auth required; dry run default and non-mutating.
+- Revalidate on commit; dry run does not guarantee success.
+- Compensate already-created files if staging fails.
+
+## Export
+
+- Auth required; consistent metadata snapshot.
+- Pin immutable referenced files until streaming completes; release before queued cleanup.
+- Validate availability before response where possible; abort failed stream, never valid-looking partial backup.
+- CSV: shared filters/sort; no binary reads; use stored safe names or resolve names; unavailable required name → 503.
+- Never expose private Storage URLs.

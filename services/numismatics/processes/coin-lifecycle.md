@@ -15,6 +15,16 @@ sequenceDiagram
     API-->>UI: 200 Coin
 ```
 
-Creation requires periodId, rulerId, denomination, metal and quantity. Period defaults are UI suggestions. A new issuer must first be created through Ruler API. Record ID and inventory number do not change during editing.
+## Create / edit
 
-For deletion, confirm in UI; backend removes the record in a database transaction and records cleanup work for its now-unreferenced managed images. Repeated resource deletion returns 404. Never delete associated ruler or period implicitly.
+- Required: periodId, rulerId, denomination, metal, quantity.
+- Period defaults: UI suggestions only.
+- Create missing issuer through Ruler API first.
+- ID and inventoryNumber immutable.
+
+## Delete
+
+- Confirm in UI; remove record in DB transaction.
+- Queue unreferenced managed image cleanup.
+- Repeated delete → 404.
+- Never implicitly delete ruler/period.

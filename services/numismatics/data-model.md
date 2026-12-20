@@ -1,6 +1,8 @@
 # Data model
 
-Three principal relational entities: `period`, `ruler`, `coin`. Use PostgreSQL UUID primary keys and snake_case columns; the API exposes camelCase. IDs and timestamps are server-managed. Unless otherwise specified, optional scalar attributes may be null.
+- Entities: `period`, `ruler`, `coin`.
+- PostgreSQL UUID PKs, snake_case columns; camelCase API.
+- Server-managed IDs/timestamps; optional scalars nullable.
 
 ```mermaid
 erDiagram
@@ -53,7 +55,9 @@ erDiagram
 | legacyKey | text | Optional original sheet key, unique when non-null |
 | createdAt, updatedAt | timestamptz | Server-managed creation and last update |
 
-Periods may be empty. Names should be unique within the collection under case-insensitive trimmed comparison. Order values may tie; use UUID as deterministic tie breaker.
+- Empty periods allowed.
+- Unique trimmed, case-insensitive name.
+- Order ties resolved by UUID.
 
 ## Ruler
 
@@ -68,7 +72,9 @@ Periods may be empty. Names should be unique within the collection under case-in
 | portraitFileId | uuid | Optional managed Storage file reference |
 | createdAt, updatedAt | timestamptz | Server-managed timestamps |
 
-An issuer is scoped to a period (unique trimmed case-insensitive name per period). This is a catalogue grouping, not a universal historical person identity. The same issuer may occur in multiple periods. An issuer cannot move to another period while coins reference it.
+- Scoped issuer: unique trimmed, case-insensitive name per period.
+- Same issuer may occur in multiple periods; no universal person identity.
+- No period move while referenced by coins.
 
 ## Coin
 
@@ -99,21 +105,32 @@ An issuer is scoped to a period (unique trimmed case-insensitive name per period
 | mintMarkFileId | uuid | Managed mint mark photo |
 | createdAt, updatedAt | timestamptz | Server-managed timestamps |
 
-The effective issuer field is the non-null coin override, otherwise the ruler default. Changes to a shared ruler affect only fields that inherit that default. The API does not parse literal years or fineness into dates or numeric values. Reference metrology represents existing catalogue values, not calculated averages.
+- Effective issuer data: non-null coin override, otherwise ruler default.
+- Shared ruler updates affect inherited fields only.
+- Years/fineness remain literal text.
+- Reference metrology = catalogue values, not calculated averages.
 
 ## Invariants and indexes
 
-- Foreign keys: `ruler.period_id → period.id`; `coin.period_id → period.id`; composite `coin(ruler_id, period_id) → ruler(id, period_id)` (add unique key on ruler(id, period_id)). Restrict parent deletion; no cascade deletion of collection content.
-- Unique indexes on inventory number, normalized period name, normalized (period_id, ruler name), legacy sheet key when present.
-- Positive inventory number; quantity >= 0. Zero is a valid intentional duplicate/reference row from existing data; do not coerce it to one.
-- Non-negative decimal measurements and purchase prices. Use exact PostgreSQL numeric / Java BigDecimal without binary floating-point or silent rounding. Missing numeric values are null, not zero.
-- Metal is an extensible non-blank string; observed labels: Ag, Au, Cu, bronz, Ag (billon), electrum. Do not silently normalize an alloy to pure metal.
-- Required names/denomination/material are stripped, non-blank; optional text may be null. Preserve descriptive text and Unicode on migration. Enforce API size limits.
-- Timestamp fields are UTC; updated time changes when a row's fields or managed image reference changes.
-- Foreign binary references are not PostgreSQL foreign keys into Storage. Only backend-managed file IDs are attached.
-- Index coin(period_id), coin(ruler_id), coin(metal), coin(mint). Begin with simple case-insensitive search; add trigram indexing only when measured need warrants it.
-- Sequence allocation never reuses a deleted inventory number in a running collection. On restore advance above the maximum restored number; sequence gaps are normal.
+- Foreign keys:
+  - `ruler.period_id → period.id`
+  - `coin.period_id → period.id`
+  - `coin(ruler_id, period_id) → ruler(id, period_id)` (unique target key).
+  - Restrict parent deletion; no cascade.
+- Unique indexes: inventory number, normalized period name, normalized (period_id, ruler name), non-null legacy key.
+- Inventory number > 0; quantity >= 0 (preserve zero-quantity reference rows).
+- Non-negative exact decimals: PostgreSQL numeric / Java BigDecimal; no silent rounding or binary floating point.
+- Unknown numeric values = null, not zero.
+- Metal: non-blank open string (Ag, Au, Cu, bronz, Ag (billon), electrum); preserve alloys.
+- Trim required names, denomination, material; enforce API length limits; preserve historical text/Unicode.
+- UTC timestamps; updated timestamp changes on field/image association changes.
+- Storage references: backend-managed file IDs; no cross-DB foreign keys.
+- Indexes: coin(period_id), coin(ruler_id), coin(metal), coin(mint).
+- Case-insensitive search; add trigram indexes only if needed.
+- Inventory sequence: never reuse deleted numbers; gaps allowed; advance above restored maximum on restore.
 
 ## Deferred entities
 
-Mint, denomination, catalogue, condition grading and material dictionaries are not separate tables in the MVP. A coin row may represent multiple pieces; individual specimen tracking is a future design decision. Separate per-side photos and acquisition events are likewise deferred.
+- Separate mint, denomination, catalogue, grading and material dictionaries.
+- Individual specimens (one record may represent several pieces).
+- Separate per-side photos; acquisition events.

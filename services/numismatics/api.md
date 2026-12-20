@@ -1,6 +1,9 @@
 # API design
 
-The source of truth is [OpenAPI 0.1.0](../../openapi/numismatics/0.1.0/openapi.yaml), a self-contained OpenAPI 3.1 contract. Service paths use singular resources and tags (Period, Ruler, Coin, Statistics, Import, Export) as agreed for this draft. Direct base URL: `/api/v1`. Proposed gateway base URL: `/numismatics-api/v1`, consistent with the existing gateway convention; confirm before deployment.
+- Contract: [OpenAPI 0.1.0](../../openapi/numismatics/0.1.0/openapi.yaml), OpenAPI 3.1.
+- Singular resources; tags: Period, Ruler, Coin, Statistics, Import, Export.
+- Backend base: `/api/v1`.
+- Proposed gateway base: `/numismatics-api/v1` (confirm before deployment).
 
 ## Endpoints
 
@@ -25,12 +28,19 @@ The source of truth is [OpenAPI 0.1.0](../../openapi/numismatics/0.1.0/openapi.y
 
 ## Request and response semantics
 
-- POST creates a new UUID and returns 201 with Location and the resulting resource. Only import can supply existing IDs/inventory numbers.
-- PUT fully replaces editable fields. Omitted optional fields are cleared to null. Server-managed fields cannot be written through create/update DTOs.
-- Coin PATCH uses `application/merge-patch+json`: absent properties retain their existing value; explicit null clears nullable properties. Required properties cannot be removed. Validate the entire merged state, including cross-field references.
-- A media PUT receives raw JPEG, PNG or WebP bytes and optional fileName query parameter; successful response is the updated entity. Media GET returns original bytes with the correct Content-Type; absent association gives 404. Removing an already-absent association on an existing entity is safe and returns 204.
-- Resource DELETE returns 204; deleting nonexistent resources returns 404. Delete referenced periods/rulers or conflicting moves return 409.
-- All requests are authenticated. Problem responses use `application/problem+json` with stable machine-readable error code; avoid including passwords, binary data or private records in errors/logs.
+- POST: 201 + Location + created entity; server allocates IDs/inventory numbers (import excepted).
+- PUT: full replacement of editable fields; omitted optional fields → null.
+- Server-managed fields excluded from create/update DTOs.
+- Coin PATCH (`application/merge-patch+json`):
+  - Omitted = unchanged; explicit null = clear nullable field.
+  - Required fields cannot be removed.
+  - Validate merged state and references.
+- Media PUT: raw JPEG/PNG/WebP; optional fileName; returns updated entity.
+- Media GET: original bytes and correct Content-Type; missing association → 404.
+- Media DELETE: 204, including already-absent association on existing entity.
+- Resource DELETE: 204; missing → 404; referenced parent/conflicting move → 409.
+- All requests authenticated.
+- Errors: `application/problem+json`, stable machine-readable code; no sensitive data in errors/logs.
 
 | Status | Meaning |
 |---|---|
@@ -46,13 +56,20 @@ The source of truth is [OpenAPI 0.1.0](../../openapi/numismatics/0.1.0/openapi.y
 
 ## Search and pagination
 
-Coin list, CSV and statistics share AND-combined optional filters: inventoryNumber (exact), periodId, rulerId, mint, metal, hasPrice, hasPhoto, search. A false hasPrice matches null; zero is priced. A false hasPhoto matches missing custom coin photo, not whether a client placeholder is rendered. The search is a case-insensitive substring over the displayed inventory ID, issuer name, denomination, mint-year text, mint, mint master, catalogue reference, condition, purchase source and notes.
-
-Coin list returns zero-based page (default 0), size (default 50, max 200), totalElements and totalPages. Sort is whitelisted; default inventoryNumber ascending; nulls last and ties use inventoryNumber ascending. Mint year sort is lexical in MVP because the source contains ranges and uncertainty. Out-of-range pages are empty. No arbitrary SQL query parameter.
-
-Period and ruler lists are small, unpaginated lookups. Ruler list can filter by period and name search. The UI can obtain relevant mint and material values via the grouped statistics endpoints for a selected period, then pass the chosen filter into coin list.
-
-The GUI can join the period/ruler lookups to coin records by ID. Display inherited historical text by applying the coin override first. Quick jump uses the exact inventoryNumber query parameter.
+- Shared AND filters (coin list, CSV, statistics):
+  - inventoryNumber (exact), periodId, rulerId, mint, metal.
+  - hasPrice=false → null (zero is priced).
+  - hasPhoto=false → absent custom photo, irrespective of placeholder.
+  - search: case-insensitive substring over inventory ID, issuer, denomination, year, mint, mint master, reference, condition, purchase source, notes.
+- Coin page: zero-based page (0), size (50, max 200), totalElements, totalPages.
+  - Whitelisted sort; default inventoryNumber ASC; nulls last.
+  - Tie-breaker: inventoryNumber ASC.
+  - Mint year: lexical order (ranges/uncertainty).
+  - Out-of-range page: empty items.
+- Period/ruler lookups: unpaginated; ruler filters by period/name.
+- Filter options: grouped mint/material statistics within selected period.
+- UI joins lookup IDs; coin override before ruler default; exact inventoryNumber for quick jump.
+- No arbitrary SQL parameter.
 
 ## Examples
 
@@ -67,4 +84,5 @@ Content-Type: application/merge-patch+json
 {"condition":"VF","purchasePrice":null}
 ```
 
-The latter deliberately clears the known price without changing the rest of the record. Test omitted versus null properties with the generated Java client; if its generated model collapses the distinction, use a small explicit merge-patch adapter. Do not change server semantics.
+- Example PATCH clears price; omitted fields unchanged.
+- Verify omitted vs null in generated Java client; use merge-patch adapter if needed, not altered server semantics.

@@ -20,8 +20,21 @@ sequenceDiagram
     end
 ```
 
-Never overwrite an existing binary in place. Validate the actual media type and image structure, reject unsupported files, preserve original uploaded image bytes, generate safe unique Storage filenames. Retain safe original filename for exports where possible.
+## Upload / replace
 
-GET resolves the managed reference and streams bytes after authorization; absent references yield 404. Dependency failure yields 503. If an expected Storage file is missing, report 404 and expose an operational integrity fault; do not silently clear the reference. When deleting an association (or record), commit the database clear first, then delete only if no remaining references and no export pin. This matters when an imported portrait is shared by multiple scoped rulers.
+- Validate auth, record, size, actual media type and image structure.
+- Preserve bytes; reject unsupported files; generate safe unique Storage names; retain safe original filename where possible.
+- Never overwrite existing binary in place.
 
-For crash recovery, reconcile staged files and cleanup jobs within the service-owned Storage namespace using durable bookkeeping. No user-supplied Storage file IDs are accepted through normal entity-write DTOs.
+## Download
+
+- Authorize, resolve managed reference, stream original bytes.
+- Missing association/file → 404; missing expected file = integrity fault; retain reference.
+- Dependency unavailable → 503.
+
+## Delete / recovery
+
+- Commit DB reference removal first; cleanup only with no remaining refs/export pins.
+- Handle shared imported portraits.
+- Durable staging/cleanup bookkeeping; reconcile owned namespace only.
+- Normal entity-write DTOs reject user-supplied Storage file IDs.

@@ -2,9 +2,12 @@
 
 ## Existing application
 
-The supplied HTML implements seven catalogue sheets, a coin record form, sortable/filterable table, summary and grouped statistics, a relational-schema view, image uploads and JSON/CSV export. It contains embedded initial data, and persists subsequent changes to IndexedDB with localStorage fallback. The HTML seed is therefore not necessarily the collector's current data.
+- Seven catalogue sheets; editable forms; sortable/filterable table.
+- Summary, grouped statistics, schema view, image uploads, JSON/CSV export.
+- Embedded seed + IndexedDB persistence (localStorage fallback).
+- Seed is not necessarily current collector data.
 
-The source includes these initial records:
+### Embedded seed
 
 | Catalogue | Record count |
 |---|---:|
@@ -17,7 +20,10 @@ The source includes these initial records:
 | Crusader states | 2 |
 | **Total** | **255** |
 
-The initial data has 255 unique numeric inventory IDs, 57 period-scoped issuer names (55 distinct names globally), six material labels and one intentional zero-quantity duplicate/reference record. These are seed-data observations only.
+- 255 unique inventory IDs.
+- 57 period-scoped issuers (55 distinct names globally).
+- Six material labels; one intentional zero-quantity reference/duplicate.
+- Seed observations only.
 
 ## Functional requirements
 
@@ -49,8 +55,15 @@ The initial data has 255 unique numeric inventory IDs, 57 period-scoped issuer n
 
 ## Frontend scope
 
-A Czech-language web UI will provide a period sidebar, editable record card, searchable table, dashboard and import/export controls. Display image previews or original placeholders; placeholders are generated client-side, not persisted as photos. Navigation and filters are client concerns; API responses provide stable identifiers and pagination. Never execute arbitrary SQL from the UI.
+- Czech UI: period sidebar, record editor, search/table, statistics, import/export.
+- Image previews or client-generated placeholders; placeholders are not stored.
+- Client-side navigation/filter controls; stable API IDs and pagination.
+- No arbitrary SQL execution.
 
 ## Out of scope
 
-Automatic coin identification, external market pricing, public searchable catalogue, multiple independent collections/tenants, accounting or sales, auction ingestion, advanced grading models, mobile native client, arbitrary SQL, image recognition, multi-currency conversion, additional photos per side and offline synchronization. The initial UX does not need to reproduce the HTML's Access-inspired chrome.
+- Automatic identification/image recognition, market pricing, auction ingestion.
+- Public catalogue, multiple collections/tenants, accounting or sales.
+- Advanced grading, multi-currency conversion, additional per-side images.
+- Native mobile client, offline synchronization, arbitrary SQL.
+- Pixel-identical recreation of Access-inspired UI.

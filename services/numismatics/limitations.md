@@ -1,6 +1,6 @@
 # Known limitations and decisions
 
-This is a draft based on one HTML seed, not a confirmed functional specification from the collector. Validate these decisions before starting implementation.
+- Draft from HTML seed; collector validation required before implementation.
 
 | Question / decision | Proposed MVP behavior |
 |---|---|
@@ -29,4 +29,5 @@ This is a draft based on one HTML seed, not a confirmed functional specification
 - Enforce authorization in backend and validate cross-service access boundaries (rule 8).
 - Record ideas for market pricing, image recognition, other clients and multi-collection support as future work rather than expanding the current implementation.
 
-No production data or secrets are included. The OpenAPI artifact describes a proposed API; build, generated client compatibility, deployment and the collector's actual browser export have not yet been verified.
+- No production data/secrets.
+- Pending: build, generated-client compatibility, deployment, actual browser export verification.

@@ -1,6 +1,7 @@
 # Statistics
 
-The service calculates statistics in PostgreSQL over the matching coin records before pagination. Summary and grouped endpoints use the identical filter predicates as the list and CSV export. Without filters they describe the full collection.
+- PostgreSQL aggregation before pagination.
+- Same filters as coin list and CSV; no filters = full collection.
 
 | Statistic | Definition |
 |---|---|
@@ -14,12 +15,20 @@ The service calculates statistics in PostgreSQL over the matching coin records b
 | rulerPortraitCount | Number of distinct referenced rulers with a portrait |
 | mintMarkPhotoCount | Number of matching records with a mint mark image |
 
-The grouped material, issuer and mint responses expose record count, physical piece count, priced record count and total acquisition price per group. Issuer groups are keyed by ruler UUID and include periodId/name (same name in different periods remains separate). Material and mint labels use case-insensitive filter matching; grouping retains actual stored labels. Unknown mints form the null group.
+## Groups
 
-Issuer average price = total known record price / priced record count. Return null if no price is known. Mint share = group quantity / total matching quantity × 100; if the denominator is zero, return zero. Percentages can be rounded for presentation; compute with decimal arithmetic and allow minor display rounding differences. Sort groups by coinCount descending then display label and UUID where applicable.
+- Material, issuer, mint: recordCount, coinCount, pricedRecordCount, totalPurchasePrice.
+- Issuer key: ruler UUID + periodId/name; same name across periods remains separate.
+- Material/mint: case-insensitive filter; group by stored label.
+- Unknown mint: null group.
+- Average price: totalPurchasePrice / pricedRecordCount; null without known price.
+- Mint share: group quantity / total matching quantity × 100; zero on zero denominator.
+- Decimal arithmetic; round only for display.
+- Sort: coinCount DESC, display label, UUID where applicable.
 
 ## Legacy inconsistency
 
-The original JavaScript uses `Number(quantity) || 1` in some aggregations, counts rows rather than pieces in another metal view and sums acquisition price without multiplying by quantity. The revised contract treats quantity zero as zero and counts records separately from pieces. It assumes purchasePrice is the total acquisition cost for the record, not price per piece; obtain confirmation from the collector before implementation. This is acquisition cost, not current appraised or market value.
-
-Acceptance example (synthetic): holdings A quantity 2, price 100; B quantity 1, price null; C quantity 0, price null; D quantity 1, price 0. Results: 4 records, 4 pieces, 2 priced records, total 100 CZK, average known record price 50 CZK.
+- Original JS mixes record/piece counts and uses `Number(quantity) || 1`.
+- New calculation: preserve quantity zero; separate record and piece counts.
+- Price assumption: total acquisition cost per record (not per piece or current market value); confirm with collector.
+- Synthetic check: quantities [2, 1, 0, 1], prices [100, null, null, 0] → 4 records, 4 pieces, 2 priced records, total 100 CZK, average 50 CZK.
