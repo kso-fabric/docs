@@ -1,12 +1,3 @@
-InventoryNumber:
-  name: inventoryNumber
-  in: query
-  required: false
-  schema:
-    type: integer
-    format: int64
-    minimum: 1
-  description: Exact visible inventory number, for quick jump.
 Mint:
   name: mint
   in: query
@@ -182,17 +173,17 @@ MaxWeight:
   schema:
     type: number
     minimum: 0
-MinReferenceWeight:
-  name: minReferenceWeight
+MinAverageWeight:
+  name: minAverageWeight
   in: query
-  description: Inclusive minimum reference weight in grams. Null values do not match a range.
+  description: Inclusive minimum average weight in grams. Null values do not match a range.
   schema:
     type: number
     minimum: 0
-MaxReferenceWeight:
-  name: maxReferenceWeight
+MaxAverageWeight:
+  name: maxAverageWeight
   in: query
-  description: Inclusive maximum reference weight in grams. Null values do not match a range.
+  description: Inclusive maximum average weight in grams. Null values do not match a range.
   schema:
     type: number
     minimum: 0
@@ -210,17 +201,17 @@ MaxDiameter:
   schema:
     type: number
     minimum: 0
-MinReferenceDiameter:
-  name: minReferenceDiameter
+MinAverageDiameter:
+  name: minAverageDiameter
   in: query
-  description: Inclusive minimum reference diameter in millimeters. Null values do not match a range.
+  description: Inclusive minimum average diameter in millimeters. Null values do not match a range.
   schema:
     type: number
     minimum: 0
-MaxReferenceDiameter:
-  name: maxReferenceDiameter
+MaxAverageDiameter:
+  name: maxAverageDiameter
   in: query
-  description: Inclusive maximum reference diameter in millimeters. Null values do not match a range.
+  description: Inclusive maximum average diameter in millimeters. Null values do not match a range.
   schema:
     type: number
     minimum: 0
@@ -231,4 +222,4 @@ CoinSort:
   schema:
     allOf:
       - $ref: ../schemas/coin.yaml#/CoinSort
-    default: INVENTORY_NUMBER
+    default: CREATED_AT

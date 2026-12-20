@@ -5,11 +5,11 @@ get:
   summary: Export filtered coin records as CSV
   description: Apply all coin-list filters and sort/order; export all matching records without pagination. Filters combine
     with AND; invalid ranges return 400. Nulls last and UUID ascending as final tie-breaker. Media columns contain names,
-    not binary content. Quote fields and neutralize spreadsheet formulas.
+    not binary content. One row per matching coin UUID. Multiple periods and rulers are represented in aligned semicolon-separated
+    display fields; this is not a lossless backup. Average measurement columns omit the legacy Halačka label. Quote fields and neutralize spreadsheet formulas.
   parameters:
-    - $ref: ../../components/parameters/coin.yaml#/InventoryNumber
-    - $ref: ../../components/parameters/common.yaml#/PeriodId
-    - $ref: ../../components/parameters/common.yaml#/RulerId
+    - $ref: ../../components/parameters/common.yaml#/PeriodIds
+    - $ref: ../../components/parameters/common.yaml#/RulerIds
     - $ref: ../../components/parameters/coin.yaml#/Mint
     - $ref: ../../components/parameters/coin.yaml#/Metal
     - $ref: ../../components/parameters/coin.yaml#/HasPrice
@@ -33,12 +33,12 @@ get:
     - $ref: ../../components/parameters/coin.yaml#/MaxQuantity
     - $ref: ../../components/parameters/coin.yaml#/MinWeight
     - $ref: ../../components/parameters/coin.yaml#/MaxWeight
-    - $ref: ../../components/parameters/coin.yaml#/MinReferenceWeight
-    - $ref: ../../components/parameters/coin.yaml#/MaxReferenceWeight
+    - $ref: ../../components/parameters/coin.yaml#/MinAverageWeight
+    - $ref: ../../components/parameters/coin.yaml#/MaxAverageWeight
     - $ref: ../../components/parameters/coin.yaml#/MinDiameter
     - $ref: ../../components/parameters/coin.yaml#/MaxDiameter
-    - $ref: ../../components/parameters/coin.yaml#/MinReferenceDiameter
-    - $ref: ../../components/parameters/coin.yaml#/MaxReferenceDiameter
+    - $ref: ../../components/parameters/coin.yaml#/MinAverageDiameter
+    - $ref: ../../components/parameters/coin.yaml#/MaxAverageDiameter
     - $ref: ../../components/parameters/common.yaml#/Search
     - $ref: ../../components/parameters/common.yaml#/CreatedFrom
     - $ref: ../../components/parameters/common.yaml#/CreatedTo
@@ -48,7 +48,7 @@ get:
     - $ref: ../../components/parameters/common.yaml#/Order
   responses:
     '200':
-      description: UTF-8 BOM, CSV with original Czech columns, one row per record.
+      description: UTF-8 BOM, CSV with original Czech columns, one row per record; ID contains the coin UUID.
       content:
         text/csv:
           schema:

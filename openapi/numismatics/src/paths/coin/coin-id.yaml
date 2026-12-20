@@ -27,6 +27,7 @@ put:
     - Coin
   operationId: updateCoin
   summary: Replace editable coin fields
+  description: Replace scalar fields and both complete association sets atomically. Duplicate rulerIds are invalid.
   requestBody:
     required: true
     content:
@@ -57,7 +58,7 @@ delete:
     - Coin
   operationId: deleteCoin
   summary: Delete coin
-  description: Delete the record and schedule cleanup of unreferenced managed images. Inventory number is never reused.
+  description: Delete the record and its memberships; retain period/ruler entities and schedule cleanup of unreferenced managed images.
   responses:
     '204':
       description: Deleted
@@ -78,8 +79,8 @@ patch:
     - Coin
   operationId: patchCoin
   summary: Partially update coin
-  description: Validate merged state, including period/ruler consistency. Omitted fields are unchanged; null clears nullable
-    values.
+  description: Validate merged state and references. Omitted fields are unchanged; null clears nullable values. The periodIds and rulers
+    arrays are replaced as a whole when supplied and must remain non-empty; duplicate rulerIds are invalid.
   requestBody:
     required: true
     content:

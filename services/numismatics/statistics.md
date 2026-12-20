@@ -1,11 +1,11 @@
 # Statistics
 
-- PostgreSQL aggregation before pagination.
+- PostgreSQL aggregation before pagination. Filter to a distinct set of coin UUIDs first; never sum over a Cartesian join of memberships.
 - Same filters as coin list and CSV; no filters = full collection.
 
 | Statistic | Definition |
 |---|---|
-| recordCount | COUNT(*) including zero-quantity reference rows |
+| recordCount | Count of unique matching coin UUIDs, including zero-quantity reference rows |
 | coinCount | COALESCE(SUM(quantity), 0) |
 | pricedRecordCount | COUNT(purchase_price), including zero acquisition price |
 | totalPurchasePrice | COALESCE(SUM(purchase_price), 0), in CZK |
@@ -18,7 +18,10 @@
 ## Groups
 
 - Material, issuer, mint: recordCount, coinCount, pricedRecordCount, totalPurchasePrice.
-- Issuer key: ruler UUID + periodId/name; same name across periods remains separate.
+- Issuer key: global ruler UUID, with ruler name.
+- Each matching coin contributes once per linked ruler, even when it has multiple periods.
+- Ruler groups include all rulers of matching coins (including co-rulers); group totals can overlap and must not be summed as collection totals.
+- Example: one record with quantity 2, price 100 CZK, two periods and two rulers → summary 1 record, 2 pieces, 100 CZK; each ruler group shows 1 record, 2 pieces, 100 CZK.
 - Material/mint: case-insensitive filter; group by stored label.
 - Unknown mint: null group.
 - Average price: totalPurchasePrice / pricedRecordCount; null without known price.

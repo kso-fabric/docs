@@ -6,9 +6,10 @@ get:
   description: Filters are combined with AND. A page beyond the last page returns empty items with unchanged total and totalPages.
     No matches return total 0 and totalPages 0. Invalid ranges return 400 (lower bound after/greater than upper bound). Sorting
     uses nulls last and UUID ascending as final tie-breaker. Pagination is not a snapshot of concurrent changes. Search matches
-    issuer name (same semantics as name). Default sort is name ascending.
+    issuer name (same semantics as name). PERIOD_NAME sorts by the alphabetically first normalized linked period name, nulls last.
+    Each ruler is returned once. Default sort is name ascending.
   parameters:
-    - $ref: ../../components/parameters/common.yaml#/PeriodId
+    - $ref: ../../components/parameters/common.yaml#/PeriodIds
     - $ref: ../../components/parameters/common.yaml#/NameFilter
     - $ref: ../../components/parameters/ruler.yaml#/LifeSpanFilter
     - $ref: ../../components/parameters/ruler.yaml#/ReignFilter
@@ -43,6 +44,7 @@ post:
     - Ruler
   operationId: createRuler
   summary: Create ruler
+  description: Create one global ruler and its period memberships atomically; the periodIds array may be empty.
   requestBody:
     required: true
     content:

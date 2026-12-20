@@ -2,13 +2,16 @@ RulerCreate:
   type: object
   additionalProperties: false
   properties:
-    periodId:
-      type: string
-      description: Historical period containing this issuer.
-      format: uuid
+    periodIds:
+      type: array
+      description: Set of historical period memberships; may be empty. Responses are ordered by UUID ascending.
+      uniqueItems: true
+      items:
+        type: string
+        format: uuid
     name:
       type: string
-      description: Issuer or ruler name.
+      description: Globally unique catalogue label; disambiguate distinct issuers with the same name.
       maxLength: 250
       minLength: 1
     lifeSpan:
@@ -30,19 +33,22 @@ RulerCreate:
       description: Default monetary reform or ordinance.
       maxLength: 1000
   required:
-    - periodId
+    - periodIds
     - name
 RulerUpdate:
   type: object
   additionalProperties: false
   properties:
-    periodId:
-      type: string
-      description: Historical period containing this issuer.
-      format: uuid
+    periodIds:
+      type: array
+      description: Set of historical period memberships; may be empty. Responses are ordered by UUID ascending.
+      uniqueItems: true
+      items:
+        type: string
+        format: uuid
     name:
       type: string
-      description: Issuer or ruler name.
+      description: Globally unique catalogue label; disambiguate distinct issuers with the same name.
       maxLength: 250
       minLength: 1
     lifeSpan:
@@ -64,7 +70,7 @@ RulerUpdate:
       description: Default monetary reform or ordinance.
       maxLength: 1000
   required:
-    - periodId
+    - periodIds
     - name
   description: Full replacement of editable fields; omitted optional fields are cleared to null. Server-managed fields are
     not accepted.
@@ -76,13 +82,16 @@ Ruler:
       type: string
       description: Server-assigned UUID.
       format: uuid
-    periodId:
-      type: string
-      description: Historical period containing this issuer.
-      format: uuid
+    periodIds:
+      type: array
+      description: Set of historical period memberships; may be empty. Responses are ordered by UUID ascending.
+      uniqueItems: true
+      items:
+        type: string
+        format: uuid
     name:
       type: string
-      description: Issuer or ruler name.
+      description: Globally unique catalogue label; disambiguate distinct issuers with the same name.
       maxLength: 250
       minLength: 1
     lifeSpan:
@@ -119,7 +128,7 @@ Ruler:
       format: date-time
   required:
     - id
-    - periodId
+    - periodIds
     - name
     - lifeSpan
     - reign

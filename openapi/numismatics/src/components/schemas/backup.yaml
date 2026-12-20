@@ -42,6 +42,8 @@ LegacyCoin:
       type: integer
       format: int64
       minimum: 1
+      description: Legacy numeric key, used only during import for mapping image references. Not stored in the new domain
+        model.
     Období:
       type: string
     Panovník:
@@ -269,8 +271,9 @@ CollectionBackup:
     - rulers
     - coins
     - images
-  description: Self-contained portable backup. Domain UUIDs and inventory numbers are retained; Storage UUIDs are remapped
-    on restore.
+  description: Self-contained portable backup. Domain UUIDs and timestamps are retained; Storage UUIDs are remapped on restore.
+    Restore periods with null defaultRuler, create rulers and their period memberships, then restore defaultRuler links and
+    coins with their memberships within the same transaction. Ruler and coin association arrays carry all domain links.
 ImportReport:
   type: object
   additionalProperties: false

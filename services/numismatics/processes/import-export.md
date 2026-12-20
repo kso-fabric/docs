@@ -23,6 +23,7 @@ flowchart TD
 - Auth required; dry run default and non-mutating.
 - Revalidate on commit; dry run does not guarantee success.
 - Compensate already-created files if staging fails.
+- Native restore: periods (null defaultRuler) → rulers + period_ruler → restore defaultRuler links → coins + period_coin/ruler_coin, within one transaction.
 
 ## Export
 

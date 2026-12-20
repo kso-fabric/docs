@@ -6,12 +6,13 @@ get:
   description: Filters are combined with AND. A page beyond the last page returns empty items with unchanged total and totalPages.
     No matches return total 0 and totalPages 0. Invalid ranges return 400 (lower bound after/greater than upper bound). Sorting
     uses nulls last and UUID ascending as final tie-breaker. Pagination is not a snapshot of concurrent changes. Search is
-    case-insensitive across inventory number, issuer, denomination, mint-year text, mint, mint master, catalogue reference,
-    condition, purchase source and notes. Mint years sort lexically. Total counts records, not the sum of quantity.
+    case-insensitive across issuer, denomination, mint-year text, mint, mint master, catalogue reference, condition, purchase
+    source and notes. Mint years sort lexically. Total counts records, not the sum of quantity. Default sort is createdAt
+    ascending. Membership filters use OR within each ID list and AND across fields. Counts and pages contain unique coin UUIDs.
+    PERIOD_NAME and RULER_NAME sort by the alphabetically first normalized associated name, independent of sort direction.
   parameters:
-    - $ref: ../../components/parameters/coin.yaml#/InventoryNumber
-    - $ref: ../../components/parameters/common.yaml#/PeriodId
-    - $ref: ../../components/parameters/common.yaml#/RulerId
+    - $ref: ../../components/parameters/common.yaml#/PeriodIds
+    - $ref: ../../components/parameters/common.yaml#/RulerIds
     - $ref: ../../components/parameters/coin.yaml#/Mint
     - $ref: ../../components/parameters/coin.yaml#/Metal
     - $ref: ../../components/parameters/coin.yaml#/HasPrice
@@ -35,12 +36,12 @@ get:
     - $ref: ../../components/parameters/coin.yaml#/MaxQuantity
     - $ref: ../../components/parameters/coin.yaml#/MinWeight
     - $ref: ../../components/parameters/coin.yaml#/MaxWeight
-    - $ref: ../../components/parameters/coin.yaml#/MinReferenceWeight
-    - $ref: ../../components/parameters/coin.yaml#/MaxReferenceWeight
+    - $ref: ../../components/parameters/coin.yaml#/MinAverageWeight
+    - $ref: ../../components/parameters/coin.yaml#/MaxAverageWeight
     - $ref: ../../components/parameters/coin.yaml#/MinDiameter
     - $ref: ../../components/parameters/coin.yaml#/MaxDiameter
-    - $ref: ../../components/parameters/coin.yaml#/MinReferenceDiameter
-    - $ref: ../../components/parameters/coin.yaml#/MaxReferenceDiameter
+    - $ref: ../../components/parameters/coin.yaml#/MinAverageDiameter
+    - $ref: ../../components/parameters/coin.yaml#/MaxAverageDiameter
     - $ref: ../../components/parameters/common.yaml#/Search
     - $ref: ../../components/parameters/common.yaml#/CreatedFrom
     - $ref: ../../components/parameters/common.yaml#/CreatedTo
@@ -70,6 +71,7 @@ post:
     - Coin
   operationId: createCoin
   summary: Create coin
+  description: Create one record and its independent non-empty period and ruler association sets atomically. Duplicate rulerIds are invalid.
   requestBody:
     required: true
     content:

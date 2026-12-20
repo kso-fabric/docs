@@ -28,6 +28,21 @@ DefaultMetalFilter:
   description: Exact default material label, case insensitive.
   schema:
     $ref: ../schemas/common.yaml#/Metal
+DefaultRulerFilter:
+  name: defaultRuler
+  in: query
+  description: Exact default ruler UUID.
+  schema:
+    type: string
+    format: uuid
+DefaultNominalFilter:
+  name: defaultNominal
+  in: query
+  description: Exact default denomination label, case insensitive.
+  schema:
+    type: string
+    minLength: 1
+    maxLength: 250
 PeriodSort:
   name: sort
   in: query

@@ -1,6 +1,7 @@
 PeriodCreate:
   type: object
   additionalProperties: false
+  description: Default ruler is initially null; assign it after adding a ruler membership to this period.
   properties:
     name:
       type: string
@@ -23,6 +24,12 @@ PeriodCreate:
       anyOf:
         - $ref: common.yaml#/Metal
         - type: 'null'
+    defaultNominal:
+      type:
+        - string
+        - 'null'
+      description: Optional default denomination suggestion; not a constraint.
+      maxLength: 250
     order:
       type: integer
       format: int64
@@ -62,6 +69,18 @@ PeriodUpdate:
       anyOf:
         - $ref: common.yaml#/Metal
         - type: 'null'
+    defaultRuler:
+      type:
+        - string
+        - 'null'
+      format: uuid
+      description: Optional default ruler UUID. The ruler must have a membership in this period.
+    defaultNominal:
+      type:
+        - string
+        - 'null'
+      description: Optional default denomination suggestion; not a constraint.
+      maxLength: 250
     order:
       type: integer
       format: int64
@@ -107,6 +126,18 @@ Period:
       anyOf:
         - $ref: common.yaml#/Metal
         - type: 'null'
+    defaultRuler:
+      type:
+        - string
+        - 'null'
+      format: uuid
+      description: Optional default ruler UUID. The ruler must have a membership in this period.
+    defaultNominal:
+      type:
+        - string
+        - 'null'
+      description: Optional default denomination suggestion; not a constraint.
+      maxLength: 250
     order:
       type: integer
       format: int64
@@ -132,6 +163,8 @@ Period:
     - shortName
     - defaultMint
     - defaultMetal
+    - defaultRuler
+    - defaultNominal
     - order
     - legacyKey
     - createdAt

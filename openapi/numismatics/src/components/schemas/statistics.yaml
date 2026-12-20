@@ -6,7 +6,7 @@ CollectionSummary:
       type: integer
       format: int64
       minimum: 0
-      description: Matching records, including zero-quantity records.
+      description: Distinct matching coin records, including zero-quantity records.
     coinCount:
       type: integer
       format: int64
@@ -88,6 +88,7 @@ MetalStatistics:
     - pricedRecordCount
     - totalPurchasePrice
 RulerStatistics:
+  description: Group by global ruler UUID. A coin contributes once per linked ruler; group totals may overlap.
   type: object
   additionalProperties: false
   properties:
@@ -96,9 +97,6 @@ RulerStatistics:
       format: uuid
     rulerName:
       type: string
-    periodId:
-      type: string
-      format: uuid
     recordCount:
       type: integer
       format: int64
@@ -127,7 +125,6 @@ RulerStatistics:
   required:
     - rulerId
     - rulerName
-    - periodId
     - recordCount
     - coinCount
     - pricedRecordCount

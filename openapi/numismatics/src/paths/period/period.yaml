@@ -28,6 +28,9 @@ get:
     - $ref: ../../components/parameters/period.yaml#/LegacyKeyFilter
     - $ref: ../../components/parameters/period.yaml#/DefaultMintFilter
     - $ref: ../../components/parameters/period.yaml#/DefaultMetalFilter
+    - $ref: ../../components/parameters/common.yaml#/RulerIds
+    - $ref: ../../components/parameters/period.yaml#/DefaultRulerFilter
+    - $ref: ../../components/parameters/period.yaml#/DefaultNominalFilter
     - $ref: ../../components/parameters/common.yaml#/CreatedFrom
     - $ref: ../../components/parameters/common.yaml#/CreatedTo
     - $ref: ../../components/parameters/common.yaml#/UpdatedFrom
@@ -41,6 +44,7 @@ post:
     - Period
   operationId: createPeriod
   summary: Create period
+  description: Creates the period with a null defaultRuler. Add a ruler membership via the Ruler API, then set the default with PUT.
   requestBody:
     required: true
     content:

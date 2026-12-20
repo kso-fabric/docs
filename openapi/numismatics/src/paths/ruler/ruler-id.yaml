@@ -27,6 +27,7 @@ put:
     - Ruler
   operationId: updateRuler
   summary: Replace editable ruler fields
+  description: Replace the complete periodIds set atomically. Reject removal (409) of any membership selected as a period default.
   requestBody:
     required: true
     content:
@@ -57,7 +58,7 @@ delete:
     - Ruler
   operationId: deleteRuler
   summary: Delete ruler
-  description: Reject deletion while referenced by coins or rulers.
+  description: Reject deletion (409) while referenced by coins or selected as a period default. Otherwise remove its period memberships.
   responses:
     '204':
       description: Deleted

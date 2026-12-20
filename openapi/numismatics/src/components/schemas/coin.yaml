@@ -2,14 +2,21 @@ CoinCreate:
   type: object
   additionalProperties: false
   properties:
-    periodId:
-      type: string
-      description: Historical period.
-      format: uuid
-    rulerId:
-      type: string
-      description: Issuer belonging to the same period.
-      format: uuid
+    periodIds:
+      type: array
+      description: Non-empty set of catalogue period UUIDs; response ordering is UUID ascending.
+      uniqueItems: true
+      minItems: 1
+      items:
+        type: string
+        format: uuid
+    rulers:
+      type: array
+      description: Non-empty issuer associations; each rulerId must occur at most once. Responses are ordered by rulerId ascending.
+      minItems: 1
+      uniqueItems: true
+      items:
+        $ref: '#/CoinRulerInput'
     denomination:
       type: string
       description: Coin denomination.
@@ -77,24 +84,24 @@ CoinCreate:
         - 'null'
       minimum: 0
       description: Measured weight in grams.
-    referenceWeight:
+    averageWeight:
       type:
         - number
         - 'null'
       minimum: 0
-      description: Catalog reference weight in grams (Halačka in the legacy UI).
+      description: Catalogue average weight in grams; supplied as a reference value, not calculated from the collection.
     diameter:
       type:
         - number
         - 'null'
       minimum: 0
       description: Measured diameter in millimeters.
-    referenceDiameter:
+    averageDiameter:
       type:
         - number
         - 'null'
       minimum: 0
-      description: Catalog reference diameter in millimeters.
+      description: Catalogue average diameter in millimeters; supplied as a reference value, not calculated from the collection.
     purchasePrice:
       type:
         - number
@@ -118,27 +125,9 @@ CoinCreate:
         - 'null'
       description: Notes and provenance.
       maxLength: 20000
-    lifeSpanOverride:
-      type:
-        - string
-        - 'null'
-      description: Coin-specific issuer life dates; null inherits ruler default.
-      maxLength: 1000
-    reignOverride:
-      type:
-        - string
-        - 'null'
-      description: Coin-specific reign; null inherits ruler default.
-      maxLength: 1000
-    monetaryReformOverride:
-      type:
-        - string
-        - 'null'
-      description: Coin-specific reform; null inherits ruler default.
-      maxLength: 1000
   required:
-    - periodId
-    - rulerId
+    - periodIds
+    - rulers
     - denomination
     - metal
     - quantity
@@ -146,14 +135,21 @@ CoinUpdate:
   type: object
   additionalProperties: false
   properties:
-    periodId:
-      type: string
-      description: Historical period.
-      format: uuid
-    rulerId:
-      type: string
-      description: Issuer belonging to the same period.
-      format: uuid
+    periodIds:
+      type: array
+      description: Non-empty set of catalogue period UUIDs; response ordering is UUID ascending.
+      uniqueItems: true
+      minItems: 1
+      items:
+        type: string
+        format: uuid
+    rulers:
+      type: array
+      description: Non-empty issuer associations; each rulerId must occur at most once. Responses are ordered by rulerId ascending.
+      minItems: 1
+      uniqueItems: true
+      items:
+        $ref: '#/CoinRulerInput'
     denomination:
       type: string
       description: Coin denomination.
@@ -221,24 +217,24 @@ CoinUpdate:
         - 'null'
       minimum: 0
       description: Measured weight in grams.
-    referenceWeight:
+    averageWeight:
       type:
         - number
         - 'null'
       minimum: 0
-      description: Catalog reference weight in grams (Halačka in the legacy UI).
+      description: Catalogue average weight in grams; supplied as a reference value, not calculated from the collection.
     diameter:
       type:
         - number
         - 'null'
       minimum: 0
       description: Measured diameter in millimeters.
-    referenceDiameter:
+    averageDiameter:
       type:
         - number
         - 'null'
       minimum: 0
-      description: Catalog reference diameter in millimeters.
+      description: Catalogue average diameter in millimeters; supplied as a reference value, not calculated from the collection.
     purchasePrice:
       type:
         - number
@@ -262,27 +258,9 @@ CoinUpdate:
         - 'null'
       description: Notes and provenance.
       maxLength: 20000
-    lifeSpanOverride:
-      type:
-        - string
-        - 'null'
-      description: Coin-specific issuer life dates; null inherits ruler default.
-      maxLength: 1000
-    reignOverride:
-      type:
-        - string
-        - 'null'
-      description: Coin-specific reign; null inherits ruler default.
-      maxLength: 1000
-    monetaryReformOverride:
-      type:
-        - string
-        - 'null'
-      description: Coin-specific reform; null inherits ruler default.
-      maxLength: 1000
   required:
-    - periodId
-    - rulerId
+    - periodIds
+    - rulers
     - denomination
     - metal
     - quantity
@@ -296,19 +274,21 @@ Coin:
       type: string
       description: Server-assigned UUID.
       format: uuid
-    inventoryNumber:
-      type: integer
-      format: int64
-      minimum: 1
-      description: Unique, immutable, globally allocated display number.
-    periodId:
-      type: string
-      description: Historical period.
-      format: uuid
-    rulerId:
-      type: string
-      description: Issuer belonging to the same period.
-      format: uuid
+    periodIds:
+      type: array
+      description: Non-empty set of catalogue period UUIDs; response ordering is UUID ascending.
+      uniqueItems: true
+      minItems: 1
+      items:
+        type: string
+        format: uuid
+    rulers:
+      type: array
+      description: Non-empty issuer associations; each rulerId must occur at most once. Responses are ordered by rulerId ascending.
+      minItems: 1
+      uniqueItems: true
+      items:
+        $ref: '#/CoinRuler'
     denomination:
       type: string
       description: Coin denomination.
@@ -376,24 +356,24 @@ Coin:
         - 'null'
       minimum: 0
       description: Measured weight in grams.
-    referenceWeight:
+    averageWeight:
       type:
         - number
         - 'null'
       minimum: 0
-      description: Catalog reference weight in grams (Halačka in the legacy UI).
+      description: Catalogue average weight in grams; supplied as a reference value, not calculated from the collection.
     diameter:
       type:
         - number
         - 'null'
       minimum: 0
       description: Measured diameter in millimeters.
-    referenceDiameter:
+    averageDiameter:
       type:
         - number
         - 'null'
       minimum: 0
-      description: Catalog reference diameter in millimeters.
+      description: Catalogue average diameter in millimeters; supplied as a reference value, not calculated from the collection.
     purchasePrice:
       type:
         - number
@@ -417,24 +397,6 @@ Coin:
         - 'null'
       description: Notes and provenance.
       maxLength: 20000
-    lifeSpanOverride:
-      type:
-        - string
-        - 'null'
-      description: Coin-specific issuer life dates; null inherits ruler default.
-      maxLength: 1000
-    reignOverride:
-      type:
-        - string
-        - 'null'
-      description: Coin-specific reign; null inherits ruler default.
-      maxLength: 1000
-    monetaryReformOverride:
-      type:
-        - string
-        - 'null'
-      description: Coin-specific reform; null inherits ruler default.
-      maxLength: 1000
     photoFileId:
       type:
         - string
@@ -457,9 +419,8 @@ Coin:
       format: date-time
   required:
     - id
-    - inventoryNumber
-    - periodId
-    - rulerId
+    - periodIds
+    - rulers
     - denomination
     - fraction
     - mintYear
@@ -472,16 +433,13 @@ Coin:
     - metal
     - prescribedFineness
     - weight
-    - referenceWeight
+    - averageWeight
     - diameter
-    - referenceDiameter
+    - averageDiameter
     - purchasePrice
     - purchaseSource
     - quantity
     - notes
-    - lifeSpanOverride
-    - reignOverride
-    - monetaryReformOverride
     - photoFileId
     - mintMarkFileId
     - createdAt
@@ -490,14 +448,21 @@ CoinPatch:
   type: object
   additionalProperties: false
   properties:
-    periodId:
-      type: string
-      description: Historical period.
-      format: uuid
-    rulerId:
-      type: string
-      description: Issuer belonging to the same period.
-      format: uuid
+    periodIds:
+      type: array
+      description: Non-empty set of catalogue period UUIDs; response ordering is UUID ascending.
+      uniqueItems: true
+      minItems: 1
+      items:
+        type: string
+        format: uuid
+    rulers:
+      type: array
+      description: Non-empty issuer associations; each rulerId must occur at most once. Responses are ordered by rulerId ascending.
+      minItems: 1
+      uniqueItems: true
+      items:
+        $ref: '#/CoinRulerInput'
     denomination:
       type: string
       description: Coin denomination.
@@ -565,24 +530,24 @@ CoinPatch:
         - 'null'
       minimum: 0
       description: Measured weight in grams.
-    referenceWeight:
+    averageWeight:
       type:
         - number
         - 'null'
       minimum: 0
-      description: Catalog reference weight in grams (Halačka in the legacy UI).
+      description: Catalogue average weight in grams; supplied as a reference value, not calculated from the collection.
     diameter:
       type:
         - number
         - 'null'
       minimum: 0
       description: Measured diameter in millimeters.
-    referenceDiameter:
+    averageDiameter:
       type:
         - number
         - 'null'
       minimum: 0
-      description: Catalog reference diameter in millimeters.
+      description: Catalogue average diameter in millimeters; supplied as a reference value, not calculated from the collection.
     purchasePrice:
       type:
         - number
@@ -606,32 +571,70 @@ CoinPatch:
         - 'null'
       description: Notes and provenance.
       maxLength: 20000
+  required: []
+  minProperties: 1
+  description: 'JSON Merge Patch: absent fields remain unchanged; explicit null clears nullable fields; required fields cannot
+    be removed. Arrays are replaced as a whole; omitted arrays are unchanged.'
+CoinRulerInput:
+  type: object
+  additionalProperties: false
+  required:
+    - rulerId
+  properties:
+    rulerId:
+      type: string
+      format: uuid
     lifeSpanOverride:
       type:
         - string
         - 'null'
-      description: Coin-specific issuer life dates; null inherits ruler default.
       maxLength: 1000
+      description: Coin-specific life dates for this ruler; null or omitted inherits the ruler value.
     reignOverride:
       type:
         - string
         - 'null'
-      description: Coin-specific reign; null inherits ruler default.
       maxLength: 1000
+      description: Coin-specific reign for this ruler; null or omitted inherits the ruler value.
     monetaryReformOverride:
       type:
         - string
         - 'null'
-      description: Coin-specific reform; null inherits ruler default.
       maxLength: 1000
-  required: []
-  minProperties: 1
-  description: 'JSON Merge Patch: absent fields remain unchanged; explicit null clears nullable fields; required fields cannot
-    be removed.'
+      description: Coin-specific reform for this ruler; null or omitted inherits the ruler value.
+CoinRuler:
+  type: object
+  additionalProperties: false
+  required:
+    - rulerId
+    - lifeSpanOverride
+    - reignOverride
+    - monetaryReformOverride
+  properties:
+    rulerId:
+      type: string
+      format: uuid
+    lifeSpanOverride:
+      type:
+        - string
+        - 'null'
+      maxLength: 1000
+      description: Coin-specific life dates for this ruler; null inherits the ruler value.
+    reignOverride:
+      type:
+        - string
+        - 'null'
+      maxLength: 1000
+      description: Coin-specific reign for this ruler; null inherits the ruler value.
+    monetaryReformOverride:
+      type:
+        - string
+        - 'null'
+      maxLength: 1000
+      description: Coin-specific reform for this ruler; null inherits the ruler value.
 CoinSort:
   type: string
   enum:
-    - INVENTORY_NUMBER
     - RULER_NAME
     - PERIOD_NAME
     - DENOMINATION
@@ -643,9 +646,9 @@ CoinSort:
     - CONDITION
     - METAL
     - WEIGHT
-    - REFERENCE_WEIGHT
+    - AVERAGE_WEIGHT
     - DIAMETER
-    - REFERENCE_DIAMETER
+    - AVERAGE_DIAMETER
     - PURCHASE_PRICE
     - PURCHASE_SOURCE
     - QUANTITY

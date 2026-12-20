@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Fabric Numismatics API
-  version: 0.2.0
+  version: 0.3.0
   description: Draft private collection management API. The service owns catalog metadata and delegates managed images to
     Fabric Storage. Monetary amounts are CZK.
 servers:
@@ -56,8 +56,6 @@ components:
     basicAuth:
       $ref: components/securitySchemes/common.yaml#/basicAuth
   parameters:
-    InventoryNumber:
-      $ref: components/parameters/coin.yaml#/InventoryNumber
     Mint:
       $ref: components/parameters/coin.yaml#/Mint
     Metal:
@@ -104,26 +102,26 @@ components:
       $ref: components/parameters/coin.yaml#/MinWeight
     MaxWeight:
       $ref: components/parameters/coin.yaml#/MaxWeight
-    MinReferenceWeight:
-      $ref: components/parameters/coin.yaml#/MinReferenceWeight
-    MaxReferenceWeight:
-      $ref: components/parameters/coin.yaml#/MaxReferenceWeight
+    MinAverageWeight:
+      $ref: components/parameters/coin.yaml#/MinAverageWeight
+    MaxAverageWeight:
+      $ref: components/parameters/coin.yaml#/MaxAverageWeight
     MinDiameter:
       $ref: components/parameters/coin.yaml#/MinDiameter
     MaxDiameter:
       $ref: components/parameters/coin.yaml#/MaxDiameter
-    MinReferenceDiameter:
-      $ref: components/parameters/coin.yaml#/MinReferenceDiameter
-    MaxReferenceDiameter:
-      $ref: components/parameters/coin.yaml#/MaxReferenceDiameter
+    MinAverageDiameter:
+      $ref: components/parameters/coin.yaml#/MinAverageDiameter
+    MaxAverageDiameter:
+      $ref: components/parameters/coin.yaml#/MaxAverageDiameter
     CoinSort:
       $ref: components/parameters/coin.yaml#/CoinSort
     Id:
       $ref: components/parameters/common.yaml#/Id
-    PeriodId:
-      $ref: components/parameters/common.yaml#/PeriodId
-    RulerId:
-      $ref: components/parameters/common.yaml#/RulerId
+    PeriodIds:
+      $ref: components/parameters/common.yaml#/PeriodIds
+    RulerIds:
+      $ref: components/parameters/common.yaml#/RulerIds
     Search:
       $ref: components/parameters/common.yaml#/Search
     NameFilter:
@@ -154,6 +152,10 @@ components:
       $ref: components/parameters/period.yaml#/DefaultMintFilter
     DefaultMetalFilter:
       $ref: components/parameters/period.yaml#/DefaultMetalFilter
+    DefaultRulerFilter:
+      $ref: components/parameters/period.yaml#/DefaultRulerFilter
+    DefaultNominalFilter:
+      $ref: components/parameters/period.yaml#/DefaultNominalFilter
     PeriodSort:
       $ref: components/parameters/period.yaml#/PeriodSort
     LifeSpanFilter:
@@ -206,6 +208,10 @@ components:
       $ref: components/schemas/coin.yaml#/Coin
     CoinPatch:
       $ref: components/schemas/coin.yaml#/CoinPatch
+    CoinRulerInput:
+      $ref: components/schemas/coin.yaml#/CoinRulerInput
+    CoinRuler:
+      $ref: components/schemas/coin.yaml#/CoinRuler
     CoinSort:
       $ref: components/schemas/coin.yaml#/CoinSort
     CoinListDTO:

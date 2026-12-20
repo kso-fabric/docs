@@ -27,6 +27,8 @@ put:
     - Period
   operationId: updatePeriod
   summary: Replace editable period fields
+  description: A non-null defaultRuler must identify a ruler with membership in this period. An unknown ruler returns 404; missing
+    membership returns 409. Null or omitted defaultRuler clears the selection. Defaults are suggestions for new coins.
   requestBody:
     required: true
     content:
@@ -57,7 +59,7 @@ delete:
     - Period
   operationId: deletePeriod
   summary: Delete period
-  description: Reject deletion while referenced by coins or rulers.
+  description: Reject deletion while referenced by period_coin or period_ruler memberships.
   responses:
     '204':
       description: Deleted

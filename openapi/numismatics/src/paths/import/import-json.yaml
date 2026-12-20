@@ -5,7 +5,8 @@ post:
   summary: Validate or import collection JSON
   description: Supports legacy version 4 and native version 1. Dry run is non-mutating; commit requires an empty collection
     and exclusive import lock. Validation and image staging precede one database transaction. Never silently overwrite existing
-    records.
+    records. Legacy numeric IDs are validated and mapped in memory to generated coin UUIDs for photo and mint-mark association;
+    numeric IDs are not persisted.
   parameters:
     - $ref: ../../components/parameters/import.yaml#/DryRun
   requestBody:

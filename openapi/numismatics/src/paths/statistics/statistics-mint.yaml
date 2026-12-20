@@ -4,11 +4,10 @@ get:
   operationId: getMintStatistics
   summary: Get mint statistics
   description: Apply identical filters as coin list, before pagination. Filters combine with AND; invalid ranges return 400.
-    Amounts in CZK. Group results sorted by physical piece count descending, then label and id.
+    Aggregations use distinct matching coin UUIDs before grouping. Amounts in CZK. Group results sorted by physical piece count descending, then label and id.
   parameters:
-    - $ref: ../../components/parameters/coin.yaml#/InventoryNumber
-    - $ref: ../../components/parameters/common.yaml#/PeriodId
-    - $ref: ../../components/parameters/common.yaml#/RulerId
+    - $ref: ../../components/parameters/common.yaml#/PeriodIds
+    - $ref: ../../components/parameters/common.yaml#/RulerIds
     - $ref: ../../components/parameters/coin.yaml#/Mint
     - $ref: ../../components/parameters/coin.yaml#/Metal
     - $ref: ../../components/parameters/coin.yaml#/HasPrice
@@ -32,12 +31,12 @@ get:
     - $ref: ../../components/parameters/coin.yaml#/MaxQuantity
     - $ref: ../../components/parameters/coin.yaml#/MinWeight
     - $ref: ../../components/parameters/coin.yaml#/MaxWeight
-    - $ref: ../../components/parameters/coin.yaml#/MinReferenceWeight
-    - $ref: ../../components/parameters/coin.yaml#/MaxReferenceWeight
+    - $ref: ../../components/parameters/coin.yaml#/MinAverageWeight
+    - $ref: ../../components/parameters/coin.yaml#/MaxAverageWeight
     - $ref: ../../components/parameters/coin.yaml#/MinDiameter
     - $ref: ../../components/parameters/coin.yaml#/MaxDiameter
-    - $ref: ../../components/parameters/coin.yaml#/MinReferenceDiameter
-    - $ref: ../../components/parameters/coin.yaml#/MaxReferenceDiameter
+    - $ref: ../../components/parameters/coin.yaml#/MinAverageDiameter
+    - $ref: ../../components/parameters/coin.yaml#/MaxAverageDiameter
     - $ref: ../../components/parameters/common.yaml#/Search
     - $ref: ../../components/parameters/common.yaml#/CreatedFrom
     - $ref: ../../components/parameters/common.yaml#/CreatedTo

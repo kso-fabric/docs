@@ -7,9 +7,9 @@ order: 90
 
 # Numismatics
 
-- Status: proposed application design, version 0.1.0; no implementation or deployment yet.
+- Status: proposed application design, version 0.3.0; no implementation or deployment yet.
 - Scope: privately managed historical coin collection, with Fabric Storage integration for images.
-- API contract: [OpenAPI 0.1.0](../../openapi/numismatics/0.1.0/openapi.yaml).
+- API contract: [OpenAPI 0.3.0](../../openapi/numismatics/0.3.0/openapi.yaml).
 - Working service identifier: `numismatics`; naming and gateway route remain provisional.
 
 ## Specification

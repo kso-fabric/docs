@@ -20,8 +20,8 @@
 | Crusader states | 2 |
 | **Total** | **255** |
 
-- 255 unique inventory IDs.
-- 57 period-scoped issuers (55 distinct names globally).
+- 255 unique legacy numeric IDs (import keys only).
+- 57 legacy sheet/issuer combinations; 55 distinct issuer-name strings globally (identity review required).
 - Six material labels; one intentional zero-quantity reference/duplicate.
 - Seed observations only.
 
@@ -30,9 +30,9 @@
 | ID | Requirement | API coverage |
 |---|---|---|
 | FR-01 | Browse, create, update and remove catalogue periods without creating dummy coins. | Period |
-| FR-02 | Maintain rulers and issuing authorities independently of their coins. | Ruler |
-| FR-03 | Create, retrieve, edit and remove coin records; retain stable visible inventory numbers. | Coin |
-| FR-04 | Search, filter, sort and page records; navigate by visible inventory number and issuer. | Coin |
+| FR-02 | Maintain one global ruler/authority with zero or more period memberships. | Ruler |
+| FR-03 | Manage coins with one or more periods and rulers; retain stable UUIDs and independent association sets. | Coin |
+| FR-04 | Search, filter, sort and page records; navigate by issuer. | Coin |
 | FR-05 | Store coin (obverse/reverse combined), mint mark and portrait images; replace, display and remove them. | Coin, Ruler |
 | FR-06 | Preserve descriptive history, attribution, condition, metrology, purchase and provenance data. | Coin, Ruler |
 | FR-07 | Show collection totals and grouped statistics by issuer, material and mint. | Statistics |
@@ -56,6 +56,7 @@
 ## Frontend scope
 
 - Czech UI: period sidebar, record editor, search/table, statistics, import/export.
+- Period defaults: ruler, nominal, mint, metal. Average measurement labels: Průměrná hmotnost, Průměrný průměr.
 - Image previews or client-generated placeholders; placeholders are not stored.
 - Client-side navigation/filter controls; stable API IDs and pagination.
 - No arbitrary SQL execution.
