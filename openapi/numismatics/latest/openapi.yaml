@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Fabric Numismatics API
-  version: 0.3.1
+  version: 0.4.0
   description: Draft private collection management API. The service owns catalog metadata and delegates managed images to Fabric Storage. Monetary amounts are CZK.
 servers:
   - url: /numismatics-api/v1
@@ -66,14 +66,14 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/PeriodCreate'
+              $ref: '#/components/schemas/CreatePeriodRequest'
       responses:
         '201':
           description: Created
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Period'
+                $ref: '#/components/schemas/PeriodDTO'
           headers:
             Location:
               description: URL of created resource.
@@ -104,7 +104,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Period'
+                $ref: '#/components/schemas/PeriodDTO'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -126,14 +126,14 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/PeriodUpdate'
+              $ref: '#/components/schemas/UpdatePeriodRequest'
       responses:
         '200':
           description: Success
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Period'
+                $ref: '#/components/schemas/PeriodDTO'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -216,14 +216,14 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/RulerCreate'
+              $ref: '#/components/schemas/CreateRulerRequest'
       responses:
         '201':
           description: Created
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Ruler'
+                $ref: '#/components/schemas/RulerDTO'
           headers:
             Location:
               description: URL of created resource.
@@ -256,7 +256,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Ruler'
+                $ref: '#/components/schemas/RulerDTO'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -278,14 +278,14 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/RulerUpdate'
+              $ref: '#/components/schemas/UpdateRulerRequest'
       responses:
         '200':
           description: Success
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Ruler'
+                $ref: '#/components/schemas/RulerDTO'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -393,14 +393,14 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/CoinCreate'
+              $ref: '#/components/schemas/CreateCoinRequest'
       responses:
         '201':
           description: Created
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Coin'
+                $ref: '#/components/schemas/CoinDTO'
           headers:
             Location:
               description: URL of created resource.
@@ -433,7 +433,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Coin'
+                $ref: '#/components/schemas/CoinDTO'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -455,14 +455,14 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/CoinUpdate'
+              $ref: '#/components/schemas/UpdateCoinRequest'
       responses:
         '200':
           description: Success
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Coin'
+                $ref: '#/components/schemas/CoinDTO'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -507,14 +507,14 @@ paths:
         content:
           application/merge-patch+json:
             schema:
-              $ref: '#/components/schemas/CoinPatch'
+              $ref: '#/components/schemas/PatchCoinRequest'
       responses:
         '200':
           description: Success
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Coin'
+                $ref: '#/components/schemas/CoinDTO'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -590,7 +590,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Coin'
+                $ref: '#/components/schemas/CoinDTO'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -686,7 +686,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Coin'
+                $ref: '#/components/schemas/CoinDTO'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -782,7 +782,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Ruler'
+                $ref: '#/components/schemas/RulerDTO'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -865,7 +865,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CollectionSummary'
+                $ref: '#/components/schemas/CollectionSummaryDTO'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -926,7 +926,7 @@ paths:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/MetalStatistics'
+                  $ref: '#/components/schemas/MetalStatisticsDTO'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -987,7 +987,7 @@ paths:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/RulerStatistics'
+                  $ref: '#/components/schemas/RulerStatisticsDTO'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -1048,7 +1048,7 @@ paths:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/MintStatistics'
+                  $ref: '#/components/schemas/MintStatisticsDTO'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -1072,15 +1072,15 @@ paths:
           application/json:
             schema:
               oneOf:
-                - $ref: '#/components/schemas/LegacyBackup'
-                - $ref: '#/components/schemas/CollectionBackup'
+                - $ref: '#/components/schemas/LegacyBackupDTO'
+                - $ref: '#/components/schemas/CollectionBackupDTO'
       responses:
         '200':
           description: Success
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ImportReport'
+                $ref: '#/components/schemas/ImportReportDTO'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -1108,7 +1108,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CollectionBackup'
+                $ref: '#/components/schemas/CollectionBackupDTO'
           headers:
             Content-Disposition:
               schema:
@@ -1682,7 +1682,7 @@ components:
           schema:
             $ref: '#/components/schemas/Problem'
   schemas:
-    LegacySheetMeta:
+    LegacySheetMetaDTO:
       type: object
       additionalProperties: false
       properties:
@@ -1704,7 +1704,7 @@ components:
             - type: 'null'
       required:
         - period
-    LegacyImage:
+    LegacyImageDTO:
       type: object
       additionalProperties: false
       properties:
@@ -1718,7 +1718,7 @@ components:
       required:
         - dataUrl
         - fileName
-    LegacyCoin:
+    LegacyCoinDTO:
       type: object
       additionalProperties: false
       properties:
@@ -1847,7 +1847,7 @@ components:
         - Nominál
         - Kov
         - Počet_kusů
-    LegacyBackup:
+    LegacyBackupDTO:
       type: object
       additionalProperties: false
       properties:
@@ -1861,35 +1861,35 @@ components:
         sheetsMeta:
           type: object
           additionalProperties:
-            $ref: '#/components/schemas/LegacySheetMeta'
+            $ref: '#/components/schemas/LegacySheetMetaDTO'
         sheetsData:
           type: object
           additionalProperties:
             type: array
             items:
-              $ref: '#/components/schemas/LegacyCoin'
+              $ref: '#/components/schemas/LegacyCoinDTO'
         coins:
           type: array
           items:
-            $ref: '#/components/schemas/LegacyCoin'
+            $ref: '#/components/schemas/LegacyCoinDTO'
         customPhotos:
           type: object
           additionalProperties:
-            $ref: '#/components/schemas/LegacyImage'
+            $ref: '#/components/schemas/LegacyImageDTO'
         customPortraits:
           type: object
           additionalProperties:
-            $ref: '#/components/schemas/LegacyImage'
+            $ref: '#/components/schemas/LegacyImageDTO'
         customMintMarks:
           type: object
           additionalProperties:
-            $ref: '#/components/schemas/LegacyImage'
+            $ref: '#/components/schemas/LegacyImageDTO'
       required:
         - version
         - sheetsMeta
         - sheetsData
       description: Legacy version 4. sheetsData is authoritative; coins is a redundant TOLAR alias and is never imported twice.
-    BackupImage:
+    BackupImageDTO:
       type: object
       additionalProperties: false
       properties:
@@ -1916,7 +1916,7 @@ components:
         - fileName
         - contentType
         - contentBase64
-    CollectionBackup:
+    CollectionBackupDTO:
       type: object
       additionalProperties: false
       properties:
@@ -1933,19 +1933,19 @@ components:
         periods:
           type: array
           items:
-            $ref: '#/components/schemas/Period'
+            $ref: '#/components/schemas/PeriodDTO'
         rulers:
           type: array
           items:
-            $ref: '#/components/schemas/Ruler'
+            $ref: '#/components/schemas/RulerDTO'
         coins:
           type: array
           items:
-            $ref: '#/components/schemas/Coin'
+            $ref: '#/components/schemas/CoinDTO'
         images:
           type: array
           items:
-            $ref: '#/components/schemas/BackupImage'
+            $ref: '#/components/schemas/BackupImageDTO'
       required:
         - format
         - version
@@ -1955,7 +1955,7 @@ components:
         - coins
         - images
       description: Self-contained portable backup. Domain UUIDs and timestamps are retained; Storage UUIDs are remapped on restore. Restore periods with null defaultRuler, create rulers and their period memberships, then restore defaultRuler links and coins with their memberships within the same transaction. Ruler and coin association arrays carry all domain links.
-    ImportReport:
+    ImportReportDTO:
       type: object
       additionalProperties: false
       properties:
@@ -1994,7 +1994,7 @@ components:
         - coinCount
         - imageCount
         - warnings
-    CoinCreate:
+    CreateCoinRequest:
       type: object
       additionalProperties: false
       properties:
@@ -2012,7 +2012,7 @@ components:
           minItems: 1
           uniqueItems: true
           items:
-            $ref: '#/components/schemas/CoinRulerInput'
+            $ref: '#/components/schemas/CoinRulerRequest'
         denomination:
           type: string
           description: Coin denomination.
@@ -2127,7 +2127,7 @@ components:
         - denomination
         - metal
         - quantity
-    CoinUpdate:
+    UpdateCoinRequest:
       type: object
       additionalProperties: false
       properties:
@@ -2145,7 +2145,7 @@ components:
           minItems: 1
           uniqueItems: true
           items:
-            $ref: '#/components/schemas/CoinRulerInput'
+            $ref: '#/components/schemas/CoinRulerRequest'
         denomination:
           type: string
           description: Coin denomination.
@@ -2261,7 +2261,7 @@ components:
         - metal
         - quantity
       description: Full replacement of editable fields; omitted optional fields are cleared to null. Server-managed fields are not accepted.
-    Coin:
+    CoinDTO:
       type: object
       additionalProperties: false
       properties:
@@ -2283,7 +2283,7 @@ components:
           minItems: 1
           uniqueItems: true
           items:
-            $ref: '#/components/schemas/CoinRuler'
+            $ref: '#/components/schemas/CoinRulerDTO'
         denomination:
           type: string
           description: Coin denomination.
@@ -2439,7 +2439,7 @@ components:
         - mintMarkFileId
         - createdAt
         - updatedAt
-    CoinPatch:
+    PatchCoinRequest:
       type: object
       additionalProperties: false
       properties:
@@ -2457,7 +2457,7 @@ components:
           minItems: 1
           uniqueItems: true
           items:
-            $ref: '#/components/schemas/CoinRulerInput'
+            $ref: '#/components/schemas/CoinRulerRequest'
         denomination:
           type: string
           description: Coin denomination.
@@ -2569,7 +2569,7 @@ components:
       required: []
       minProperties: 1
       description: 'JSON Merge Patch: absent fields remain unchanged; explicit null clears nullable fields; required fields cannot be removed. Arrays are replaced as a whole; omitted arrays are unchanged.'
-    CoinRulerInput:
+    CoinRulerRequest:
       type: object
       additionalProperties: false
       required:
@@ -2596,7 +2596,7 @@ components:
             - 'null'
           maxLength: 1000
           description: Coin-specific reform for this ruler; null or omitted inherits the ruler value.
-    CoinRuler:
+    CoinRulerDTO:
       type: object
       additionalProperties: false
       required:
@@ -2661,7 +2661,7 @@ components:
         items:
           type: array
           items:
-            $ref: '#/components/schemas/Coin'
+            $ref: '#/components/schemas/CoinDTO'
         total:
           type: integer
           format: int64
@@ -2736,7 +2736,7 @@ components:
       enum:
         - ASC
         - DESC
-    PeriodCreate:
+    CreatePeriodRequest:
       type: object
       additionalProperties: false
       description: Default ruler is initially null; assign it after adding a ruler membership to this period.
@@ -2782,7 +2782,7 @@ components:
       required:
         - name
         - order
-    PeriodUpdate:
+    UpdatePeriodRequest:
       type: object
       additionalProperties: false
       properties:
@@ -2834,7 +2834,7 @@ components:
         - name
         - order
       description: Full replacement of editable fields; omitted optional fields are cleared to null. Server-managed fields are not accepted.
-    Period:
+    PeriodDTO:
       type: object
       additionalProperties: false
       properties:
@@ -2927,7 +2927,7 @@ components:
         items:
           type: array
           items:
-            $ref: '#/components/schemas/Period'
+            $ref: '#/components/schemas/PeriodDTO'
         total:
           type: integer
           format: int64
@@ -2945,7 +2945,7 @@ components:
           format: int64
           minimum: 0
           description: Ceiling of total / limit; 0 when total is 0.
-    RulerCreate:
+    CreateRulerRequest:
       type: object
       additionalProperties: false
       properties:
@@ -2982,7 +2982,7 @@ components:
       required:
         - periodIds
         - name
-    RulerUpdate:
+    UpdateRulerRequest:
       type: object
       additionalProperties: false
       properties:
@@ -3020,7 +3020,7 @@ components:
         - periodIds
         - name
       description: Full replacement of editable fields; omitted optional fields are cleared to null. Server-managed fields are not accepted.
-    Ruler:
+    RulerDTO:
       type: object
       additionalProperties: false
       properties:
@@ -3102,7 +3102,7 @@ components:
         items:
           type: array
           items:
-            $ref: '#/components/schemas/Ruler'
+            $ref: '#/components/schemas/RulerDTO'
         total:
           type: integer
           format: int64
@@ -3120,7 +3120,7 @@ components:
           format: int64
           minimum: 0
           description: Ceiling of total / limit; 0 when total is 0.
-    CollectionSummary:
+    CollectionSummaryDTO:
       type: object
       additionalProperties: false
       properties:
@@ -3178,7 +3178,7 @@ components:
         - rulerPortraitCount
         - mintMarkPhotoCount
         - totalPurchasePrice
-    MetalStatistics:
+    MetalStatisticsDTO:
       type: object
       additionalProperties: false
       properties:
@@ -3209,7 +3209,7 @@ components:
         - coinCount
         - pricedRecordCount
         - totalPurchasePrice
-    RulerStatistics:
+    RulerStatisticsDTO:
       description: Group by global ruler UUID. A coin contributes once per linked ruler; group totals may overlap.
       type: object
       additionalProperties: false
@@ -3252,7 +3252,7 @@ components:
         - pricedRecordCount
         - totalPurchasePrice
         - averagePurchasePrice
-    MintStatistics:
+    MintStatisticsDTO:
       type: object
       additionalProperties: false
       properties:
