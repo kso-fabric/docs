@@ -15,21 +15,15 @@ CreateRulerRequest:
       maxLength: 250
       minLength: 1
     lifeSpan:
-      type:
-        - string
-        - 'null'
+      type: string
       description: Historical life dates or descriptive text.
       maxLength: 1000
     reign:
-      type:
-        - string
-        - 'null'
+      type: string
       description: Historical reign or descriptive text.
       maxLength: 1000
     monetaryReform:
-      type:
-        - string
-        - 'null'
+      type: string
       description: Default monetary reform or ordinance.
       maxLength: 1000
   required:

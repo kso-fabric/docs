@@ -9,25 +9,17 @@ CreatePeriodRequest:
       maxLength: 250
       minLength: 1
     shortName:
-      type:
-        - string
-        - 'null'
+      type: string
       description: Navigation label.
       maxLength: 250
     defaultMint:
-      type:
-        - string
-        - 'null'
+      type: string
       description: UI suggestion; not a constraint.
       maxLength: 250
     defaultMetal:
-      anyOf:
-        - $ref: common.yaml#/Metal
-        - type: 'null'
+      $ref: common.yaml#/Metal
     defaultNominal:
-      type:
-        - string
-        - 'null'
+      type: string
       description: Optional default denomination suggestion; not a constraint.
       maxLength: 250
     order:
@@ -36,10 +28,8 @@ CreatePeriodRequest:
       minimum: 0
       description: Non-negative display order. Ties are ordered by id.
     legacyKey:
-      type:
-        - string
-        - 'null'
-      description: Original sheet key; nullable for newly created periods.
+      type: string
+      description: Original sheet key; omit for newly created periods.
       maxLength: 100
   required:
     - name
