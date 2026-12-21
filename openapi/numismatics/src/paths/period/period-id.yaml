@@ -11,7 +11,7 @@ get:
       content:
         application/json:
           schema:
-            $ref: ../../components/schemas/period.yaml#/Period
+            $ref: ../../components/schemas/period.yaml#/PeriodDTO
     '400':
       $ref: ../../components/responses/common.yaml#/BadRequest
     '401':
@@ -34,14 +34,14 @@ put:
     content:
       application/json:
         schema:
-          $ref: ../../components/schemas/period.yaml#/PeriodUpdate
+          $ref: ../../components/schemas/period.yaml#/UpdatePeriodRequest
   responses:
     '200':
       description: Success
       content:
         application/json:
           schema:
-            $ref: ../../components/schemas/period.yaml#/Period
+            $ref: ../../components/schemas/period.yaml#/PeriodDTO
     '400':
       $ref: ../../components/responses/common.yaml#/BadRequest
     '401':

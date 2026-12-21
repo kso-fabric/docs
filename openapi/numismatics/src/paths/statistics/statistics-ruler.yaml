@@ -51,7 +51,7 @@ get:
           schema:
             type: array
             items:
-              $ref: ../../components/schemas/statistics.yaml#/RulerStatistics
+              $ref: ../../components/schemas/statistics.yaml#/RulerStatisticsDTO
     '400':
       $ref: ../../components/responses/common.yaml#/BadRequest
     '401':

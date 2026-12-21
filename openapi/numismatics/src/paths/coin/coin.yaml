@@ -77,14 +77,14 @@ post:
     content:
       application/json:
         schema:
-          $ref: ../../components/schemas/coin.yaml#/CoinCreate
+          $ref: ../../components/schemas/coin.yaml#/CreateCoinRequest
   responses:
     '201':
       description: Created
       content:
         application/json:
           schema:
-            $ref: ../../components/schemas/coin.yaml#/Coin
+            $ref: ../../components/schemas/coin.yaml#/CoinDTO
       headers:
         Location:
           description: URL of created resource.

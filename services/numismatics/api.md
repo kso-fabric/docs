@@ -1,9 +1,8 @@
 # API design
 
-- Contract: [OpenAPI 0.3.0](../../openapi/numismatics/0.3.0/openapi.yaml), OpenAPI 3.1.
+- Contract: [OpenAPI 0.4.0](../../openapi/numismatics/0.4.0/openapi.yaml), OpenAPI 3.1.
 - Singular resources; tags: Period, Ruler, Coin, Statistics, Import, Export.
-- Backend base: `/api/v1`.
-- Proposed gateway base: `/numismatics-api/v1` (confirm before deployment).
+- Backend base: `/numismatics-api/v1`
 
 ## Endpoints
 

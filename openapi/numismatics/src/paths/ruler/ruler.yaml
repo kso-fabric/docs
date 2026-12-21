@@ -50,14 +50,14 @@ post:
     content:
       application/json:
         schema:
-          $ref: ../../components/schemas/ruler.yaml#/RulerCreate
+          $ref: ../../components/schemas/ruler.yaml#/CreateRulerRequest
   responses:
     '201':
       description: Created
       content:
         application/json:
           schema:
-            $ref: ../../components/schemas/ruler.yaml#/Ruler
+            $ref: ../../components/schemas/ruler.yaml#/RulerDTO
       headers:
         Location:
           description: URL of created resource.

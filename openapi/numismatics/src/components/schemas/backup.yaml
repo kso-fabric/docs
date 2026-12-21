@@ -1,4 +1,4 @@
-LegacySheetMeta:
+LegacySheetMetaDTO:
   type: object
   additionalProperties: false
   properties:
@@ -20,7 +20,7 @@ LegacySheetMeta:
         - type: 'null'
   required:
     - period
-LegacyImage:
+LegacyImageDTO:
   type: object
   additionalProperties: false
   properties:
@@ -34,7 +34,7 @@ LegacyImage:
   required:
     - dataUrl
     - fileName
-LegacyCoin:
+LegacyCoinDTO:
   type: object
   additionalProperties: false
   properties:
@@ -164,7 +164,7 @@ LegacyCoin:
     - Nominál
     - Kov
     - Počet_kusů
-LegacyBackup:
+LegacyBackupDTO:
   type: object
   additionalProperties: false
   properties:
@@ -178,35 +178,35 @@ LegacyBackup:
     sheetsMeta:
       type: object
       additionalProperties:
-        $ref: '#/LegacySheetMeta'
+        $ref: '#/LegacySheetMetaDTO'
     sheetsData:
       type: object
       additionalProperties:
         type: array
         items:
-          $ref: '#/LegacyCoin'
+          $ref: '#/LegacyCoinDTO'
     coins:
       type: array
       items:
-        $ref: '#/LegacyCoin'
+        $ref: '#/LegacyCoinDTO'
     customPhotos:
       type: object
       additionalProperties:
-        $ref: '#/LegacyImage'
+        $ref: '#/LegacyImageDTO'
     customPortraits:
       type: object
       additionalProperties:
-        $ref: '#/LegacyImage'
+        $ref: '#/LegacyImageDTO'
     customMintMarks:
       type: object
       additionalProperties:
-        $ref: '#/LegacyImage'
+        $ref: '#/LegacyImageDTO'
   required:
     - version
     - sheetsMeta
     - sheetsData
   description: Legacy version 4. sheetsData is authoritative; coins is a redundant TOLAR alias and is never imported twice.
-BackupImage:
+BackupImageDTO:
   type: object
   additionalProperties: false
   properties:
@@ -233,7 +233,7 @@ BackupImage:
     - fileName
     - contentType
     - contentBase64
-CollectionBackup:
+CollectionBackupDTO:
   type: object
   additionalProperties: false
   properties:
@@ -250,19 +250,19 @@ CollectionBackup:
     periods:
       type: array
       items:
-        $ref: period.yaml#/Period
+        $ref: period.yaml#/PeriodDTO
     rulers:
       type: array
       items:
-        $ref: ruler.yaml#/Ruler
+        $ref: ruler.yaml#/RulerDTO
     coins:
       type: array
       items:
-        $ref: coin.yaml#/Coin
+        $ref: coin.yaml#/CoinDTO
     images:
       type: array
       items:
-        $ref: '#/BackupImage'
+        $ref: '#/BackupImageDTO'
   required:
     - format
     - version
@@ -274,7 +274,7 @@ CollectionBackup:
   description: Self-contained portable backup. Domain UUIDs and timestamps are retained; Storage UUIDs are remapped on restore.
     Restore periods with null defaultRuler, create rulers and their period memberships, then restore defaultRuler links and
     coins with their memberships within the same transaction. Ruler and coin association arrays carry all domain links.
-ImportReport:
+ImportReportDTO:
   type: object
   additionalProperties: false
   properties:

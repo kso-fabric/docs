@@ -60,7 +60,7 @@ put:
       content:
         application/json:
           schema:
-            $ref: ../../components/schemas/coin.yaml#/Coin
+            $ref: ../../components/schemas/coin.yaml#/CoinDTO
     '400':
       $ref: ../../components/responses/common.yaml#/BadRequest
     '401':

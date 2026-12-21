@@ -11,7 +11,7 @@ get:
       content:
         application/json:
           schema:
-            $ref: ../../components/schemas/coin.yaml#/Coin
+            $ref: ../../components/schemas/coin.yaml#/CoinDTO
     '400':
       $ref: ../../components/responses/common.yaml#/BadRequest
     '401':
@@ -33,14 +33,14 @@ put:
     content:
       application/json:
         schema:
-          $ref: ../../components/schemas/coin.yaml#/CoinUpdate
+          $ref: ../../components/schemas/coin.yaml#/UpdateCoinRequest
   responses:
     '200':
       description: Success
       content:
         application/json:
           schema:
-            $ref: ../../components/schemas/coin.yaml#/Coin
+            $ref: ../../components/schemas/coin.yaml#/CoinDTO
     '400':
       $ref: ../../components/responses/common.yaml#/BadRequest
     '401':
@@ -86,14 +86,14 @@ patch:
     content:
       application/merge-patch+json:
         schema:
-          $ref: ../../components/schemas/coin.yaml#/CoinPatch
+          $ref: ../../components/schemas/coin.yaml#/PatchCoinRequest
   responses:
     '200':
       description: Success
       content:
         application/json:
           schema:
-            $ref: ../../components/schemas/coin.yaml#/Coin
+            $ref: ../../components/schemas/coin.yaml#/CoinDTO
     '400':
       $ref: ../../components/responses/common.yaml#/BadRequest
     '401':

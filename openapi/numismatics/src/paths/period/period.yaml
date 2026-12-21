@@ -50,14 +50,14 @@ post:
     content:
       application/json:
         schema:
-          $ref: ../../components/schemas/period.yaml#/PeriodCreate
+          $ref: ../../components/schemas/period.yaml#/CreatePeriodRequest
   responses:
     '201':
       description: Created
       content:
         application/json:
           schema:
-            $ref: ../../components/schemas/period.yaml#/Period
+            $ref: ../../components/schemas/period.yaml#/PeriodDTO
       headers:
         Location:
           description: URL of created resource.

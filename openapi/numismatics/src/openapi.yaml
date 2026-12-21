@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Fabric Numismatics API
-  version: 0.3.1
+  version: 0.4.0
   description: Draft private collection management API. The service owns catalog metadata and delegates managed images to
     Fabric Storage. Monetary amounts are CZK.
 servers:
@@ -184,32 +184,32 @@ components:
     Unavailable:
       $ref: components/responses/common.yaml#/Unavailable
   schemas:
-    LegacySheetMeta:
-      $ref: components/schemas/backup.yaml#/LegacySheetMeta
-    LegacyImage:
-      $ref: components/schemas/backup.yaml#/LegacyImage
-    LegacyCoin:
-      $ref: components/schemas/backup.yaml#/LegacyCoin
-    LegacyBackup:
-      $ref: components/schemas/backup.yaml#/LegacyBackup
-    BackupImage:
-      $ref: components/schemas/backup.yaml#/BackupImage
-    CollectionBackup:
-      $ref: components/schemas/backup.yaml#/CollectionBackup
-    ImportReport:
-      $ref: components/schemas/backup.yaml#/ImportReport
-    CoinCreate:
-      $ref: components/schemas/coin.yaml#/CoinCreate
-    CoinUpdate:
-      $ref: components/schemas/coin.yaml#/CoinUpdate
-    Coin:
-      $ref: components/schemas/coin.yaml#/Coin
-    CoinPatch:
-      $ref: components/schemas/coin.yaml#/CoinPatch
-    CoinRulerInput:
-      $ref: components/schemas/coin.yaml#/CoinRulerInput
-    CoinRuler:
-      $ref: components/schemas/coin.yaml#/CoinRuler
+    LegacySheetMetaDTO:
+      $ref: components/schemas/backup.yaml#/LegacySheetMetaDTO
+    LegacyImageDTO:
+      $ref: components/schemas/backup.yaml#/LegacyImageDTO
+    LegacyCoinDTO:
+      $ref: components/schemas/backup.yaml#/LegacyCoinDTO
+    LegacyBackupDTO:
+      $ref: components/schemas/backup.yaml#/LegacyBackupDTO
+    BackupImageDTO:
+      $ref: components/schemas/backup.yaml#/BackupImageDTO
+    CollectionBackupDTO:
+      $ref: components/schemas/backup.yaml#/CollectionBackupDTO
+    ImportReportDTO:
+      $ref: components/schemas/backup.yaml#/ImportReportDTO
+    CreateCoinRequest:
+      $ref: components/schemas/coin.yaml#/CreateCoinRequest
+    UpdateCoinRequest:
+      $ref: components/schemas/coin.yaml#/UpdateCoinRequest
+    CoinDTO:
+      $ref: components/schemas/coin.yaml#/CoinDTO
+    PatchCoinRequest:
+      $ref: components/schemas/coin.yaml#/PatchCoinRequest
+    CoinRulerRequest:
+      $ref: components/schemas/coin.yaml#/CoinRulerRequest
+    CoinRulerDTO:
+      $ref: components/schemas/coin.yaml#/CoinRulerDTO
     CoinSort:
       $ref: components/schemas/coin.yaml#/CoinSort
     CoinListDTO:
@@ -220,31 +220,31 @@ components:
       $ref: components/schemas/common.yaml#/Problem
     SortOrder:
       $ref: components/schemas/common.yaml#/SortOrder
-    PeriodCreate:
-      $ref: components/schemas/period.yaml#/PeriodCreate
-    PeriodUpdate:
-      $ref: components/schemas/period.yaml#/PeriodUpdate
-    Period:
-      $ref: components/schemas/period.yaml#/Period
+    CreatePeriodRequest:
+      $ref: components/schemas/period.yaml#/CreatePeriodRequest
+    UpdatePeriodRequest:
+      $ref: components/schemas/period.yaml#/UpdatePeriodRequest
+    PeriodDTO:
+      $ref: components/schemas/period.yaml#/PeriodDTO
     PeriodSort:
       $ref: components/schemas/period.yaml#/PeriodSort
     PeriodListDTO:
       $ref: components/schemas/period.yaml#/PeriodListDTO
-    RulerCreate:
-      $ref: components/schemas/ruler.yaml#/RulerCreate
-    RulerUpdate:
-      $ref: components/schemas/ruler.yaml#/RulerUpdate
-    Ruler:
-      $ref: components/schemas/ruler.yaml#/Ruler
+    CreateRulerRequest:
+      $ref: components/schemas/ruler.yaml#/CreateRulerRequest
+    UpdateRulerRequest:
+      $ref: components/schemas/ruler.yaml#/UpdateRulerRequest
+    RulerDTO:
+      $ref: components/schemas/ruler.yaml#/RulerDTO
     RulerSort:
       $ref: components/schemas/ruler.yaml#/RulerSort
     RulerListDTO:
       $ref: components/schemas/ruler.yaml#/RulerListDTO
-    CollectionSummary:
-      $ref: components/schemas/statistics.yaml#/CollectionSummary
-    MetalStatistics:
-      $ref: components/schemas/statistics.yaml#/MetalStatistics
-    RulerStatistics:
-      $ref: components/schemas/statistics.yaml#/RulerStatistics
-    MintStatistics:
-      $ref: components/schemas/statistics.yaml#/MintStatistics
+    CollectionSummaryDTO:
+      $ref: components/schemas/statistics.yaml#/CollectionSummaryDTO
+    MetalStatisticsDTO:
+      $ref: components/schemas/statistics.yaml#/MetalStatisticsDTO
+    RulerStatisticsDTO:
+      $ref: components/schemas/statistics.yaml#/RulerStatisticsDTO
+    MintStatisticsDTO:
+      $ref: components/schemas/statistics.yaml#/MintStatisticsDTO

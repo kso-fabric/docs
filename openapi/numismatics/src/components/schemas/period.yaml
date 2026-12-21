@@ -1,4 +1,4 @@
-PeriodCreate:
+CreatePeriodRequest:
   type: object
   additionalProperties: false
   description: Default ruler is initially null; assign it after adding a ruler membership to this period.
@@ -44,7 +44,7 @@ PeriodCreate:
   required:
     - name
     - order
-PeriodUpdate:
+UpdatePeriodRequest:
   type: object
   additionalProperties: false
   properties:
@@ -97,7 +97,7 @@ PeriodUpdate:
     - order
   description: Full replacement of editable fields; omitted optional fields are cleared to null. Server-managed fields are
     not accepted.
-Period:
+PeriodDTO:
   type: object
   additionalProperties: false
   properties:
@@ -190,7 +190,7 @@ PeriodListDTO:
     items:
       type: array
       items:
-        $ref: '#/Period'
+        $ref: '#/PeriodDTO'
     total:
       type: integer
       format: int64

@@ -1,4 +1,4 @@
-CollectionSummary:
+CollectionSummaryDTO:
   type: object
   additionalProperties: false
   properties:
@@ -56,7 +56,7 @@ CollectionSummary:
     - rulerPortraitCount
     - mintMarkPhotoCount
     - totalPurchasePrice
-MetalStatistics:
+MetalStatisticsDTO:
   type: object
   additionalProperties: false
   properties:
@@ -87,7 +87,7 @@ MetalStatistics:
     - coinCount
     - pricedRecordCount
     - totalPurchasePrice
-RulerStatistics:
+RulerStatisticsDTO:
   description: Group by global ruler UUID. A coin contributes once per linked ruler; group totals may overlap.
   type: object
   additionalProperties: false
@@ -130,7 +130,7 @@ RulerStatistics:
     - pricedRecordCount
     - totalPurchasePrice
     - averagePurchasePrice
-MintStatistics:
+MintStatisticsDTO:
   type: object
   additionalProperties: false
   properties:

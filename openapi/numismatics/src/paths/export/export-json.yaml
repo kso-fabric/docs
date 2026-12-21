@@ -11,7 +11,7 @@ get:
       content:
         application/json:
           schema:
-            $ref: ../../components/schemas/backup.yaml#/CollectionBackup
+            $ref: ../../components/schemas/backup.yaml#/CollectionBackupDTO
       headers:
         Content-Disposition:
           schema:

@@ -1,4 +1,4 @@
-CoinCreate:
+CreateCoinRequest:
   type: object
   additionalProperties: false
   properties:
@@ -16,7 +16,7 @@ CoinCreate:
       minItems: 1
       uniqueItems: true
       items:
-        $ref: '#/CoinRulerInput'
+        $ref: '#/CoinRulerRequest'
     denomination:
       type: string
       description: Coin denomination.
@@ -131,7 +131,7 @@ CoinCreate:
     - denomination
     - metal
     - quantity
-CoinUpdate:
+UpdateCoinRequest:
   type: object
   additionalProperties: false
   properties:
@@ -149,7 +149,7 @@ CoinUpdate:
       minItems: 1
       uniqueItems: true
       items:
-        $ref: '#/CoinRulerInput'
+        $ref: '#/CoinRulerRequest'
     denomination:
       type: string
       description: Coin denomination.
@@ -266,7 +266,7 @@ CoinUpdate:
     - quantity
   description: Full replacement of editable fields; omitted optional fields are cleared to null. Server-managed fields are
     not accepted.
-Coin:
+CoinDTO:
   type: object
   additionalProperties: false
   properties:
@@ -288,7 +288,7 @@ Coin:
       minItems: 1
       uniqueItems: true
       items:
-        $ref: '#/CoinRuler'
+        $ref: '#/CoinRulerDTO'
     denomination:
       type: string
       description: Coin denomination.
@@ -444,7 +444,7 @@ Coin:
     - mintMarkFileId
     - createdAt
     - updatedAt
-CoinPatch:
+PatchCoinRequest:
   type: object
   additionalProperties: false
   properties:
@@ -462,7 +462,7 @@ CoinPatch:
       minItems: 1
       uniqueItems: true
       items:
-        $ref: '#/CoinRulerInput'
+        $ref: '#/CoinRulerRequest'
     denomination:
       type: string
       description: Coin denomination.
@@ -575,7 +575,7 @@ CoinPatch:
   minProperties: 1
   description: 'JSON Merge Patch: absent fields remain unchanged; explicit null clears nullable fields; required fields cannot
     be removed. Arrays are replaced as a whole; omitted arrays are unchanged.'
-CoinRulerInput:
+CoinRulerRequest:
   type: object
   additionalProperties: false
   required:
@@ -602,7 +602,7 @@ CoinRulerInput:
         - 'null'
       maxLength: 1000
       description: Coin-specific reform for this ruler; null or omitted inherits the ruler value.
-CoinRuler:
+CoinRulerDTO:
   type: object
   additionalProperties: false
   required:
@@ -667,7 +667,7 @@ CoinListDTO:
     items:
       type: array
       items:
-        $ref: '#/Coin'
+        $ref: '#/CoinDTO'
     total:
       type: integer
       format: int64

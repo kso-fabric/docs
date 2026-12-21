@@ -15,15 +15,15 @@ post:
       application/json:
         schema:
           oneOf:
-            - $ref: ../../components/schemas/backup.yaml#/LegacyBackup
-            - $ref: ../../components/schemas/backup.yaml#/CollectionBackup
+            - $ref: ../../components/schemas/backup.yaml#/LegacyBackupDTO
+            - $ref: ../../components/schemas/backup.yaml#/CollectionBackupDTO
   responses:
     '200':
       description: Success
       content:
         application/json:
           schema:
-            $ref: ../../components/schemas/backup.yaml#/ImportReport
+            $ref: ../../components/schemas/backup.yaml#/ImportReportDTO
     '400':
       $ref: ../../components/responses/common.yaml#/BadRequest
     '401':

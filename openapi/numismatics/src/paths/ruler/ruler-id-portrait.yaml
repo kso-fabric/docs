@@ -60,7 +60,7 @@ put:
       content:
         application/json:
           schema:
-            $ref: ../../components/schemas/ruler.yaml#/Ruler
+            $ref: ../../components/schemas/ruler.yaml#/RulerDTO
     '400':
       $ref: ../../components/responses/common.yaml#/BadRequest
     '401':

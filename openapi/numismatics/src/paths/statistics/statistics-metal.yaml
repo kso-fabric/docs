@@ -50,7 +50,7 @@ get:
           schema:
             type: array
             items:
-              $ref: ../../components/schemas/statistics.yaml#/MetalStatistics
+              $ref: ../../components/schemas/statistics.yaml#/MetalStatisticsDTO
     '400':
       $ref: ../../components/responses/common.yaml#/BadRequest
     '401':

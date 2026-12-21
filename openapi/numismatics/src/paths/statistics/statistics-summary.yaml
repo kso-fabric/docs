@@ -48,7 +48,7 @@ get:
       content:
         application/json:
           schema:
-            $ref: ../../components/schemas/statistics.yaml#/CollectionSummary
+            $ref: ../../components/schemas/statistics.yaml#/CollectionSummaryDTO
     '400':
       $ref: ../../components/responses/common.yaml#/BadRequest
     '401':

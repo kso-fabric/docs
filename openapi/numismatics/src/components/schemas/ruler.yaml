@@ -1,4 +1,4 @@
-RulerCreate:
+CreateRulerRequest:
   type: object
   additionalProperties: false
   properties:
@@ -35,7 +35,7 @@ RulerCreate:
   required:
     - periodIds
     - name
-RulerUpdate:
+UpdateRulerRequest:
   type: object
   additionalProperties: false
   properties:
@@ -74,7 +74,7 @@ RulerUpdate:
     - name
   description: Full replacement of editable fields; omitted optional fields are cleared to null. Server-managed fields are
     not accepted.
-Ruler:
+RulerDTO:
   type: object
   additionalProperties: false
   properties:
@@ -156,7 +156,7 @@ RulerListDTO:
     items:
       type: array
       items:
-        $ref: '#/Ruler'
+        $ref: '#/RulerDTO'
     total:
       type: integer
       format: int64
