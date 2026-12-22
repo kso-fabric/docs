@@ -74,35 +74,3 @@ delete:
       $ref: ../../components/responses/common.yaml#/Conflict
     '503':
       $ref: ../../components/responses/common.yaml#/Unavailable
-patch:
-  tags:
-    - Coin
-  operationId: patchCoin
-  summary: Partially update coin
-  description: Validate merged state and references. Omitted fields are unchanged; null clears nullable values. The periodIds and rulers
-    arrays are replaced as a whole when supplied and must remain non-empty; duplicate rulerIds are invalid.
-  requestBody:
-    required: true
-    content:
-      application/merge-patch+json:
-        schema:
-          $ref: ../../components/schemas/coin.yaml#/PatchCoinRequest
-  responses:
-    '200':
-      description: Success
-      content:
-        application/json:
-          schema:
-            $ref: ../../components/schemas/coin.yaml#/CoinDTO
-    '400':
-      $ref: ../../components/responses/common.yaml#/BadRequest
-    '401':
-      $ref: ../../components/responses/common.yaml#/Unauthorized
-    '403':
-      $ref: ../../components/responses/common.yaml#/Forbidden
-    '404':
-      $ref: ../../components/responses/common.yaml#/NotFound
-    '409':
-      $ref: ../../components/responses/common.yaml#/Conflict
-    '503':
-      $ref: ../../components/responses/common.yaml#/Unavailable

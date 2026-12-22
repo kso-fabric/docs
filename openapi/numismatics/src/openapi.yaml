@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Fabric Numismatics API
-  version: 0.5.0
+  version: 0.5.1
   description: Draft private collection management API. The service owns catalog metadata and delegates managed images to
     Fabric Storage. Monetary amounts are CZK.
 servers:
