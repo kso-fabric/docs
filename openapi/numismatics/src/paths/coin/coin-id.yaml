@@ -22,12 +22,15 @@ get:
       $ref: ../../components/responses/common.yaml#/NotFound
     '503':
       $ref: ../../components/responses/common.yaml#/Unavailable
-put:
+patch:
   tags:
     - Coin
   operationId: updateCoin
-  summary: Replace editable coin fields
-  description: Replace scalar fields and both complete association sets atomically. Duplicate rulerIds are invalid.
+  summary: Partially update coin
+  description: Partially update editable coin fields. Omitted fields and memberships remain unchanged.
+    Explicit null clears nullable fields; null denomination, metal, quantity, periodIds or rulerIds returns 400.
+    A supplied membership set replaces that entire set atomically and must be non-empty with unique UUIDs.
+    Validate the resulting coin and all supplied references; unknown referenced UUID returns 404.
   requestBody:
     required: true
     content:

@@ -22,12 +22,14 @@ get:
       $ref: ../../components/responses/common.yaml#/NotFound
     '503':
       $ref: ../../components/responses/common.yaml#/Unavailable
-put:
+patch:
   tags:
     - Ruler
   operationId: updateRuler
-  summary: Replace editable ruler fields
-  description: Replace the complete periodIds set atomically. Reject removal (409) of any membership selected as a period default.
+  summary: Partially update ruler
+  description: Partially update editable ruler fields. Omitted fields and memberships remain unchanged; explicit null clears
+    nullable fields. Null name or periodIds returns 400. A supplied periodIds set replaces the entire set atomically
+    and may be empty; unknown period returns 404. Reject removal (409) of any membership selected as a period default.
   requestBody:
     required: true
     content:

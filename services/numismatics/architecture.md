@@ -28,10 +28,10 @@ flowchart TD
 
 - Controllers: generated API interfaces and DTO mapping.
 - Services: normalization, authorization, relationships and transactions.
-- Persistence: jOOQ + Liquibase; no direct Storage DB access.
-- Statistics: SQL aggregation; shared list/CSV filters.
+- Persistence: Spring Data JPA (Hibernate) + Liquibase; no direct Storage DB access.
+- Statistics: database aggregation; shared list/CSV filters.
 - MediaService: image associations and cleanup; no Storage credentials in browser.
-- Import/Export: explicit format DTOs and reference validation; never execute uploaded HTML/JS.
+- Import/Export: native backup DTOs, CSV export and reference validation.
 - Cleanup: internal retry table for post-commit file removals; no public cleanup entity.
 
 ## Dependency and failure model
@@ -47,7 +47,7 @@ flowchart TD
 ## Concurrency
 
 - DB constraints enforce integrity.
-- Ordinary edits: last-write-wins; serialized/debounced UI autosave with error feedback.
+- Ordinary edits: partial updates; last-write-wins for supplied fields/sets; serialized/debounced UI autosave with error feedback.
 - Coordinate all writes against import/export snapshot preparation.
 - Stage images before publication; cleanup after commit.
 - Export: consistent metadata snapshot; pin immutable referenced files until completion; reject incomplete exports.

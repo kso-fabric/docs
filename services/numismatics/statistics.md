@@ -29,9 +29,8 @@
 - Decimal arithmetic; round only for display.
 - Sort: coinCount DESC, display label, UUID where applicable.
 
-## Legacy inconsistency
+## Calculation rules
 
-- Original JS mixes record/piece counts and uses `Number(quantity) || 1`.
-- New calculation: preserve quantity zero; separate record and piece counts.
+- Preserve quantity zero; separate record and piece counts.
 - Price assumption: total acquisition cost per record (not per piece or current market value); confirm with collector.
 - Synthetic check: quantities [2, 1, 0, 1], prices [100, null, null, 0] → 4 records, 4 pieces, 2 priced records, total 100 CZK, average 50 CZK.

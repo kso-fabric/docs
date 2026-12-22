@@ -51,14 +51,11 @@ erDiagram
     RULER_COIN {
         uuid coin_id PK, FK
         uuid ruler_id PK, FK
-        text life_span_override
-        text reign_override
-        text monetary_reform_override
     }
 ```
 
 - Default relation: `period(id, default_ruler) → period_ruler(period_id, ruler_id)`.
-- Each ruler has one shared identity, portrait and historical defaults.
+- Each ruler has one shared identity, portrait and historical information.
 - Coin period and ruler sets are independent. No automatic membership inference.
 
 
@@ -74,7 +71,6 @@ erDiagram
 | defaultRuler | uuid | Optional default ruler within the same period |
 | defaultNominal | text | Optional default denomination suggestion |
 | order | bigint | Required non-negative display sort position |
-| legacyKey | text | Optional original sheet key, unique when non-null |
 | createdAt, updatedAt | timestamptz | Server-managed creation and last update |
 
 - Empty periods allowed. Default ruler initially null; assign after creating its ruler.
@@ -91,13 +87,13 @@ erDiagram
 | name | text | Required ruler or issuing authority |
 | lifeSpan | text | Literal historical life dates |
 | reign | text | Literal historical reign |
-| monetaryReform | text | Default reform/ordinance description |
+| monetaryReform | text | Reform/ordinance description |
 | portraitFileId | uuid | Optional managed Storage file reference |
 | createdAt, updatedAt | timestamptz | Server-managed timestamps |
 
 - Global issuer: unique trimmed, case-insensitive catalogue label; disambiguate distinct issuers with identical names.
 - Assign the same UUID to every applicable period.
-- PUT replaces memberships; reject removal of a membership selected as a period default.
+- PATCH replaces memberships only if periodIds is supplied; reject removal of a membership selected as a period default.
 
 ## Coin
 
@@ -105,7 +101,7 @@ erDiagram
 |---|---|---|
 | id | uuid | Primary key |
 | periodIds | uuid[] (via period_coin) | One or more catalogue periods |
-| rulers | CoinRuler[] (via ruler_coin) | One or more attributed rulers, with optional per-link overrides |
+| rulerIds | uuid[] (via ruler_coin) | One or more attributed rulers |
 | denomination | text | Required nominal value/designation |
 | fraction | text | Literal denomination part |
 | mintYear | text | Literal year/range incl. BCE and uncertainty |
@@ -127,8 +123,7 @@ erDiagram
 | mintMarkFileId | uuid | Managed mint mark photo |
 | createdAt, updatedAt | timestamptz | Server-managed timestamps |
 
-- Effective issuer data: non-null override on that coin–ruler link, otherwise that ruler default.
-- Shared ruler updates affect inherited fields only.
+- Historical issuer data belongs to the ruler; edits are visible to all linked coins.
 - Years/fineness remain literal text.
 - Average weight and diameter are supplied catalogue values, not calculated from the collection.
 
@@ -138,14 +133,15 @@ erDiagram
 |---|---|---|
 | period_ruler | period_id, ruler_id | None |
 | period_coin | coin_id, period_id | None |
-| ruler_coin | coin_id, ruler_id | life_span_override, reign_override, monetary_reform_override (nullable text) |
+| ruler_coin | coin_id, ruler_id | None |
 
 - FK columns reference the corresponding entity UUID.
-- API: `Ruler.periodIds`, `Coin.periodIds`, `Coin.rulers[]` with `rulerId` and per-link overrides.
+- API: `Ruler.periodIds`, `Coin.periodIds`, `Coin.rulerIds`; all UUID sets.
 - Both coin sets must be non-empty; minimum cardinality validated by the service in the same transaction, not by a simple FK.
-- Duplicate memberships rejected by composite PKs; duplicate ruler IDs rejected even if override values differ.
+- Duplicate memberships rejected by composite PKs; duplicate IDs in request sets are invalid.
 - No inferred links between periods and rulers from coin membership; maintain period_ruler explicitly.
-- Membership order has no meaning; serialize ID sets and ruler associations in UUID order.
+- Membership order has no meaning; serialize membership UUID sets in ascending UUID order.
+- Partial updates retain omitted values and sets; explicit null clears only nullable domain fields. Validate the resulting state before commit.
 
 ## Invariants and indexes
 
@@ -153,7 +149,7 @@ erDiagram
   - `period(id, default_ruler) → period_ruler(period_id, ruler_id)` (nullable default).
   - Restrict deletion of a period with memberships, or ruler referenced by coins/defaults.
   - Deleting a coin cascades only its own membership rows; deleting an unreferenced ruler cascades its period memberships.
-- Unique indexes: normalized period name, global normalized ruler name, non-null legacy key.
+- Unique indexes: normalized period name, global normalized ruler name.
 - Quantity >= 0 (preserve zero-quantity reference rows).
 - Non-negative exact decimals: PostgreSQL numeric / Java BigDecimal; no silent rounding or binary floating point.
 - Unknown numeric values = null, not zero.

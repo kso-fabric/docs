@@ -10,16 +10,19 @@ sequenceDiagram
     DB-->>API: Committed record
     API-->>UI: 201 + Location + Coin
     UI->>API: PATCH /coin/{id}
-    API->>DB: Read current state, merge and validate, update
+    API->>DB: Apply supplied fields/sets; validate resulting state and commit
     DB-->>API: Committed record
     API-->>UI: 200 Coin
 ```
 
 ## Create / edit
 
-- Required: non-empty periodIds, non-empty rulers, denomination, metal, quantity.
-- Each ruler association stores its own optional overrides.
-- Create/replace record and links atomically; PATCH replaces supplied arrays as a whole.
+- Create/resulting coin requires non-empty periodIds, non-empty rulerIds, denomination, metal, quantity.
+- Create record and both full sets of UUID links atomically.
+- PATCH: at least one editable property; omitted values/sets unchanged.
+- Explicit null clears nullable values; null on a required domain field returns 400.
+- Each supplied periodIds or rulerIds set replaces only that set; neither can be null or empty.
+- Validate resulting state and supplied references; commit changes atomically.
 - Independent period and ruler sets; no duplicate IDs, no inferred memberships.
 - Period defaults: UI suggestions only.
 - Create missing issuer through Ruler API first.

@@ -33,50 +33,56 @@ CreatePeriodRequest:
 UpdatePeriodRequest:
   type: object
   additionalProperties: false
+  minProperties: 1
+  description: Partial update. Omitted fields remain unchanged; explicit null clears nullable domain values and is invalid
+    (400) for required domain values. Server-managed fields are not accepted.
   properties:
     name:
-      type: string
-      description: Historical period name.
+      type:
+        - string
+        - 'null'
+      description: Historical period name. Omit to keep the current value; explicit null is invalid (400).
       maxLength: 250
       minLength: 1
     shortName:
       type:
         - string
         - 'null'
-      description: Navigation label.
+      description: Navigation label. Omit to keep the current value; null clears it.
       maxLength: 250
     defaultMint:
       type:
         - string
         - 'null'
-      description: UI suggestion; not a constraint.
+      description: UI suggestion; not a constraint. Omit to keep the current value; null clears it.
       maxLength: 250
     defaultMetal:
       anyOf:
         - $ref: common.yaml#/Metal
         - type: 'null'
+      description: ' Omit to keep the current value; null clears it.'
     defaultRuler:
       type:
         - string
         - 'null'
       format: uuid
-      description: Optional default ruler UUID. The ruler must have a membership in this period.
+      description: Optional default ruler UUID. The ruler must have a membership in this period. Omit to keep the current
+        selection; null clears it.
     defaultNominal:
       type:
         - string
         - 'null'
-      description: Optional default denomination suggestion; not a constraint.
+      description: Optional default denomination suggestion; not a constraint. Omit to keep the current value; null clears
+        it.
       maxLength: 250
     order:
-      type: integer
+      type:
+        - integer
+        - 'null'
       format: int64
       minimum: 0
-      description: Non-negative display order. Ties are ordered by id.
-  required:
-    - name
-    - order
-  description: Full replacement of editable fields; omitted optional fields are cleared to null. Server-managed fields are
-    not accepted.
+      description: Non-negative display order. Ties are ordered by id. Omit to keep the current value; explicit null is
+        invalid (400).
 PeriodDTO:
   type: object
   additionalProperties: false

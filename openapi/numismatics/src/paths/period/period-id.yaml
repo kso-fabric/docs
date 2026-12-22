@@ -22,13 +22,15 @@ get:
       $ref: ../../components/responses/common.yaml#/NotFound
     '503':
       $ref: ../../components/responses/common.yaml#/Unavailable
-put:
+patch:
   tags:
     - Period
   operationId: updatePeriod
-  summary: Replace editable period fields
-  description: A non-null defaultRuler must identify a ruler with membership in this period. An unknown ruler returns 404; missing
-    membership returns 409. Null or omitted defaultRuler clears the selection. Defaults are suggestions for new coins.
+  summary: Partially update period
+  description: Partially update editable period fields. Omitted fields remain unchanged; explicit null clears nullable fields.
+    Null name or order returns 400. A supplied non-null defaultRuler must identify a ruler with membership in this
+    period; unknown ruler returns 404, missing membership returns 409. Null defaultRuler clears the selection;
+    omission retains it. Defaults are suggestions for new coins.
   requestBody:
     required: true
     content:

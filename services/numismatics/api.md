@@ -1,6 +1,6 @@
 # API design
 
-- Contract: [OpenAPI latest](../../openapi/numismatics/latest/openapi.yaml), OpenAPI 3.1.
+- Contract: [OpenAPI latest](../../openapi/numismatics/latest/openapi.yaml) (0.5.3), OpenAPI 3.1.
 - Singular resources; tags: Period, Ruler, Coin, Statistics, Import, Export.
 - Backend base: `/numismatics-api/v1`
 
@@ -9,32 +9,47 @@
 | API | Method | Path (relative to base) | Result |
 |---|---|---|---|
 | Period | GET, POST | /period | Filtered page, create |
-| Period | GET, PUT, DELETE | /period/{id} | Read, replace, delete |
+| Period | GET, PATCH, DELETE | /period/{id} | Read, update, delete |
 | Ruler | GET, POST | /ruler | Filtered page, create |
-| Ruler | GET, PUT, DELETE | /ruler/{id} | Read, replace, delete |
+| Ruler | GET, PATCH, DELETE | /ruler/{id} | Read, update, delete |
 | Ruler | GET, PUT, DELETE | /ruler/{id}/portrait | Read, replace, remove portrait |
 | Coin | GET, POST | /coin | Filtered page, create |
-| Coin | GET, PUT, DELETE | /coin/{id} | Read, replace, delete |
+| Coin | GET, PATCH, DELETE | /coin/{id} | Read, update, delete |
 | Coin | GET, PUT, DELETE | /coin/{id}/photo | Read, replace, remove combined photo |
 | Coin | GET, PUT, DELETE | /coin/{id}/mint-mark | Read, replace, remove mint mark image |
 | Statistics | GET | /statistics/summary | Summary |
 | Statistics | GET | /statistics/metal | Groups by material |
 | Statistics | GET | /statistics/ruler | Groups by issuer |
 | Statistics | GET | /statistics/mint | Groups by mint |
-| Import | POST | /import/json | Validate or import legacy/native JSON |
+| Import | POST | /import/json | Validate or restore native JSON backup |
 | Export | GET | /export/json | Native, self-contained JSON |
 | Export | GET | /export/csv | Filtered CSV |
 
 ## Request and response semantics
 
 - POST: 201 + Location + created entity; server allocates UUIDs (import excepted).
-- PUT: full replacement of editable fields; omitted optional fields → null.
+- PATCH: partial update with `application/json`, as in Storage.
+  - At least one editable property required; no unknown/server-managed fields.
+  - Omitted: retain current value.
+  - Explicit null: clear nullable domain values; return 400 for required domain values.
+  - Supplied value: validate and replace.
+  - Validate the resulting entity and all supplied references; commit atomically.
+- Operation/DTO names remain `updateCoin` / `UpdateCoinRequest`, `updatePeriod` / `UpdatePeriodRequest`, and `updateRuler` / `UpdateRulerRequest`.
+- POST: optional nullable domain values may be omitted; supplied values must conform to the create schema.
+- Java: nullable patch property schemas support `JsonNullable<T>` and three-state handling (undefined, explicit null, value).
+  - All editable patch fields are optional, including required domain fields.
+  - The service must reject explicit null for required domain fields before applying the patch; request schema nullability represents the input state, not permission to store null.
+  - Required domain fields: period name/order; ruler name/periodIds; coin periodIds/rulerIds/denomination/metal/quantity.
+  - Reject an empty patch; apply only defined values.
 - Server-managed fields excluded from create/update DTOs.
-- Period defaults: create with null defaultRuler; add membership through Ruler API, then assign via period PUT.
-  - Unknown defaultRuler → 404; missing period_ruler membership → 409; omitted/null → clear on PUT.
-- Ruler POST/PUT: required `periodIds` array (may be empty); replaces all memberships.
-- Coin POST/PUT: required non-empty `periodIds` and `rulerIds` arrays.
-- Associations are replaced atomically with scalar fields; no implicit entity creation/deletion.
+- Period defaults: create with null defaultRuler; add membership through Ruler API, then assign via period PATCH.
+  - Unknown defaultRuler → 404; missing period_ruler membership → 409; omitted → retain, explicit null → clear.
+- Ruler POST: required `periodIds` set (may be empty).
+- Coin POST: required non-empty `periodIds` and `rulerIds` UUID sets.
+- PATCH: each supplied membership set replaces that entire set; omitted sets are unchanged.
+  - Ruler periodIds may be empty; coin periodIds and rulerIds must remain non-empty.
+  - Null sets are invalid; no implicit entity creation/deletion.
+- Scalar updates and supplied membership changes are committed atomically.
 - Duplicate IDs or empty coin sets → 400; unknown referenced UUID → 404.
 - Ruler membership removal → 409 if selected as a period default.
 - Media PUT: raw JPEG/PNG/WebP; optional fileName; returns updated entity.
@@ -74,7 +89,7 @@
   - search: case-insensitive substring over issuer, denomination, year, mint, mint master, reference, condition, purchase source, notes.
   - hasPrice=false → null (zero is priced); numeric ranges exclude null values.
   - Photo filters test managed references, not generated placeholders.
-- Period filters: name, shortName, legacyKey, defaultMint, defaultMetal, defaultRuler, defaultNominal, rulerIds (membership).
+- Period filters: name, shortName, defaultMint, defaultMetal, defaultRuler, defaultNominal, rulerIds (membership).
 - Ruler filters: periodIds (membership), name/search (same name matching), lifeSpan, reign, monetaryReform, hasPortrait.
 - Sort: per-entity uppercase enum; defaults CREATED_AT (coin), ORDER (period), NAME (ruler).
 - order: ASC (default) or DESC; nulls last; UUID ASC final tie-breaker.
@@ -84,34 +99,29 @@
 - CSV accepts all coin filters and sort/order without pagination.
 - Statistics accept all coin filters without sorting/pagination.
 - Filter options: grouped mint/material statistics within selected period.
-- UI joins lookup IDs; per-link override before that ruler default.
+- UI resolves ruler and period UUIDs through their respective APIs. Historical values belong to the ruler.
 - Pagination is not a snapshot of concurrent changes.
 
 ## Examples
 
 ```http
-GET /api/v1/coin?periodIds=9681027a-ea0c-4c33-9d77-d1ebb34527b6&metal=Ag&hasPrice=true&page=0&limit=50&sort=PURCHASE_PRICE&order=DESC
+GET /numismatics-api/v1/coin?periodIds=9681027a-ea0c-4c33-9d77-d1ebb34527b6&metal=Ag&hasPrice=true&page=0&limit=50&sort=PURCHASE_PRICE&order=DESC
 ```
+
+Example PATCH (UUID illustrative):
 
 ```http
-PATCH /api/v1/coin/2f28ab41-174e-4773-b0d7-f980143937c1
-Content-Type: application/merge-patch+json
+PATCH /numismatics-api/v1/coin/2f28ab41-174e-4773-b0d7-f980143937c1
+Content-Type: application/json
 
-{"condition":"VF","purchasePrice":null}
-```
-
-- Example PATCH clears price; omitted fields unchanged.
-- Example coin attribution (UUIDs illustrative):
-
-```json
 {
-  "periodIds": ["9681027a-ea0c-4c33-9d77-d1ebb34527b6", "0e8e62aa-1b7f-4ade-810d-ed36f2504d11"],
-  "rulers": [
-    {"rulerId": "c85e6d9d-4c47-41c5-9180-e40724ae4b93"},
-    {"rulerId": "60fa3967-22a3-4ad4-8eec-4369d7634fc6", "reignOverride": "1619–1637"}
-  ]
+  "quantity": 2,
+  "purchasePrice": null
 }
 ```
 
-- Supply both sets in POST/PUT with the other required coin fields; use PATCH to replace only these sets.
-- Verify omitted vs null in generated Java client; use merge-patch adapter if needed, not altered server semantics.
+- Quantity is changed to 2; price is cleared.
+- All other fields and both membership sets remain unchanged.
+- `{"rulerIds":["c85e6d9d-4c47-41c5-9180-e40724ae4b93"]}` replaces only the ruler set.
+- `{"quantity":null}`, `{"rulerIds":[]}` and `{}` are invalid (400).
+- Server-managed IDs, timestamps and Storage references are not accepted.

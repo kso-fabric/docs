@@ -103,139 +103,152 @@ CreateCoinRequest:
 UpdateCoinRequest:
   type: object
   additionalProperties: false
+  minProperties: 1
+  description: Partial update. Omitted fields remain unchanged; explicit null clears nullable domain values and is invalid
+    (400) for required domain values. Server-managed fields are not accepted.
   properties:
     periodIds:
-      type: array
-      description: Non-empty set of catalogue period UUIDs; response ordering is UUID ascending.
+      type:
+        - array
+        - 'null'
+      description: Non-empty set of catalogue period UUIDs; response ordering is UUID ascending. Omit to retain the current
+        set; if supplied, replace the entire set. Explicit null is invalid (400).
       uniqueItems: true
       minItems: 1
       items:
         type: string
         format: uuid
     rulerIds:
-      type: array
-      description: Non-empty set of attributed ruler UUIDs; response ordering is UUID ascending.
+      type:
+        - array
+        - 'null'
+      description: Non-empty set of attributed ruler UUIDs; response ordering is UUID ascending. Omit to retain the current
+        set; if supplied, replace the entire set. Explicit null is invalid (400).
       uniqueItems: true
       minItems: 1
       items:
         type: string
         format: uuid
     denomination:
-      type: string
-      description: Coin denomination.
+      type:
+        - string
+        - 'null'
+      description: Coin denomination. Omit to keep the current value; explicit null is invalid (400).
       maxLength: 250
       minLength: 1
     fraction:
       type:
         - string
         - 'null'
-      description: Free-form fraction or denomination part.
+      description: Free-form fraction or denomination part. Omit to keep the current value; null clears it.
       maxLength: 250
     mintYear:
       type:
         - string
         - 'null'
-      description: Literal minting year or range, BCE notation and uncertainty allowed.
+      description: Literal minting year or range, BCE notation and uncertainty allowed. Omit to keep the current value;
+        null clears it.
       maxLength: 250
     mint:
       type:
         - string
         - 'null'
-      description: Mint name.
+      description: Mint name. Omit to keep the current value; null clears it.
       maxLength: 250
     mintMaster:
       type:
         - string
         - 'null'
-      description: Mint master or masters.
+      description: Mint master or masters. Omit to keep the current value; null clears it.
       maxLength: 250
     mintMark:
       type:
         - string
         - 'null'
-      description: Textual mint mark.
+      description: Textual mint mark. Omit to keep the current value; null clears it.
       maxLength: 250
     catalogReference:
       type:
         - string
         - 'null'
-      description: Catalog citation and variant.
+      description: Catalog citation and variant. Omit to keep the current value; null clears it.
       maxLength: 4000
     condition:
       type:
         - string
         - 'null'
-      description: Grade or condition.
+      description: Grade or condition. Omit to keep the current value; null clears it.
       maxLength: 250
     defectDescription:
       type:
         - string
         - 'null'
-      description: Defects and patina.
+      description: Defects and patina. Omit to keep the current value; null clears it.
       maxLength: 10000
     metal:
-      $ref: common.yaml#/Metal
+      anyOf:
+        - $ref: common.yaml#/Metal
+        - type: 'null'
+      description: Material designation. Omit to keep the current value; explicit null is invalid (400).
     prescribedFineness:
       type:
         - string
         - 'null'
-      description: Literal fineness including alloy or notation.
+      description: Literal fineness including alloy or notation. Omit to keep the current value; null clears it.
       maxLength: 250
     weight:
       type:
         - number
         - 'null'
       minimum: 0
-      description: Measured weight in grams.
+      description: Measured weight in grams. Omit to keep the current value; null clears it.
     averageWeight:
       type:
         - number
         - 'null'
       minimum: 0
       description: Catalogue average weight in grams; supplied as a reference value, not calculated from the collection.
+        Omit to keep the current value; null clears it.
     diameter:
       type:
         - number
         - 'null'
       minimum: 0
-      description: Measured diameter in millimeters.
+      description: Measured diameter in millimeters. Omit to keep the current value; null clears it.
     averageDiameter:
       type:
         - number
         - 'null'
       minimum: 0
       description: Catalogue average diameter in millimeters; supplied as a reference value, not calculated from the collection.
+        Omit to keep the current value; null clears it.
     purchasePrice:
       type:
         - number
         - 'null'
       minimum: 0
-      description: Total acquisition price of this record in CZK; null means unknown.
+      description: Total acquisition price of this record in CZK; null means unknown. Omit to keep the current value;
+        null clears it.
     purchaseSource:
       type:
         - string
         - 'null'
-      description: Seller, auction or other source.
+      description: Seller, auction or other source. Omit to keep the current value; null clears it.
       maxLength: 1000
     quantity:
-      type: integer
+      type:
+        - integer
+        - 'null'
       format: int64
       minimum: 0
-      description: Number of physical pieces represented; zero is allowed for reference/duplicate records.
+      description: Number of physical pieces represented; zero is allowed for reference/duplicate records. Omit to keep
+        the current value; explicit null is invalid (400).
     notes:
       type:
         - string
         - 'null'
-      description: Notes and provenance.
+      description: Notes and provenance. Omit to keep the current value; null clears it.
       maxLength: 20000
-  required:
-    - periodIds
-    - rulerIds
-    - denomination
-    - metal
-    - quantity
-  description: Full replacement of editable fields; omitted optional fields are cleared to null. Server-managed fields are
-    not accepted.
 CoinDTO:
   type: object
   additionalProperties: false

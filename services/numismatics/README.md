@@ -7,10 +7,10 @@ order: 90
 
 # Numismatics
 
-- Status: proposed application design, version 0.3.0; no implementation or deployment yet.
+- Status: implementation in progress; API specification 0.5.3.
 - Scope: privately managed historical coin collection, with Fabric Storage integration for images.
-- API contract: [OpenAPI latest](../../openapi/numismatics/latest/openapi.yaml).
-- Working service identifier: `numismatics`; naming and gateway route remain provisional.
+- API contract: [OpenAPI latest](../../openapi/numismatics/latest/openapi.yaml) (0.5.3).
+- Service: `numismatics`; API base: `/numismatics-api/v1`.
 
 ## Specification
 
@@ -19,7 +19,7 @@ order: 90
 - [Data model](data-model.md)
 - [API design](api.md)
 - [Statistics](statistics.md)
-- [Migration and portability](migration.md)
+- [Backup and portability](migration.md)
 - [Configuration and deployment](deployment.md)
 - [Known limitations and decisions](limitations.md)
 - [Implementation and acceptance](implementation.md)
@@ -34,6 +34,5 @@ order: 90
 ## Purpose
 
 - First Fabric application for an external user; not a core service.
-- Replace the single-file HTML with persistent, searchable, portable collection management.
-- Source: supplied Czech HTML and embedded JavaScript data; collector confirmation pending.
+- Persistent, searchable, portable collection management.
 - No live collection data, images, prices or credentials included.

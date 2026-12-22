@@ -32,42 +32,46 @@ CreateRulerRequest:
 UpdateRulerRequest:
   type: object
   additionalProperties: false
+  minProperties: 1
+  description: Partial update. Omitted fields remain unchanged; explicit null clears nullable domain values and is invalid
+    (400) for required domain values. Server-managed fields are not accepted.
   properties:
     periodIds:
-      type: array
-      description: Set of historical period memberships; may be empty. Responses are ordered by UUID ascending.
+      type:
+        - array
+        - 'null'
+      description: Set of historical period memberships; may be empty. Responses are ordered by UUID ascending. Omit to
+        retain the current set; if supplied, replace the entire set. Explicit null is invalid (400).
       uniqueItems: true
       items:
         type: string
         format: uuid
     name:
-      type: string
-      description: Globally unique catalogue label; disambiguate distinct issuers with the same name.
+      type:
+        - string
+        - 'null'
+      description: Globally unique catalogue label; disambiguate distinct issuers with the same name. Omit to keep the
+        current value; explicit null is invalid (400).
       maxLength: 250
       minLength: 1
     lifeSpan:
       type:
         - string
         - 'null'
-      description: Historical life dates or descriptive text.
+      description: Historical life dates or descriptive text. Omit to keep the current value; null clears it.
       maxLength: 1000
     reign:
       type:
         - string
         - 'null'
-      description: Historical reign or descriptive text.
+      description: Historical reign or descriptive text. Omit to keep the current value; null clears it.
       maxLength: 1000
     monetaryReform:
       type:
         - string
         - 'null'
-      description: Monetary reform or ordinance.
+      description: Monetary reform or ordinance. Omit to keep the current value; null clears it.
       maxLength: 1000
-  required:
-    - periodIds
-    - name
-  description: Full replacement of editable fields; omitted optional fields are cleared to null. Server-managed fields are
-    not accepted.
 RulerDTO:
   type: object
   additionalProperties: false

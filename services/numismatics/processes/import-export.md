@@ -2,7 +2,7 @@
 
 ```mermaid
 flowchart TD
-    Input[Legacy v4 or native v1 JSON] --> Validate[Parse and validate complete snapshot]
+    Input[Native v1 JSON backup] --> Validate[Parse and validate complete snapshot]
     Validate --> Valid{Valid?}
     Valid -->|No| Error[Problem response]
     Valid -->|Yes| Dry{dryRun?}
@@ -19,11 +19,12 @@ flowchart TD
 
 ## Import
 
-- Mapping: [Migration and portability](../migration.md).
+- Format: [Backup and portability](../migration.md).
 - Auth required; dry run default and non-mutating.
 - Revalidate on commit; dry run does not guarantee success.
 - Compensate already-created files if staging fails.
 - Native restore: periods (null defaultRuler) → rulers + period_ruler → restore defaultRuler links → coins + period_coin/ruler_coin, within one transaction.
+- Validate both coin UUID sets, ruler period memberships and default ruler membership.
 
 ## Export
 

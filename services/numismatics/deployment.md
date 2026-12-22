@@ -1,6 +1,6 @@
 # Configuration and deployment
 
-- Backend: Java 25, Spring Boot, PostgreSQL, jOOQ, Liquibase, Maven.
+- Backend: Java 25, Spring Boot, PostgreSQL, Spring Data JPA (Hibernate), Liquibase, Maven.
 - Frontend: Vue/Vite; generated OpenAPI clients.
 - Deployment: Docker Compose, Fabric CI, lib-service-info.
 - Exact dependency versions, sizing, hostnames: implementation decisions.
@@ -9,7 +9,7 @@
 
 - Backend + DB on private Raspberry Pi network.
 - Existing Oracle gateway / WireGuard; HTTPS frontend.
-- Gateway rewrite: /numismatics-api/v1 → /api/v1; no separate public backend port.
+- Gateway route: /numismatics-api/v1; no separate public backend port.
 - No public DB or Storage management endpoints.
 
 ## Proposed settings
