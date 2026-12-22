@@ -204,8 +204,6 @@ components:
       $ref: components/schemas/coin.yaml#/UpdateCoinRequest
     CoinDTO:
       $ref: components/schemas/coin.yaml#/CoinDTO
-    PatchCoinRequest:
-      $ref: components/schemas/coin.yaml#/PatchCoinRequest
     CreateCoinRulerRequest:
       $ref: components/schemas/coin.yaml#/CreateCoinRulerRequest
     CoinRulerRequest:
