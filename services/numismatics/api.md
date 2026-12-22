@@ -14,7 +14,7 @@
 | Ruler | GET, PUT, DELETE | /ruler/{id} | Read, replace, delete |
 | Ruler | GET, PUT, DELETE | /ruler/{id}/portrait | Read, replace, remove portrait |
 | Coin | GET, POST | /coin | Filtered page, create |
-| Coin | GET, PUT, PATCH, DELETE | /coin/{id} | Read, replace, merge patch, delete |
+| Coin | GET, PUT, DELETE | /coin/{id} | Read, replace, delete |
 | Coin | GET, PUT, DELETE | /coin/{id}/photo | Read, replace, remove combined photo |
 | Coin | GET, PUT, DELETE | /coin/{id}/mint-mark | Read, replace, remove mint mark image |
 | Statistics | GET | /statistics/summary | Summary |
