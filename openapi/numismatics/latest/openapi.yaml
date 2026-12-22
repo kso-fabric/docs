@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Fabric Numismatics API
-  version: 0.4.0
+  version: 0.5.0
   description: Draft private collection management API. The service owns catalog metadata and delegates managed images to Fabric Storage. Monetary amounts are CZK.
 servers:
   - url: /numismatics-api/v1
@@ -2012,102 +2012,72 @@ components:
           minItems: 1
           uniqueItems: true
           items:
-            $ref: '#/components/schemas/CoinRulerRequest'
+            $ref: '#/components/schemas/CreateCoinRulerRequest'
         denomination:
           type: string
           description: Coin denomination.
           maxLength: 250
           minLength: 1
         fraction:
-          type:
-            - string
-            - 'null'
+          type: string
           description: Free-form fraction or denomination part.
           maxLength: 250
         mintYear:
-          type:
-            - string
-            - 'null'
+          type: string
           description: Literal minting year or range, BCE notation and uncertainty allowed.
           maxLength: 250
         mint:
-          type:
-            - string
-            - 'null'
+          type: string
           description: Mint name.
           maxLength: 250
         mintMaster:
-          type:
-            - string
-            - 'null'
+          type: string
           description: Mint master or masters.
           maxLength: 250
         mintMark:
-          type:
-            - string
-            - 'null'
+          type: string
           description: Textual mint mark.
           maxLength: 250
         catalogReference:
-          type:
-            - string
-            - 'null'
+          type: string
           description: Catalog citation and variant.
           maxLength: 4000
         condition:
-          type:
-            - string
-            - 'null'
+          type: string
           description: Grade or condition.
           maxLength: 250
         defectDescription:
-          type:
-            - string
-            - 'null'
+          type: string
           description: Defects and patina.
           maxLength: 10000
         metal:
           $ref: '#/components/schemas/Metal'
         prescribedFineness:
-          type:
-            - string
-            - 'null'
+          type: string
           description: Literal fineness including alloy or notation.
           maxLength: 250
         weight:
-          type:
-            - number
-            - 'null'
+          type: number
           minimum: 0
           description: Measured weight in grams.
         averageWeight:
-          type:
-            - number
-            - 'null'
+          type: number
           minimum: 0
           description: Catalogue average weight in grams; supplied as a reference value, not calculated from the collection.
         diameter:
-          type:
-            - number
-            - 'null'
+          type: number
           minimum: 0
           description: Measured diameter in millimeters.
         averageDiameter:
-          type:
-            - number
-            - 'null'
+          type: number
           minimum: 0
           description: Catalogue average diameter in millimeters; supplied as a reference value, not calculated from the collection.
         purchasePrice:
-          type:
-            - number
-            - 'null'
+          type: number
           minimum: 0
-          description: Total acquisition price of this record in CZK; null means unknown.
+          description: Total acquisition price of this record in CZK; omit if unknown.
         purchaseSource:
-          type:
-            - string
-            - 'null'
+          type: string
           description: Seller, auction or other source.
           maxLength: 1000
         quantity:
@@ -2116,9 +2086,7 @@ components:
           minimum: 0
           description: Number of physical pieces represented; zero is allowed for reference/duplicate records.
         notes:
-          type:
-            - string
-            - 'null'
+          type: string
           description: Notes and provenance.
           maxLength: 20000
       required:
@@ -2569,6 +2537,27 @@ components:
       required: []
       minProperties: 1
       description: 'JSON Merge Patch: absent fields remain unchanged; explicit null clears nullable fields; required fields cannot be removed. Arrays are replaced as a whole; omitted arrays are unchanged.'
+    CreateCoinRulerRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - rulerId
+      properties:
+        rulerId:
+          type: string
+          format: uuid
+        lifeSpanOverride:
+          type: string
+          maxLength: 1000
+          description: Coin-specific life dates for this ruler; omitted inherits the ruler value.
+        reignOverride:
+          type: string
+          maxLength: 1000
+          description: Coin-specific reign for this ruler; omitted inherits the ruler value.
+        monetaryReformOverride:
+          type: string
+          maxLength: 1000
+          description: Coin-specific reform for this ruler; omitted inherits the ruler value.
     CoinRulerRequest:
       type: object
       additionalProperties: false
@@ -2747,25 +2736,17 @@ components:
           maxLength: 250
           minLength: 1
         shortName:
-          type:
-            - string
-            - 'null'
+          type: string
           description: Navigation label.
           maxLength: 250
         defaultMint:
-          type:
-            - string
-            - 'null'
+          type: string
           description: UI suggestion; not a constraint.
           maxLength: 250
         defaultMetal:
-          anyOf:
-            - $ref: '#/components/schemas/Metal'
-            - type: 'null'
+          $ref: '#/components/schemas/Metal'
         defaultNominal:
-          type:
-            - string
-            - 'null'
+          type: string
           description: Optional default denomination suggestion; not a constraint.
           maxLength: 250
         order:
@@ -2774,10 +2755,8 @@ components:
           minimum: 0
           description: Non-negative display order. Ties are ordered by id.
         legacyKey:
-          type:
-            - string
-            - 'null'
-          description: Original sheet key; nullable for newly created periods.
+          type: string
+          description: Original sheet key; omit for newly created periods.
           maxLength: 100
       required:
         - name
@@ -2962,21 +2941,15 @@ components:
           maxLength: 250
           minLength: 1
         lifeSpan:
-          type:
-            - string
-            - 'null'
+          type: string
           description: Historical life dates or descriptive text.
           maxLength: 1000
         reign:
-          type:
-            - string
-            - 'null'
+          type: string
           description: Historical reign or descriptive text.
           maxLength: 1000
         monetaryReform:
-          type:
-            - string
-            - 'null'
+          type: string
           description: Default monetary reform or ordinance.
           maxLength: 1000
       required:
