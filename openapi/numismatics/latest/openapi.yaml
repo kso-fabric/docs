@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Fabric Numismatics API
-  version: 0.5.1
+  version: 0.5.2
   description: Draft private collection management API. The service owns catalog metadata and delegates managed images to Fabric Storage. Monetary amounts are CZK.
 servers:
   - url: /numismatics-api/v1
@@ -41,7 +41,6 @@ paths:
       parameters:
         - $ref: '#/components/parameters/NameFilter'
         - $ref: '#/components/parameters/ShortNameFilter'
-        - $ref: '#/components/parameters/LegacyKeyFilter'
         - $ref: '#/components/parameters/DefaultMintFilter'
         - $ref: '#/components/parameters/DefaultMetalFilter'
         - $ref: '#/components/parameters/RulerIds'
@@ -1032,7 +1031,7 @@ paths:
         - Import
       operationId: importCollection
       summary: Validate or import collection JSON
-      description: Supports legacy version 4 and native version 1. Dry run is non-mutating; commit requires an empty collection and exclusive import lock. Validation and image staging precede one database transaction. Never silently overwrite existing records. Legacy numeric IDs are validated and mapped in memory to generated coin UUIDs for photo and mint-mark association; numeric IDs are not persisted.
+      description: Restore a native fabric-numismatics version 1 backup. Dry run is non-mutating; commit requires an empty collection and exclusive import lock. Validation and image staging precede one database transaction. Never silently overwrite existing records.
       parameters:
         - $ref: '#/components/parameters/DryRun'
       requestBody:
@@ -1040,9 +1039,7 @@ paths:
         content:
           application/json:
             schema:
-              oneOf:
-                - $ref: '#/components/schemas/LegacyBackupDTO'
-                - $ref: '#/components/schemas/CollectionBackupDTO'
+              $ref: '#/components/schemas/CollectionBackupDTO'
       responses:
         '200':
           description: Success
@@ -1097,7 +1094,7 @@ paths:
         - Export
       operationId: exportCoinsCsv
       summary: Export filtered coin records as CSV
-      description: Apply all coin-list filters and sort/order; export all matching records without pagination. Filters combine with AND; invalid ranges return 400. Nulls last and UUID ascending as final tie-breaker. Media columns contain names, not binary content. One row per matching coin UUID. Multiple periods and rulers are represented in aligned semicolon-separated display fields; this is not a lossless backup. Average measurement columns omit the legacy Halačka label. Quote fields and neutralize spreadsheet formulas.
+      description: Apply all coin-list filters and sort/order; export all matching records without pagination. Filters combine with AND; invalid ranges return 400. Nulls last and UUID ascending as final tie-breaker. Media columns contain names, not binary content. One row per matching coin UUID. Multiple periods and rulers are represented in aligned semicolon-separated display fields; ruler history is read from the linked ruler records. This is not a lossless backup. Quote fields and neutralize spreadsheet formulas.
       parameters:
         - $ref: '#/components/parameters/PeriodIds'
         - $ref: '#/components/parameters/RulerIds'
@@ -1139,7 +1136,7 @@ paths:
         - $ref: '#/components/parameters/Order'
       responses:
         '200':
-          description: UTF-8 BOM, CSV with original Czech columns, one row per record; ID contains the coin UUID.
+          description: UTF-8 BOM, CSV with Czech column headers, one row per record; ID contains the coin UUID.
           content:
             text/csv:
               schema:
@@ -1518,14 +1515,6 @@ components:
         type: string
         minLength: 1
         maxLength: 250
-    LegacyKeyFilter:
-      name: legacyKey
-      in: query
-      description: Exact legacy sheet key, case insensitive.
-      schema:
-        type: string
-        minLength: 1
-        maxLength: 100
     DefaultMintFilter:
       name: defaultMint
       in: query
@@ -1651,213 +1640,6 @@ components:
           schema:
             $ref: '#/components/schemas/Problem'
   schemas:
-    LegacySheetMetaDTO:
-      type: object
-      additionalProperties: false
-      properties:
-        label:
-          type: string
-        shortLabel:
-          type: string
-        period:
-          type: string
-          minLength: 1
-        defaultMint:
-          type:
-            - string
-            - 'null'
-          maxLength: 1000
-        defaultMetal:
-          anyOf:
-            - $ref: '#/components/schemas/Metal'
-            - type: 'null'
-      required:
-        - period
-    LegacyImageDTO:
-      type: object
-      additionalProperties: false
-      properties:
-        dataUrl:
-          type: string
-          description: Base64 image data URL; JPEG, PNG or WebP only.
-        fileName:
-          type: string
-          maxLength: 255
-          minLength: 1
-      required:
-        - dataUrl
-        - fileName
-    LegacyCoinDTO:
-      type: object
-      additionalProperties: false
-      properties:
-        ID:
-          type: integer
-          format: int64
-          minimum: 1
-          description: Legacy numeric key, used only during import for mapping image references. Not stored in the new domain model.
-        Období:
-          type: string
-        Panovník:
-          type: string
-          minLength: 1
-        Životní_data:
-          type:
-            - string
-            - 'null'
-          maxLength: 1000
-        Období_vlády:
-          type:
-            - string
-            - 'null'
-          maxLength: 1000
-        Mincovní_reforma:
-          type:
-            - string
-            - 'null'
-          maxLength: 1000
-        Nominál:
-          type: string
-          minLength: 1
-        Díl:
-          type:
-            - string
-            - 'null'
-          maxLength: 1000
-        Rok_ražby:
-          type:
-            - string
-            - 'null'
-          maxLength: 1000
-        Mincovna:
-          type:
-            - string
-            - 'null'
-          maxLength: 1000
-        Mincmistr:
-          type:
-            - string
-            - 'null'
-          maxLength: 1000
-        Mincovní_značka:
-          type:
-            - string
-            - 'null'
-          maxLength: 1000
-        Katalog_varianta:
-          type:
-            - string
-            - 'null'
-          maxLength: 4000
-        Stav:
-          type:
-            - string
-            - 'null'
-          maxLength: 1000
-        Popis_vady:
-          type:
-            - string
-            - 'null'
-          maxLength: 10000
-        Kov:
-          $ref: '#/components/schemas/Metal'
-        Předepsaná_jakost:
-          type:
-            - string
-            - 'null'
-          maxLength: 1000
-        Skutečná_hmotnost_g:
-          type:
-            - number
-            - 'null'
-          minimum: 0
-          description: Grams.
-        Průměrná_hmotnost_Halačka_g:
-          type:
-            - number
-            - 'null'
-          minimum: 0
-          description: Grams.
-        Skutečná_velikost_mm:
-          type:
-            - number
-            - 'null'
-          minimum: 0
-          description: Millimeters.
-        Průměrná_velikost_Halačka_mm:
-          type:
-            - number
-            - 'null'
-          minimum: 0
-          description: Millimeters.
-        Nákupní_cena_Kč:
-          type:
-            - number
-            - 'null'
-          minimum: 0
-          description: Record acquisition price in CZK.
-        Zdroj_nákupu:
-          type:
-            - string
-            - 'null'
-          maxLength: 1000
-        Počet_kusů:
-          type: integer
-          format: int64
-          minimum: 0
-        Poznámka:
-          type:
-            - string
-            - 'null'
-          maxLength: 20000
-      required:
-        - ID
-        - Panovník
-        - Nominál
-        - Kov
-        - Počet_kusů
-    LegacyBackupDTO:
-      type: object
-      additionalProperties: false
-      properties:
-        version:
-          type: integer
-          const: 4
-        exportedAt:
-          type: string
-          description: Legacy export timestamp.
-          format: date-time
-        sheetsMeta:
-          type: object
-          additionalProperties:
-            $ref: '#/components/schemas/LegacySheetMetaDTO'
-        sheetsData:
-          type: object
-          additionalProperties:
-            type: array
-            items:
-              $ref: '#/components/schemas/LegacyCoinDTO'
-        coins:
-          type: array
-          items:
-            $ref: '#/components/schemas/LegacyCoinDTO'
-        customPhotos:
-          type: object
-          additionalProperties:
-            $ref: '#/components/schemas/LegacyImageDTO'
-        customPortraits:
-          type: object
-          additionalProperties:
-            $ref: '#/components/schemas/LegacyImageDTO'
-        customMintMarks:
-          type: object
-          additionalProperties:
-            $ref: '#/components/schemas/LegacyImageDTO'
-      required:
-        - version
-        - sheetsMeta
-        - sheetsData
-      description: Legacy version 4. sheetsData is authoritative; coins is a redundant TOLAR alias and is never imported twice.
     BackupImageDTO:
       type: object
       additionalProperties: false
@@ -1975,13 +1757,14 @@ components:
           items:
             type: string
             format: uuid
-        rulers:
+        rulerIds:
           type: array
-          description: Non-empty issuer associations; each rulerId must occur at most once. Responses are ordered by rulerId ascending.
-          minItems: 1
+          description: Non-empty set of attributed ruler UUIDs; response ordering is UUID ascending.
           uniqueItems: true
+          minItems: 1
           items:
-            $ref: '#/components/schemas/CreateCoinRulerRequest'
+            type: string
+            format: uuid
         denomination:
           type: string
           description: Coin denomination.
@@ -2060,7 +1843,7 @@ components:
           maxLength: 20000
       required:
         - periodIds
-        - rulers
+        - rulerIds
         - denomination
         - metal
         - quantity
@@ -2076,13 +1859,14 @@ components:
           items:
             type: string
             format: uuid
-        rulers:
+        rulerIds:
           type: array
-          description: Non-empty issuer associations; each rulerId must occur at most once. Responses are ordered by rulerId ascending.
-          minItems: 1
+          description: Non-empty set of attributed ruler UUIDs; response ordering is UUID ascending.
           uniqueItems: true
+          minItems: 1
           items:
-            $ref: '#/components/schemas/CoinRulerRequest'
+            type: string
+            format: uuid
         denomination:
           type: string
           description: Coin denomination.
@@ -2193,7 +1977,7 @@ components:
           maxLength: 20000
       required:
         - periodIds
-        - rulers
+        - rulerIds
         - denomination
         - metal
         - quantity
@@ -2214,13 +1998,14 @@ components:
           items:
             type: string
             format: uuid
-        rulers:
+        rulerIds:
           type: array
-          description: Non-empty issuer associations; each rulerId must occur at most once. Responses are ordered by rulerId ascending.
-          minItems: 1
+          description: Non-empty set of attributed ruler UUIDs; response ordering is UUID ascending.
           uniqueItems: true
+          minItems: 1
           items:
-            $ref: '#/components/schemas/CoinRulerDTO'
+            type: string
+            format: uuid
         denomination:
           type: string
           description: Coin denomination.
@@ -2352,7 +2137,7 @@ components:
       required:
         - id
         - periodIds
-        - rulers
+        - rulerIds
         - denomination
         - fraction
         - mintYear
@@ -2376,84 +2161,6 @@ components:
         - mintMarkFileId
         - createdAt
         - updatedAt
-    CreateCoinRulerRequest:
-      type: object
-      additionalProperties: false
-      required:
-        - rulerId
-      properties:
-        rulerId:
-          type: string
-          format: uuid
-        lifeSpanOverride:
-          type: string
-          maxLength: 1000
-          description: Coin-specific life dates for this ruler; omitted inherits the ruler value.
-        reignOverride:
-          type: string
-          maxLength: 1000
-          description: Coin-specific reign for this ruler; omitted inherits the ruler value.
-        monetaryReformOverride:
-          type: string
-          maxLength: 1000
-          description: Coin-specific reform for this ruler; omitted inherits the ruler value.
-    CoinRulerRequest:
-      type: object
-      additionalProperties: false
-      required:
-        - rulerId
-      properties:
-        rulerId:
-          type: string
-          format: uuid
-        lifeSpanOverride:
-          type:
-            - string
-            - 'null'
-          maxLength: 1000
-          description: Coin-specific life dates for this ruler; null or omitted inherits the ruler value.
-        reignOverride:
-          type:
-            - string
-            - 'null'
-          maxLength: 1000
-          description: Coin-specific reign for this ruler; null or omitted inherits the ruler value.
-        monetaryReformOverride:
-          type:
-            - string
-            - 'null'
-          maxLength: 1000
-          description: Coin-specific reform for this ruler; null or omitted inherits the ruler value.
-    CoinRulerDTO:
-      type: object
-      additionalProperties: false
-      required:
-        - rulerId
-        - lifeSpanOverride
-        - reignOverride
-        - monetaryReformOverride
-      properties:
-        rulerId:
-          type: string
-          format: uuid
-        lifeSpanOverride:
-          type:
-            - string
-            - 'null'
-          maxLength: 1000
-          description: Coin-specific life dates for this ruler; null inherits the ruler value.
-        reignOverride:
-          type:
-            - string
-            - 'null'
-          maxLength: 1000
-          description: Coin-specific reign for this ruler; null inherits the ruler value.
-        monetaryReformOverride:
-          type:
-            - string
-            - 'null'
-          maxLength: 1000
-          description: Coin-specific reform for this ruler; null inherits the ruler value.
     CoinSort:
       type: string
       enum:
@@ -2593,10 +2300,6 @@ components:
           format: int64
           minimum: 0
           description: Non-negative display order. Ties are ordered by id.
-        legacyKey:
-          type: string
-          description: Original sheet key; omit for newly created periods.
-          maxLength: 100
       required:
         - name
         - order
@@ -2642,12 +2345,6 @@ components:
           format: int64
           minimum: 0
           description: Non-negative display order. Ties are ordered by id.
-        legacyKey:
-          type:
-            - string
-            - 'null'
-          description: Original sheet key; nullable for newly created periods.
-          maxLength: 100
       required:
         - name
         - order
@@ -2698,12 +2395,6 @@ components:
           format: int64
           minimum: 0
           description: Non-negative display order. Ties are ordered by id.
-        legacyKey:
-          type:
-            - string
-            - 'null'
-          description: Original sheet key; nullable for newly created periods.
-          maxLength: 100
         createdAt:
           type: string
           description: Creation timestamp (UTC).
@@ -2721,7 +2412,6 @@ components:
         - defaultRuler
         - defaultNominal
         - order
-        - legacyKey
         - createdAt
         - updatedAt
     PeriodSort:
@@ -2789,7 +2479,7 @@ components:
           maxLength: 1000
         monetaryReform:
           type: string
-          description: Default monetary reform or ordinance.
+          description: Monetary reform or ordinance.
           maxLength: 1000
       required:
         - periodIds
@@ -2826,7 +2516,7 @@ components:
           type:
             - string
             - 'null'
-          description: Default monetary reform or ordinance.
+          description: Monetary reform or ordinance.
           maxLength: 1000
       required:
         - periodIds
@@ -2868,7 +2558,7 @@ components:
           type:
             - string
             - 'null'
-          description: Default monetary reform or ordinance.
+          description: Monetary reform or ordinance.
           maxLength: 1000
         portraitFileId:
           type:
