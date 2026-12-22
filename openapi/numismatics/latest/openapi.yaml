@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Fabric Numismatics API
-  version: 0.5.2
+  version: 0.5.3
   description: Draft private collection management API. The service owns catalog metadata and delegates managed images to Fabric Storage. Monetary amounts are CZK.
 servers:
   - url: /numismatics-api/v1
@@ -114,12 +114,12 @@ paths:
           $ref: '#/components/responses/NotFound'
         '503':
           $ref: '#/components/responses/Unavailable'
-    put:
+    patch:
       tags:
         - Period
       operationId: updatePeriod
-      summary: Replace editable period fields
-      description: A non-null defaultRuler must identify a ruler with membership in this period. An unknown ruler returns 404; missing membership returns 409. Null or omitted defaultRuler clears the selection. Defaults are suggestions for new coins.
+      summary: Partially update period
+      description: Partially update editable period fields. Omitted fields remain unchanged; explicit null clears nullable fields. Null name or order returns 400. A supplied non-null defaultRuler must identify a ruler with membership in this period; unknown ruler returns 404, missing membership returns 409. Null defaultRuler clears the selection; omission retains it. Defaults are suggestions for new coins.
       requestBody:
         required: true
         content:
@@ -266,12 +266,12 @@ paths:
           $ref: '#/components/responses/NotFound'
         '503':
           $ref: '#/components/responses/Unavailable'
-    put:
+    patch:
       tags:
         - Ruler
       operationId: updateRuler
-      summary: Replace editable ruler fields
-      description: Replace the complete periodIds set atomically. Reject removal (409) of any membership selected as a period default.
+      summary: Partially update ruler
+      description: Partially update editable ruler fields. Omitted fields and memberships remain unchanged; explicit null clears nullable fields. Null name or periodIds returns 400. A supplied periodIds set replaces the entire set atomically and may be empty; unknown period returns 404. Reject removal (409) of any membership selected as a period default.
       requestBody:
         required: true
         content:
@@ -443,12 +443,12 @@ paths:
           $ref: '#/components/responses/NotFound'
         '503':
           $ref: '#/components/responses/Unavailable'
-    put:
+    patch:
       tags:
         - Coin
       operationId: updateCoin
-      summary: Replace editable coin fields
-      description: Replace scalar fields and both complete association sets atomically. Duplicate rulerIds are invalid.
+      summary: Partially update coin
+      description: Partially update editable coin fields. Omitted fields and memberships remain unchanged. Explicit null clears nullable fields; null denomination, metal, quantity, periodIds or rulerIds returns 400. A supplied membership set replaces that entire set atomically and must be non-empty with unique UUIDs. Validate the resulting coin and all supplied references; unknown referenced UUID returns 404.
       requestBody:
         required: true
         content:
@@ -1850,138 +1850,144 @@ components:
     UpdateCoinRequest:
       type: object
       additionalProperties: false
+      minProperties: 1
+      description: Partial update. Omitted fields remain unchanged; explicit null clears nullable domain values and is invalid (400) for required domain values. Server-managed fields are not accepted.
       properties:
         periodIds:
-          type: array
-          description: Non-empty set of catalogue period UUIDs; response ordering is UUID ascending.
+          type:
+            - array
+            - 'null'
+          description: Non-empty set of catalogue period UUIDs; response ordering is UUID ascending. Omit to retain the current set; if supplied, replace the entire set. Explicit null is invalid (400).
           uniqueItems: true
           minItems: 1
           items:
             type: string
             format: uuid
         rulerIds:
-          type: array
-          description: Non-empty set of attributed ruler UUIDs; response ordering is UUID ascending.
+          type:
+            - array
+            - 'null'
+          description: Non-empty set of attributed ruler UUIDs; response ordering is UUID ascending. Omit to retain the current set; if supplied, replace the entire set. Explicit null is invalid (400).
           uniqueItems: true
           minItems: 1
           items:
             type: string
             format: uuid
         denomination:
-          type: string
-          description: Coin denomination.
+          type:
+            - string
+            - 'null'
+          description: Coin denomination. Omit to keep the current value; explicit null is invalid (400).
           maxLength: 250
           minLength: 1
         fraction:
           type:
             - string
             - 'null'
-          description: Free-form fraction or denomination part.
+          description: Free-form fraction or denomination part. Omit to keep the current value; null clears it.
           maxLength: 250
         mintYear:
           type:
             - string
             - 'null'
-          description: Literal minting year or range, BCE notation and uncertainty allowed.
+          description: Literal minting year or range, BCE notation and uncertainty allowed. Omit to keep the current value; null clears it.
           maxLength: 250
         mint:
           type:
             - string
             - 'null'
-          description: Mint name.
+          description: Mint name. Omit to keep the current value; null clears it.
           maxLength: 250
         mintMaster:
           type:
             - string
             - 'null'
-          description: Mint master or masters.
+          description: Mint master or masters. Omit to keep the current value; null clears it.
           maxLength: 250
         mintMark:
           type:
             - string
             - 'null'
-          description: Textual mint mark.
+          description: Textual mint mark. Omit to keep the current value; null clears it.
           maxLength: 250
         catalogReference:
           type:
             - string
             - 'null'
-          description: Catalog citation and variant.
+          description: Catalog citation and variant. Omit to keep the current value; null clears it.
           maxLength: 4000
         condition:
           type:
             - string
             - 'null'
-          description: Grade or condition.
+          description: Grade or condition. Omit to keep the current value; null clears it.
           maxLength: 250
         defectDescription:
           type:
             - string
             - 'null'
-          description: Defects and patina.
+          description: Defects and patina. Omit to keep the current value; null clears it.
           maxLength: 10000
         metal:
-          $ref: '#/components/schemas/Metal'
+          anyOf:
+            - $ref: '#/components/schemas/Metal'
+            - type: 'null'
+          description: Material designation. Omit to keep the current value; explicit null is invalid (400).
         prescribedFineness:
           type:
             - string
             - 'null'
-          description: Literal fineness including alloy or notation.
+          description: Literal fineness including alloy or notation. Omit to keep the current value; null clears it.
           maxLength: 250
         weight:
           type:
             - number
             - 'null'
           minimum: 0
-          description: Measured weight in grams.
+          description: Measured weight in grams. Omit to keep the current value; null clears it.
         averageWeight:
           type:
             - number
             - 'null'
           minimum: 0
-          description: Catalogue average weight in grams; supplied as a reference value, not calculated from the collection.
+          description: Catalogue average weight in grams; supplied as a reference value, not calculated from the collection. Omit to keep the current value; null clears it.
         diameter:
           type:
             - number
             - 'null'
           minimum: 0
-          description: Measured diameter in millimeters.
+          description: Measured diameter in millimeters. Omit to keep the current value; null clears it.
         averageDiameter:
           type:
             - number
             - 'null'
           minimum: 0
-          description: Catalogue average diameter in millimeters; supplied as a reference value, not calculated from the collection.
+          description: Catalogue average diameter in millimeters; supplied as a reference value, not calculated from the collection. Omit to keep the current value; null clears it.
         purchasePrice:
           type:
             - number
             - 'null'
           minimum: 0
-          description: Total acquisition price of this record in CZK; null means unknown.
+          description: Total acquisition price of this record in CZK; null means unknown. Omit to keep the current value; null clears it.
         purchaseSource:
           type:
             - string
             - 'null'
-          description: Seller, auction or other source.
+          description: Seller, auction or other source. Omit to keep the current value; null clears it.
           maxLength: 1000
         quantity:
-          type: integer
+          type:
+            - integer
+            - 'null'
           format: int64
           minimum: 0
-          description: Number of physical pieces represented; zero is allowed for reference/duplicate records.
+          description: Number of physical pieces represented; zero is allowed for reference/duplicate records. Omit to keep the current value; explicit null is invalid (400).
         notes:
           type:
             - string
             - 'null'
-          description: Notes and provenance.
+          description: Notes and provenance. Omit to keep the current value; null clears it.
           maxLength: 20000
-      required:
-        - periodIds
-        - rulerIds
-        - denomination
-        - metal
-        - quantity
-      description: Full replacement of editable fields; omitted optional fields are cleared to null. Server-managed fields are not accepted.
     CoinDTO:
       type: object
       additionalProperties: false
@@ -2306,49 +2312,52 @@ components:
     UpdatePeriodRequest:
       type: object
       additionalProperties: false
+      minProperties: 1
+      description: Partial update. Omitted fields remain unchanged; explicit null clears nullable domain values and is invalid (400) for required domain values. Server-managed fields are not accepted.
       properties:
         name:
-          type: string
-          description: Historical period name.
+          type:
+            - string
+            - 'null'
+          description: Historical period name. Omit to keep the current value; explicit null is invalid (400).
           maxLength: 250
           minLength: 1
         shortName:
           type:
             - string
             - 'null'
-          description: Navigation label.
+          description: Navigation label. Omit to keep the current value; null clears it.
           maxLength: 250
         defaultMint:
           type:
             - string
             - 'null'
-          description: UI suggestion; not a constraint.
+          description: UI suggestion; not a constraint. Omit to keep the current value; null clears it.
           maxLength: 250
         defaultMetal:
           anyOf:
             - $ref: '#/components/schemas/Metal'
             - type: 'null'
+          description: ' Omit to keep the current value; null clears it.'
         defaultRuler:
           type:
             - string
             - 'null'
           format: uuid
-          description: Optional default ruler UUID. The ruler must have a membership in this period.
+          description: Optional default ruler UUID. The ruler must have a membership in this period. Omit to keep the current selection; null clears it.
         defaultNominal:
           type:
             - string
             - 'null'
-          description: Optional default denomination suggestion; not a constraint.
+          description: Optional default denomination suggestion; not a constraint. Omit to keep the current value; null clears it.
           maxLength: 250
         order:
-          type: integer
+          type:
+            - integer
+            - 'null'
           format: int64
           minimum: 0
-          description: Non-negative display order. Ties are ordered by id.
-      required:
-        - name
-        - order
-      description: Full replacement of editable fields; omitted optional fields are cleared to null. Server-managed fields are not accepted.
+          description: Non-negative display order. Ties are ordered by id. Omit to keep the current value; explicit null is invalid (400).
     PeriodDTO:
       type: object
       additionalProperties: false
@@ -2487,41 +2496,43 @@ components:
     UpdateRulerRequest:
       type: object
       additionalProperties: false
+      minProperties: 1
+      description: Partial update. Omitted fields remain unchanged; explicit null clears nullable domain values and is invalid (400) for required domain values. Server-managed fields are not accepted.
       properties:
         periodIds:
-          type: array
-          description: Set of historical period memberships; may be empty. Responses are ordered by UUID ascending.
+          type:
+            - array
+            - 'null'
+          description: Set of historical period memberships; may be empty. Responses are ordered by UUID ascending. Omit to retain the current set; if supplied, replace the entire set. Explicit null is invalid (400).
           uniqueItems: true
           items:
             type: string
             format: uuid
         name:
-          type: string
-          description: Globally unique catalogue label; disambiguate distinct issuers with the same name.
+          type:
+            - string
+            - 'null'
+          description: Globally unique catalogue label; disambiguate distinct issuers with the same name. Omit to keep the current value; explicit null is invalid (400).
           maxLength: 250
           minLength: 1
         lifeSpan:
           type:
             - string
             - 'null'
-          description: Historical life dates or descriptive text.
+          description: Historical life dates or descriptive text. Omit to keep the current value; null clears it.
           maxLength: 1000
         reign:
           type:
             - string
             - 'null'
-          description: Historical reign or descriptive text.
+          description: Historical reign or descriptive text. Omit to keep the current value; null clears it.
           maxLength: 1000
         monetaryReform:
           type:
             - string
             - 'null'
-          description: Monetary reform or ordinance.
+          description: Monetary reform or ordinance. Omit to keep the current value; null clears it.
           maxLength: 1000
-      required:
-        - periodIds
-        - name
-      description: Full replacement of editable fields; omitted optional fields are cleared to null. Server-managed fields are not accepted.
     RulerDTO:
       type: object
       additionalProperties: false
