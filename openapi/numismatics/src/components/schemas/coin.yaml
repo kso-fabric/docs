@@ -10,13 +10,14 @@ CreateCoinRequest:
       items:
         type: string
         format: uuid
-    rulers:
+    rulerIds:
       type: array
-      description: Non-empty issuer associations; each rulerId must occur at most once. Responses are ordered by rulerId ascending.
-      minItems: 1
+      description: Non-empty set of attributed ruler UUIDs; response ordering is UUID ascending.
       uniqueItems: true
+      minItems: 1
       items:
-        $ref: '#/CreateCoinRulerRequest'
+        type: string
+        format: uuid
     denomination:
       type: string
       description: Coin denomination.
@@ -95,7 +96,7 @@ CreateCoinRequest:
       maxLength: 20000
   required:
     - periodIds
-    - rulers
+    - rulerIds
     - denomination
     - metal
     - quantity
@@ -111,13 +112,14 @@ UpdateCoinRequest:
       items:
         type: string
         format: uuid
-    rulers:
+    rulerIds:
       type: array
-      description: Non-empty issuer associations; each rulerId must occur at most once. Responses are ordered by rulerId ascending.
-      minItems: 1
+      description: Non-empty set of attributed ruler UUIDs; response ordering is UUID ascending.
       uniqueItems: true
+      minItems: 1
       items:
-        $ref: '#/CoinRulerRequest'
+        type: string
+        format: uuid
     denomination:
       type: string
       description: Coin denomination.
@@ -228,7 +230,7 @@ UpdateCoinRequest:
       maxLength: 20000
   required:
     - periodIds
-    - rulers
+    - rulerIds
     - denomination
     - metal
     - quantity
@@ -250,13 +252,14 @@ CoinDTO:
       items:
         type: string
         format: uuid
-    rulers:
+    rulerIds:
       type: array
-      description: Non-empty issuer associations; each rulerId must occur at most once. Responses are ordered by rulerId ascending.
-      minItems: 1
+      description: Non-empty set of attributed ruler UUIDs; response ordering is UUID ascending.
       uniqueItems: true
+      minItems: 1
       items:
-        $ref: '#/CoinRulerDTO'
+        type: string
+        format: uuid
     denomination:
       type: string
       description: Coin denomination.
@@ -388,7 +391,7 @@ CoinDTO:
   required:
     - id
     - periodIds
-    - rulers
+    - rulerIds
     - denomination
     - fraction
     - mintYear
@@ -412,84 +415,6 @@ CoinDTO:
     - mintMarkFileId
     - createdAt
     - updatedAt
-CreateCoinRulerRequest:
-  type: object
-  additionalProperties: false
-  required:
-    - rulerId
-  properties:
-    rulerId:
-      type: string
-      format: uuid
-    lifeSpanOverride:
-      type: string
-      maxLength: 1000
-      description: Coin-specific life dates for this ruler; omitted inherits the ruler value.
-    reignOverride:
-      type: string
-      maxLength: 1000
-      description: Coin-specific reign for this ruler; omitted inherits the ruler value.
-    monetaryReformOverride:
-      type: string
-      maxLength: 1000
-      description: Coin-specific reform for this ruler; omitted inherits the ruler value.
-CoinRulerRequest:
-  type: object
-  additionalProperties: false
-  required:
-    - rulerId
-  properties:
-    rulerId:
-      type: string
-      format: uuid
-    lifeSpanOverride:
-      type:
-        - string
-        - 'null'
-      maxLength: 1000
-      description: Coin-specific life dates for this ruler; null or omitted inherits the ruler value.
-    reignOverride:
-      type:
-        - string
-        - 'null'
-      maxLength: 1000
-      description: Coin-specific reign for this ruler; null or omitted inherits the ruler value.
-    monetaryReformOverride:
-      type:
-        - string
-        - 'null'
-      maxLength: 1000
-      description: Coin-specific reform for this ruler; null or omitted inherits the ruler value.
-CoinRulerDTO:
-  type: object
-  additionalProperties: false
-  required:
-    - rulerId
-    - lifeSpanOverride
-    - reignOverride
-    - monetaryReformOverride
-  properties:
-    rulerId:
-      type: string
-      format: uuid
-    lifeSpanOverride:
-      type:
-        - string
-        - 'null'
-      maxLength: 1000
-      description: Coin-specific life dates for this ruler; null inherits the ruler value.
-    reignOverride:
-      type:
-        - string
-        - 'null'
-      maxLength: 1000
-      description: Coin-specific reign for this ruler; null inherits the ruler value.
-    monetaryReformOverride:
-      type:
-        - string
-        - 'null'
-      maxLength: 1000
-      description: Coin-specific reform for this ruler; null inherits the ruler value.
 CoinSort:
   type: string
   enum:

@@ -1,6 +1,6 @@
 # API design
 
-- Contract: [OpenAPI 0.5.1](../../openapi/numismatics/0.5.1/openapi.yaml), OpenAPI 3.1.
+- Contract: [OpenAPI latest](../../openapi/numismatics/latest/openapi.yaml), OpenAPI 3.1.
 - Singular resources; tags: Period, Ruler, Coin, Statistics, Import, Export.
 - Backend base: `/numismatics-api/v1`
 
@@ -33,15 +33,10 @@
 - Period defaults: create with null defaultRuler; add membership through Ruler API, then assign via period PUT.
   - Unknown defaultRuler → 404; missing period_ruler membership → 409; omitted/null → clear on PUT.
 - Ruler POST/PUT: required `periodIds` array (may be empty); replaces all memberships.
-- Coin POST/PUT: required non-empty `periodIds` and `rulers` arrays; each ruler entry has `rulerId` and nullable historical overrides.
+- Coin POST/PUT: required non-empty `periodIds` and `rulerIds` arrays.
 - Associations are replaced atomically with scalar fields; no implicit entity creation/deletion.
 - Duplicate IDs or empty coin sets → 400; unknown referenced UUID → 404.
 - Ruler membership removal → 409 if selected as a period default.
-- Coin PATCH (`application/merge-patch+json`):
-  - Omitted = unchanged; explicit null = clear nullable field.
-  - Required fields cannot be removed.
-  - Arrays replaced as a whole; omitted arrays unchanged; empty/null required arrays rejected.
-  - Validate merged state and references.
 - Media PUT: raw JPEG/PNG/WebP; optional fileName; returns updated entity.
 - Media GET: original bytes and correct Content-Type; missing association → 404.
 - Media DELETE: 204, including already-absent association on existing entity.

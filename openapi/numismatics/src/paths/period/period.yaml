@@ -25,7 +25,6 @@ get:
   parameters:
     - $ref: ../../components/parameters/common.yaml#/NameFilter
     - $ref: ../../components/parameters/period.yaml#/ShortNameFilter
-    - $ref: ../../components/parameters/period.yaml#/LegacyKeyFilter
     - $ref: ../../components/parameters/period.yaml#/DefaultMintFilter
     - $ref: ../../components/parameters/period.yaml#/DefaultMetalFilter
     - $ref: ../../components/parameters/common.yaml#/RulerIds

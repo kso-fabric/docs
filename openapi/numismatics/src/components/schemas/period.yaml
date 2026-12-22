@@ -27,10 +27,6 @@ CreatePeriodRequest:
       format: int64
       minimum: 0
       description: Non-negative display order. Ties are ordered by id.
-    legacyKey:
-      type: string
-      description: Original sheet key; omit for newly created periods.
-      maxLength: 100
   required:
     - name
     - order
@@ -76,12 +72,6 @@ UpdatePeriodRequest:
       format: int64
       minimum: 0
       description: Non-negative display order. Ties are ordered by id.
-    legacyKey:
-      type:
-        - string
-        - 'null'
-      description: Original sheet key; nullable for newly created periods.
-      maxLength: 100
   required:
     - name
     - order
@@ -133,12 +123,6 @@ PeriodDTO:
       format: int64
       minimum: 0
       description: Non-negative display order. Ties are ordered by id.
-    legacyKey:
-      type:
-        - string
-        - 'null'
-      description: Original sheet key; nullable for newly created periods.
-      maxLength: 100
     createdAt:
       type: string
       description: Creation timestamp (UTC).
@@ -156,7 +140,6 @@ PeriodDTO:
     - defaultRuler
     - defaultNominal
     - order
-    - legacyKey
     - createdAt
     - updatedAt
 PeriodSort:

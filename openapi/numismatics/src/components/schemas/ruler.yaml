@@ -24,7 +24,7 @@ CreateRulerRequest:
       maxLength: 1000
     monetaryReform:
       type: string
-      description: Default monetary reform or ordinance.
+      description: Monetary reform or ordinance.
       maxLength: 1000
   required:
     - periodIds
@@ -61,7 +61,7 @@ UpdateRulerRequest:
       type:
         - string
         - 'null'
-      description: Default monetary reform or ordinance.
+      description: Monetary reform or ordinance.
       maxLength: 1000
   required:
     - periodIds
@@ -104,7 +104,7 @@ RulerDTO:
       type:
         - string
         - 'null'
-      description: Default monetary reform or ordinance.
+      description: Monetary reform or ordinance.
       maxLength: 1000
     portraitFileId:
       type:

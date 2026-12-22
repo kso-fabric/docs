@@ -6,7 +6,7 @@ get:
   description: Apply all coin-list filters and sort/order; export all matching records without pagination. Filters combine
     with AND; invalid ranges return 400. Nulls last and UUID ascending as final tie-breaker. Media columns contain names,
     not binary content. One row per matching coin UUID. Multiple periods and rulers are represented in aligned semicolon-separated
-    display fields; this is not a lossless backup. Average measurement columns omit the legacy Halačka label. Quote fields and neutralize spreadsheet formulas.
+    display fields; ruler history is read from the linked ruler records. This is not a lossless backup. Quote fields and neutralize spreadsheet formulas.
   parameters:
     - $ref: ../../components/parameters/common.yaml#/PeriodIds
     - $ref: ../../components/parameters/common.yaml#/RulerIds
@@ -48,7 +48,7 @@ get:
     - $ref: ../../components/parameters/common.yaml#/Order
   responses:
     '200':
-      description: UTF-8 BOM, CSV with original Czech columns, one row per record; ID contains the coin UUID.
+      description: UTF-8 BOM, CSV with Czech column headers, one row per record; ID contains the coin UUID.
       content:
         text/csv:
           schema:

@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Fabric Numismatics API
-  version: 0.5.1
+  version: 0.5.2
   description: Draft private collection management API. The service owns catalog metadata and delegates managed images to
     Fabric Storage. Monetary amounts are CZK.
 servers:
@@ -144,8 +144,6 @@ components:
       $ref: components/parameters/media.yaml#/FileName
     ShortNameFilter:
       $ref: components/parameters/period.yaml#/ShortNameFilter
-    LegacyKeyFilter:
-      $ref: components/parameters/period.yaml#/LegacyKeyFilter
     DefaultMintFilter:
       $ref: components/parameters/period.yaml#/DefaultMintFilter
     DefaultMetalFilter:
@@ -184,14 +182,6 @@ components:
     Unavailable:
       $ref: components/responses/common.yaml#/Unavailable
   schemas:
-    LegacySheetMetaDTO:
-      $ref: components/schemas/backup.yaml#/LegacySheetMetaDTO
-    LegacyImageDTO:
-      $ref: components/schemas/backup.yaml#/LegacyImageDTO
-    LegacyCoinDTO:
-      $ref: components/schemas/backup.yaml#/LegacyCoinDTO
-    LegacyBackupDTO:
-      $ref: components/schemas/backup.yaml#/LegacyBackupDTO
     BackupImageDTO:
       $ref: components/schemas/backup.yaml#/BackupImageDTO
     CollectionBackupDTO:
@@ -204,12 +194,6 @@ components:
       $ref: components/schemas/coin.yaml#/UpdateCoinRequest
     CoinDTO:
       $ref: components/schemas/coin.yaml#/CoinDTO
-    CreateCoinRulerRequest:
-      $ref: components/schemas/coin.yaml#/CreateCoinRulerRequest
-    CoinRulerRequest:
-      $ref: components/schemas/coin.yaml#/CoinRulerRequest
-    CoinRulerDTO:
-      $ref: components/schemas/coin.yaml#/CoinRulerDTO
     CoinSort:
       $ref: components/schemas/coin.yaml#/CoinSort
     CoinListDTO:

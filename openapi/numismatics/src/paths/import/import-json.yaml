@@ -3,10 +3,9 @@ post:
     - Import
   operationId: importCollection
   summary: Validate or import collection JSON
-  description: Supports legacy version 4 and native version 1. Dry run is non-mutating; commit requires an empty collection
-    and exclusive import lock. Validation and image staging precede one database transaction. Never silently overwrite existing
-    records. Legacy numeric IDs are validated and mapped in memory to generated coin UUIDs for photo and mint-mark association;
-    numeric IDs are not persisted.
+  description: Restore a native fabric-numismatics version 1 backup. Dry run is non-mutating; commit requires an empty
+    collection and exclusive import lock. Validation and image staging precede one database transaction. Never silently
+    overwrite existing records.
   parameters:
     - $ref: ../../components/parameters/import.yaml#/DryRun
   requestBody:
@@ -14,9 +13,7 @@ post:
     content:
       application/json:
         schema:
-          oneOf:
-            - $ref: ../../components/schemas/backup.yaml#/LegacyBackupDTO
-            - $ref: ../../components/schemas/backup.yaml#/CollectionBackupDTO
+          $ref: ../../components/schemas/backup.yaml#/CollectionBackupDTO
   responses:
     '200':
       description: Success
