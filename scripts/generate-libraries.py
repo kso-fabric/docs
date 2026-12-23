@@ -1,42 +1,74 @@
 from pathlib import Path
-import os, re, base64, urllib.request, xml.etree.ElementTree as ET
+import re
+
 import yaml
+
+
 ROOT = Path(__file__).resolve().parents[1]
+LABELS = {'java': 'Java', 'npm': 'npm', 'dotnet': '.NET', 'android': 'Android', 'python': 'Python'}
 
-def maven(p):
-    token = os.environ.get('PACKAGES_READ_TOKEN')
-    if not token: return 'Unknown'
-    repo, group, artifact = (p[k] for k in ('repository','group-id','artifact-id'))
-    if not re.fullmatch(r'[\w.-]+/[\w.-]+', repo) or not all(re.fullmatch(r'[\w.-]+', x) for x in (group,artifact)):
-        raise ValueError('Invalid Maven coordinates')
-    url = f'https://maven.pkg.github.com/{repo}/{group.replace(".","/")}/{artifact}/maven-metadata.xml'
-    auth = base64.b64encode(f'{os.environ.get("PACKAGES_READ_USER", "x-access-token")}:{token}'.encode()).decode()
-    class NoRedirect(urllib.request.HTTPRedirectHandler):
-        def redirect_request(self,*args,**kwargs): return None
-    with urllib.request.build_opener(NoRedirect()).open(urllib.request.Request(url,headers={'Authorization':'Basic '+auth}),timeout=15) as response:
-        versions = [v.text for v in ET.fromstring(response.read()).findall('./versioning/versions/version')]
-    stable = [v for v in versions if v and re.fullmatch(r'\d+\.\d+\.\d+',v)]
-    return max(stable,key=lambda v:tuple(map(int,v.split('.')))) if stable else 'Unreleased'
 
-RESOLVERS = {('github-packages','maven'):maven}
-def version(p):
-    if p.get('status') == 'unreleased': return 'Unreleased'
-    try: return RESOLVERS[(p['registry'],p['type'])](p)
-    except Exception: return 'Unknown'
+def version_badge(package):
+    if package.get('status') == 'unreleased':
+        return '![Unreleased](https://img.shields.io/badge/version-unreleased-64748b?style=flat)'
 
-def cell(s): return str(s).replace('|',r'\|').replace('\n',' ')
-def label(s): return {'java':'Java','npm':'npm','dotnet':'.NET','android':'Android','python':'Python'}.get(s,s.title())
+    repo = package.get('repository')
+    if not isinstance(repo, str) or not re.fullmatch(r'[\w.-]+/[\w.-]+', repo):
+        return '![Unknown version](https://img.shields.io/badge/version-unknown-64748b?style=flat)'
+
+    url = (
+        f'https://img.shields.io/github/v/tag/{repo}'
+        '?sort=semver&filter=v%2A.%2A.%2A&label=version&color=b91c1c&style=flat'
+    )
+    return f'[![Latest version]({url})](https://github.com/{repo}/tags)'
+
+
+def cell(value):
+    return str(value).replace('|', r'\|').replace('\n', ' ')
+
+
 def main():
-    sections = ['# Libraries','','Shared libraries for the Fabric ecosystem.','']
-    for tech in sorted((ROOT/'libraries').iterdir()):
-        if not tech.is_dir(): continue
-        rows=[]
+    sections = ['# Libraries', '', 'Shared libraries for the Fabric ecosystem.', '']
+    libraries = ROOT / 'libraries'
+
+    for tech in sorted(libraries.iterdir()):
+        if not tech.is_dir():
+            continue
+
+        rows = []
         for readme in sorted(tech.glob('*/README.md')):
-            match=re.match(r'\A---\s*\n(.*?)\n---\s*\n',readme.read_text(encoding='utf-8-sig'),re.S)
-            if not match: raise ValueError(f'Missing metadata: {readme}')
-            m=yaml.safe_load(match[1]); name=m['name']; v=version(m.get('package',{}))
-            rows.append((name,f'| [{cell(name)}]({readme.relative_to(ROOT/"libraries").as_posix()}) | {cell(m.get("description",""))} | {v} |'))
-        if rows: sections += [f'## {label(tech.name)}','','| Library | Description | Version |','| --- | --- | --- |',*[r for _,r in sorted(rows,key=lambda x:x[0].casefold())],'']
-    sections += ['`Unreleased`: no stable release yet. `Unknown`: registry lookup unavailable.','']
-    (ROOT/'libraries/README.md').write_text('\n'.join(sections),encoding='utf-8')
-if __name__=='__main__': main()
+            text = readme.read_text(encoding='utf-8-sig')
+            match = re.match(r'\A---\s*\n(.*?)\n---\s*\n', text, re.S)
+            if not match:
+                raise ValueError(f'Missing metadata: {readme}')
+
+            metadata = yaml.safe_load(match[1])
+            name = metadata['name']
+            description = cell(metadata.get('description', ''))
+            link = readme.relative_to(libraries).as_posix()
+            version = version_badge(metadata.get('package') or {})
+
+            rows.append((name, f'| [{cell(name)}]({link}) | {description} | {version} |'))
+
+        if not rows:
+            continue
+
+        sections.extend([
+            f'## {LABELS.get(tech.name, tech.name.title())}',
+            '',
+            '| Library | Description | Version |',
+            '| --- | --- | --- |',
+            *(row for _, row in sorted(rows, key=lambda item: item[0].casefold())),
+            '',
+        ])
+
+    sections.extend([
+        'Version badges display the latest stable versioned Git tag, not a live package registry lookup.',
+        'Unreleased libraries are identified by their catalog metadata. Badge values may be cached.',
+        '',
+    ])
+    (libraries / 'README.md').write_text('\n'.join(sections), encoding='utf-8')
+
+
+if __name__ == '__main__':
+    main()
