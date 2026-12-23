@@ -7,6 +7,8 @@ order: 40
 
 # Fabric CA
 
+![Status: Design](https://img.shields.io/badge/Status-Design-64748b?style=flat)
+
 - Separate infrastructure component; repository `kso-fabric/ca`.
 - Bash scripts and OpenSSL for initialization, issuance, renewal and revocation.
 - Independent of public HTTPS certificates and JWT signing keys.

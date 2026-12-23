@@ -13,6 +13,8 @@ package:
 
 # Common API
 
+[![Validation](https://img.shields.io/github/actions/workflow/status/kso-fabric/lib-common-api/validate.yml?event=pull_request&label=validation&style=flat&logo=githubactions&logoColor=white)](https://github.com/kso-fabric/lib-common-api/actions/workflows/validate.yml) [![Release](https://img.shields.io/github/actions/workflow/status/kso-fabric/lib-common-api/release.yml?branch=main&label=release&style=flat&logo=githubactions&logoColor=white)](https://github.com/kso-fabric/lib-common-api/actions/workflows/release.yml) [![Release version](https://img.shields.io/github/v/tag/kso-fabric/lib-common-api?sort=semver&filter=v%2A.%2A.%2A&label=version&color=b91c1c&style=flat)](https://github.com/kso-fabric/lib-common-api/tags) ![Java: 25](https://img.shields.io/badge/Java-25-b45309?style=flat) ![Build: Maven](https://img.shields.io/badge/Build-Maven-b91c1c?style=flat&logo=apachemaven&logoColor=white)
+
 Provides common Java contracts for Fabric services.
 
 - Identify and name resources.

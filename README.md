@@ -1,5 +1,7 @@
 # Fabric Documentation
 
+[![Documentation](https://img.shields.io/github/actions/workflow/status/kso-fabric/docs/publish.yml?branch=main&label=documentation&style=flat&logo=githubactions&logoColor=white)](https://github.com/kso-fabric/docs/actions/workflows/publish.yml) [![Hosting: GitHub Pages](https://img.shields.io/badge/Hosting-GitHub%20Pages-555555?style=flat&logo=githubpages&logoColor=white)](https://kso-fabric.github.io/docs/)
+
 Central documentation repository for the Fabric ecosystem — a modular platform of interconnected services, shared libraries and applications.
 
 ## Documentation portal

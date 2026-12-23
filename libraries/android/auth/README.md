@@ -8,3 +8,6 @@ package:
 ---
 
 # Auth
+
+![Status: Unreleased](https://img.shields.io/badge/Status-Unreleased-64748b?style=flat)
+

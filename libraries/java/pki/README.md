@@ -9,6 +9,8 @@ package:
 
 # PKI Library
 
+![Status: Unreleased](https://img.shields.io/badge/Status-Unreleased-64748b?style=flat)
+
 - Shared library for generating service key pairs and PKCS#10 CSRs locally.
 - Private keys never sent to CA; only CSR is transferred for signing.
 - Include service UUID SAN for client certificates; DNS SAN for server certificates.
