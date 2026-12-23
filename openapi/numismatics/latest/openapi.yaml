@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Fabric Numismatics API
-  version: 0.5.3
+  version: 0.5.4
   description: Draft private collection management API. The service owns catalog metadata and delegates managed images to Fabric Storage. Monetary amounts are CZK.
 servers:
   - url: /numismatics-api/v1
@@ -534,21 +534,14 @@ paths:
         - Coin
       operationId: putCoinPhoto
       summary: Upload or replace photo image
-      description: Raw image body. The backend writes a new managed file to Storage before atomically updating the reference.
+      description: Raw image body. If the referenced Storage file exists, its content is replaced and its UUID is preserved. If no file is referenced or the referenced file no longer exists, a new file is uploaded and its UUID is stored. The filename is managed by the backend.
       parameters:
-        - $ref: '#/components/parameters/FileName'
+        - $ref: '#/components/parameters/ContentType'
+        - $ref: '#/components/parameters/ContentSHA256'
       requestBody:
         required: true
         content:
-          image/jpeg:
-            schema:
-              type: string
-              format: binary
-          image/png:
-            schema:
-              type: string
-              format: binary
-          image/webp:
+          application/octet-stream:
             schema:
               type: string
               format: binary
@@ -571,6 +564,8 @@ paths:
           $ref: '#/components/responses/PayloadTooLarge'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/ChecksumMismatch'
         '503':
           $ref: '#/components/responses/Unavailable'
     delete:
@@ -630,21 +625,14 @@ paths:
         - Coin
       operationId: putCoinMintMark
       summary: Upload or replace mint-mark image
-      description: Raw image body. The backend writes a new managed file to Storage before atomically updating the reference.
+      description: Raw image body. If the referenced Storage file exists, its content is replaced and its UUID is preserved. If no file is referenced or the referenced file no longer exists, a new file is uploaded and its UUID is stored. The filename is managed by the backend.
       parameters:
-        - $ref: '#/components/parameters/FileName'
+        - $ref: '#/components/parameters/ContentType'
+        - $ref: '#/components/parameters/ContentSHA256'
       requestBody:
         required: true
         content:
-          image/jpeg:
-            schema:
-              type: string
-              format: binary
-          image/png:
-            schema:
-              type: string
-              format: binary
-          image/webp:
+          application/octet-stream:
             schema:
               type: string
               format: binary
@@ -667,6 +655,8 @@ paths:
           $ref: '#/components/responses/PayloadTooLarge'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/ChecksumMismatch'
         '503':
           $ref: '#/components/responses/Unavailable'
     delete:
@@ -726,21 +716,14 @@ paths:
         - Ruler
       operationId: putRulerPortrait
       summary: Upload or replace portrait image
-      description: Raw image body. The backend writes a new managed file to Storage before atomically updating the reference.
+      description: Raw image body. If the referenced Storage file exists, its content is replaced and its UUID is preserved. If no file is referenced or the referenced file no longer exists, a new file is uploaded and its UUID is stored. The filename is managed by the backend.
       parameters:
-        - $ref: '#/components/parameters/FileName'
+        - $ref: '#/components/parameters/ContentType'
+        - $ref: '#/components/parameters/ContentSHA256'
       requestBody:
         required: true
         content:
-          image/jpeg:
-            schema:
-              type: string
-              format: binary
-          image/png:
-            schema:
-              type: string
-              format: binary
-          image/webp:
+          application/octet-stream:
             schema:
               type: string
               format: binary
@@ -763,6 +746,8 @@ paths:
           $ref: '#/components/responses/PayloadTooLarge'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/ChecksumMismatch'
         '503':
           $ref: '#/components/responses/Unavailable'
     delete:
@@ -1498,15 +1483,22 @@ components:
         type: boolean
         default: true
       description: Defaults to validation only. Explicit false commits to an empty collection.
-    FileName:
-      name: fileName
-      in: query
+    ContentType:
+      name: X-Content-Type
+      in: header
+      required: true
+      schema:
+        type: string
+        example: image/jpeg
+      description: MIME type of the uploaded image (image/jpeg, image/png or image/webp).
+    ContentSHA256:
+      name: X-Content-SHA256
+      in: header
       required: false
       schema:
         type: string
-        maxLength: 255
-        minLength: 1
-      description: Optional original image filename; sanitized before storing.
+        pattern: ^[a-fA-F0-9]{64}$
+      description: Expected SHA-256 checksum in hexadecimal.
     ShortNameFilter:
       name: shortName
       in: query
@@ -1629,6 +1621,12 @@ components:
             $ref: '#/components/schemas/Problem'
     UnsupportedMediaType:
       description: Unsupported content type or image format.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    ChecksumMismatch:
+      description: SHA-256 checksum does not match the uploaded image.
       content:
         application/problem+json:
           schema:
