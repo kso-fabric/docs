@@ -1,40 +1,68 @@
 # Image lifecycle
 
+## Storage ownership
+
+- The configured Numismatics root directory must exist and is validated at startup.
+- Each coin has a dedicated Storage directory, created lazily on first image upload.
+- The directory may be named after the coin UUID; its unique Storage UUID is stored in `coin.media_directory_id`.
+- Use the persisted directory UUID for Storage operations; never resolve a coin directory by name during normal uploads.
+- Coin photo and mint-mark file UUIDs are separate references. Ruler portrait uses its own managed file reference.
+- Directory and file UUIDs are assigned by Storage, never supplied by the UI.
+
+## Upload / replace
+
 ```mermaid
 sequenceDiagram
     participant UI
     participant API as MediaService
     participant Storage
     participant DB
-    UI->>API: PUT resource image (raw bytes)
-    API->>API: Validate authentication, owner record, bytes and limits
-    API->>Storage: Create new managed file
-    Storage-->>API: New file UUID
-    API->>DB: Atomically swap reference + enqueue old-file cleanup
-    alt Commit succeeds
-        API-->>UI: 200 updated entity
-        API->>Storage: Retryable cleanup if no remaining refs
-    else DB transaction fails
-        API->>Storage: Compensate new upload or mark orphan
-        API-->>UI: Problem response
+    UI->>API: PUT resource image (raw bytes + headers)
+    API->>DB: Load owner and stored references
+    API->>API: Validate authentication, media type, bytes and limits
+    opt Coin upload needs a new directory
+        API->>Storage: Create directory under configured root
+        Storage-->>API: Directory UUID
     end
+    alt File UUID recorded
+        API->>Storage: Update existing file content
+        alt File exists
+            Storage-->>API: 204 updated
+        else File absent (404)
+            API->>Storage: Upload new file
+            Storage-->>API: New file UUID
+        end
+    else No file UUID recorded
+        API->>Storage: Upload new file
+        Storage-->>API: New file UUID
+    end
+    API->>DB: Save references and updated timestamp
+    DB-->>API: Commit
+    API-->>UI: 200 updated entity
 ```
 
-## Upload / replace
-
-- Validate auth, record, size, actual media type and image structure.
-- Preserve bytes; reject unsupported files; generate safe unique Storage names; retain safe original filename where possible.
-- Never overwrite existing binary in place.
+- Request body: `application/octet-stream`.
+- Required `X-Content-Type`: image/jpeg, image/png or image/webp.
+- Optional `X-Content-SHA256`: 64 hexadecimal characters; mismatch → 422.
+- Validate authentication, owner record, image size and actual format; reject unsupported files.
+- Generate safe unique Storage filenames; no original filename supplied to the media API.
+- If a referenced coin directory is missing, create a replacement and store its new UUID. If the intended directory name conflicts, report the conflict for explicit recovery rather than guessing ownership.
+- Retain the file UUID when updating existing content; replace it only when a new file is uploaded.
+- On other Storage failures, do not publish a new reference; return the appropriate error.
+- Update the owner timestamp on successful media writes.
 
 ## Download
 
-- Authorize, resolve managed reference, stream original bytes.
-- Missing association/file → 404; missing expected file = integrity fault; retain reference.
+- Authorize, resolve the stored file UUID and return original bytes with the correct Content-Type.
+- Missing association/file → 404; retain a stale reference for subsequent upload recovery.
 - Dependency unavailable → 503.
+- True end-to-end streaming is an implementation improvement; bound temporary-file usage and clean up downloads.
 
 ## Delete / recovery
 
-- Commit DB reference removal first; cleanup only with no remaining refs/export pins.
-- Handle shared imported portraits.
-- Durable staging/cleanup bookkeeping; reconcile owned namespace only.
-- Normal entity-write DTOs reject user-supplied Storage file IDs.
+- Delete the referenced Storage file first; successful deletion or confirmed absence permits clearing the database reference.
+- When deleting a coin, delete its dedicated Storage directory recursively; never delete the configured root.
+- A failure between Storage and PostgreSQL commits can leave stale references or orphan files.
+- Missing files are recovered during another upload; do not attempt to rediscover unreferenced images.
+- Automatic orphan cleanup and distributed transactions are deferred. Manual cleanup must stay within the owned namespace.
+- Normal entity-write DTOs reject user-supplied Storage directory and file UUIDs.

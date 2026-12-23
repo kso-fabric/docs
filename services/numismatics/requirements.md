@@ -21,8 +21,8 @@
 - OpenAPI-first; service-specific versioned API; generated Java and frontend clients.
 - Persist data server-side; changes survive application restart and browser replacement.
 - Preserve Czech diacritics and literal historical dates and references.
-- Store binary images in Storage, not PostgreSQL or browser localStorage.
-- Metadata browsing and editing without image changes must remain possible when Storage is temporarily unavailable.
+- Store binary images in Storage, not PostgreSQL or browser localStorage. Track each coin's directory by its unique internal Storage UUID.
+- Validate the configured existing Storage root at startup; metadata browsing/editing without image changes remains possible during a later Storage outage.
 - Use PostgreSQL transactions for domain mutations, deterministic pagination, explicit validation and structured errors.
 - No public collection endpoints; private network/database and authenticated HTTPS frontend/API.
 - Export and operational backup are distinct. Restore must be tested before production use.

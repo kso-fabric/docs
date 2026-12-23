@@ -22,14 +22,15 @@ flowchart TD
 - Format: [Backup and portability](../migration.md).
 - Auth required; dry run default and non-mutating.
 - Revalidate on commit; dry run does not guarantee success.
-- Compensate already-created files if staging fails.
+- Create dedicated coin directories for restored images and save their new UUIDs.
+- Compensate already-created files/directories if staging fails.
 - Native restore: periods (null defaultRuler) → rulers + period_ruler → restore defaultRuler links → coins + period_coin/ruler_coin, within one transaction.
 - Validate both coin UUID sets, ruler period memberships and default ruler membership.
 
 ## Export
 
 - Auth required; consistent metadata snapshot.
-- Pin immutable referenced files until streaming completes; release before queued cleanup.
+- Coordinate image updates and deletion with snapshot preparation and streaming; stable file UUIDs can refer to mutable content.
 - Validate availability before response where possible; abort failed stream, never valid-looking partial backup.
 - CSV: shared filters/sort; no binary reads; use stored safe names or resolve names; unavailable required name → 503.
 - Never expose private Storage URLs.

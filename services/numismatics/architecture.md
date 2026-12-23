@@ -30,16 +30,16 @@ flowchart TD
 - Services: normalization, authorization, relationships and transactions.
 - Persistence: Spring Data JPA (Hibernate) + Liquibase; no direct Storage DB access.
 - Statistics: database aggregation; shared list/CSV filters.
-- MediaService: image associations and cleanup; no Storage credentials in browser.
+- MediaService: Storage directory/file references, image uploads, replacement and deletion; no Storage credentials in browser.
 - Import/Export: native backup DTOs, CSV export and reference validation.
-- Cleanup: internal retry table for post-commit file removals; no public cleanup entity.
+- Orphan reconciliation: deferred; no public cleanup entity or required cleanup table in the current MVP.
 
 ## Dependency and failure model
 
-- PostgreSQL: metadata CRUD independent of Storage.
-- Storage: required for image operations and image-bearing backup/restore.
+- PostgreSQL: metadata CRUD independent of Storage after successful startup.
+- Storage: required for startup directory validation, image operations and image-bearing backup/restore.
   - Outage → 503 for affected operations; retain metadata and references.
-  - Missing files → explicit error; no silent replacement or deletion.
+  - Missing files: downloads return 404; uploads can recreate a referenced missing file and update the reference.
   - No second permanent blob store.
 - MVP: backend HTTP Basic over HTTPS; AS/JWT deferred.
 - Reuse Service Info and Fabric CI.
@@ -49,7 +49,9 @@ flowchart TD
 - DB constraints enforce integrity.
 - Ordinary edits: partial updates; last-write-wins for supplied fields/sets; serialized/debounced UI autosave with error feedback.
 - Coordinate all writes against import/export snapshot preparation.
-- Stage images before publication; cleanup after commit.
-- Export: consistent metadata snapshot; pin immutable referenced files until completion; reject incomplete exports.
-- No distributed transactions; reconcile staged/orphan files via durable registry.
-- Cleanup restricted to dedicated Storage namespace.
+- Use stored coin directory UUIDs; allocate a unique directory reference on first upload.
+- Existing image content is updated in place; a new file UUID is stored only when needed.
+- Clear image references only after successful Storage deletion or confirmed absence.
+- Export: coordinate media mutations with snapshot generation; stable file UUIDs do not imply immutable content. Reject incomplete exports.
+- No distributed transactions; failures between Storage and PostgreSQL writes may leave missing references or orphan files.
+- Recover missing files on the next upload; restrict any manual cleanup to the dedicated Storage namespace.

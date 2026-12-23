@@ -3,10 +3,10 @@
 ## Suggested sequence
 
 1. Confirm domain assumptions and MVP with collector.
-2. Generate server interfaces/clients from API 0.5.3; verify OpenAPI 3.1 optional and nullable PATCH field handling, including collection wrappers.
+2. Generate server interfaces/clients from API 0.5.4; verify OpenAPI 3.1 optional and nullable PATCH field handling, including collection wrappers.
 3. Set up backend skeleton and Fabric CI/service-info conventions; create PostgreSQL migrations.
 4. Implement CRUD with transactional memberships, validation, EXISTS filters, unique-entity pagination and statistics.
-5. Integrate Storage media lifecycle and retryable cleanup, with fake Storage for integration tests.
+5. Integrate Storage media lifecycle, including root validation and UUID-based directory/file recovery; test with fake Storage.
 6. Implement native backup/restore and CSV; test a complete restore.
 7. Build simple responsive Czech UI, including record editor, search and statistics.
 8. Verify authentication, gateway, backups and resource limits; deploy to private test environment; populate production after acceptance.
@@ -21,7 +21,7 @@
 | Search | Diacritics preserved; all list envelopes match Storage; combined coin filters and sort agree with CSV and filters agree with statistics; empty/out-of-range pages deterministic. |
 | Statistics | Distinguish records vs pieces; zero quantity, zero price, null price and no priced records handled; grouped totals reconcile with summary. |
 | Historical data | Ruler history is shared by all linked coins; free-text historical dates and open material labels retained. |
-| Storage | Upload/download actual image, replace/remove association, invalid file rejected, existing link retained on upload failure, cleanup retries after commit. |
+| Storage | Validate configured root at startup; create per-coin directory lazily; enforce unique nullable directory UUID; upload/download image; keep UUID on replacement; recover missing file on upload; reject invalid MIME or hash mismatch; clear references only on successful deletion or confirmed absence. |
 | Import | Dry run leaves both systems unchanged; reject invalid refs and nonempty target; no published partial state on Storage/DB failure; native roundtrip preserves domain IDs, timestamps, memberships, values and image bytes. |
 | Export | Native export contains every referenced image or fails; CSV correctly quotes Czech text and neutralizes formulas. |
 | Security | All API, image and transfer endpoints require authentication; direct bypass, CSRF and unauthorized Storage access fail. |

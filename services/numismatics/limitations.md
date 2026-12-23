@@ -1,6 +1,6 @@
 # Known limitations and decisions
 
-- Specification 0.5.3; confirm open domain decisions with collector.
+- Specification 0.5.4; confirm open domain decisions with collector.
 
 | Question / decision | Proposed MVP behavior |
 |---|---|
@@ -15,7 +15,10 @@
 | Minting years and fineness | Literal string to preserve uncertainty, date ranges, BCE notation and fractional notation; lexical year sort. |
 | Specimen identity | One record may describe multiple physical coins. Individual pictures/metrology per specimen not modeled. |
 | Images | One combined coin photo, one mint mark photo and one portrait; generated placeholders not stored. Separate front/back and multiple photos deferred. |
-| Media compatibility | JPEG, PNG, WebP only; unsupported images require review or conversion rather than silently dropping them. |
+| Media compatibility | JPEG, PNG, WebP only; raw binary upload with required MIME header and optional SHA-256. |
+| Storage directories | Configured root UUID validated on startup; coin directory UUID stored in database, unique and nullable; no normal name lookup. |
+| Media consistency | Update existing file content in place; missing referenced file recovered on next upload. Distributed transactions and automatic orphan cleanup are deferred. |
+| Storage outage | Prevents startup; metadata operations remain available during a later outage. |
 | Portability | Native JSON version 1 for full backup and restore; CSV for tabular export. |
 | Record ordering | Preserve domain UUIDs and period order in native backups. Coin default sort: CREATED_AT ASC, then UUID ASC. |
 | Edit conflicts | Last-write-wins for changed fields/sets; partial updates retain omitted values; no optimistic locking/ETag in the current contract. |
@@ -27,7 +30,7 @@
 - Complete the active MVP before expanding scope or explicitly revise the roadmap (rule 1).
 - Define a narrow MVP and keep its own OpenAPI contract; generate clients from versioned artifacts (rules 2–4).
 - Reuse deployed infrastructure; avoid introducing a new platform component without need (rule 5).
-- Minimize cross-service coupling and allow metadata-only operation during Storage outage; AS must not block this MVP (rules 6–7).
+- Minimize cross-service coupling; allow metadata-only operation during a Storage outage after startup. Root validation at startup is a deliberate dependency; AS must not block this MVP (rules 6–7).
 - Enforce authorization in backend and validate cross-service access boundaries (rule 8).
 - Record ideas for market pricing, image recognition, other clients and multi-collection support as future work rather than expanding the current implementation.
 

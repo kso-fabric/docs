@@ -30,7 +30,10 @@ sequenceDiagram
 
 ## Delete
 
-- Confirm in UI; remove record and its association rows in one DB transaction.
-- Queue unreferenced managed image cleanup.
+- Confirm in UI; if a media directory UUID is recorded, delete that dedicated Storage directory recursively.
+- If no directory is referenced, delete any individually referenced coin files.
+- Treat confirmed absence as success; on other Storage errors, do not delete the coin.
+- Remove the coin and its association rows in one DB transaction.
+- Storage deletion cannot be rolled back by PostgreSQL; report failures and retain/recover references as needed.
 - Repeated delete → 404.
 - Never implicitly delete ruler/period.

@@ -18,15 +18,19 @@
 |---|---|
 | NUMISMATICS_DB_URL / USER / PASSWORD | Private PostgreSQL database and least-privilege credentials |
 | NUMISMATICS_AUTH_USERNAME / PASSWORD_HASH | Backend-authenticated MVP account; hash stored as secret |
-| NUMISMATICS_STORAGE_BASE_URL | Internal Storage API root |
-| NUMISMATICS_STORAGE_ROOT_ID | Dedicated private Storage directory UUID |
-| NUMISMATICS_STORAGE_CREDENTIALS | Secret for machine-to-machine access as supported by deployed Storage |
+| `cz.kso.fabric.storage.base-path` | Internal Storage API root |
+| `cz.kso.fabric.storage.username` / `password` | Optional machine-to-machine Basic Auth credentials; HTTPS required |
+| `cz.kso.fabric.storage.ssl-bundle` | Optional Storage client TLS configuration |
+| `cz.kso.fabric.numismatics.storage.directory-id` | Required existing dedicated Storage root directory UUID |
 | NUMISMATICS_MAX_IMAGE_BYTES | Configurable per-image limit; proposed initial 10 MiB |
 | NUMISMATICS_MAX_BACKUP_BYTES | Configurable JSON transfer limit; proposed initial 256 MiB, review RPi memory and proxy limits |
 
 - Bounded streaming/staging; no unbounded Base64 buffering.
 - Enforce gateway/backend limits; validate decoded image dimensions, content type and bytes.
 - Secrets outside committed .env files; least-privilege DB role and narrowly scoped Storage access.
+- Provision the Numismatics root directory in Storage before startup.
+- Startup validates the configured root UUID through the Storage Directory API; absent directory, invalid credentials or unavailable Storage prevent startup.
+- Create per-coin directories lazily under that root; keep their UUIDs in the Numismatics database.
 
 ## Security
 
@@ -42,7 +46,7 @@
 
 ## Operations
 
-- Service Info + liveness/readiness; metadata readiness independent of Storage; separate private Storage health check.
+- Service Info + liveness/readiness; fail-fast Storage root check during startup, independent metadata operations once running; separate private Storage health check.
 - Coordinate DB and Storage backups; private off-host copy; test logical and operational restores.
-- Monitor request failures, DB health, image cleanup backlog, disk use, backup age; no record content logs.
-- Periodic cleanup/reconciliation in owned namespace only.
+- Monitor request failures, DB health, Storage disk use and backup age; no record content logs.
+- Manual orphan cleanup in the owned namespace only; automatic cleanup/reconciliation deferred.
