@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Fabric Numismatics API
-  version: 0.5.3
+  version: 0.5.4
   description: Draft private collection management API. The service owns catalog metadata and delegates managed images to
     Fabric Storage. Monetary amounts are CZK.
 servers:
@@ -140,8 +140,10 @@ components:
       $ref: components/parameters/common.yaml#/Page
     DryRun:
       $ref: components/parameters/import.yaml#/DryRun
-    FileName:
-      $ref: components/parameters/media.yaml#/FileName
+    ContentType:
+      $ref: components/parameters/media.yaml#/ContentType
+    ContentSHA256:
+      $ref: components/parameters/media.yaml#/ContentSHA256
     ShortNameFilter:
       $ref: components/parameters/period.yaml#/ShortNameFilter
     DefaultMintFilter:
@@ -179,6 +181,8 @@ components:
       $ref: components/responses/common.yaml#/PayloadTooLarge
     UnsupportedMediaType:
       $ref: components/responses/common.yaml#/UnsupportedMediaType
+    ChecksumMismatch:
+      $ref: components/responses/common.yaml#/ChecksumMismatch
     Unavailable:
       $ref: components/responses/common.yaml#/Unavailable
   schemas:

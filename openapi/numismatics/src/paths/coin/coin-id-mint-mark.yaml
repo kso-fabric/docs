@@ -36,21 +36,14 @@ put:
     - Coin
   operationId: putCoinMintMark
   summary: Upload or replace mint-mark image
-  description: Raw image body. The backend writes a new managed file to Storage before atomically updating the reference.
+  description: Raw image body. If the referenced Storage file exists, its content is replaced and its UUID is preserved. If no file is referenced or the referenced file no longer exists, a new file is uploaded and its UUID is stored. The filename is managed by the backend.
   parameters:
-    - $ref: ../../components/parameters/media.yaml#/FileName
+    - $ref: ../../components/parameters/media.yaml#/ContentType
+    - $ref: ../../components/parameters/media.yaml#/ContentSHA256
   requestBody:
     required: true
     content:
-      image/jpeg:
-        schema:
-          type: string
-          format: binary
-      image/png:
-        schema:
-          type: string
-          format: binary
-      image/webp:
+      application/octet-stream:
         schema:
           type: string
           format: binary
@@ -73,6 +66,8 @@ put:
       $ref: ../../components/responses/common.yaml#/PayloadTooLarge
     '415':
       $ref: ../../components/responses/common.yaml#/UnsupportedMediaType
+    '422':
+      $ref: ../../components/responses/common.yaml#/ChecksumMismatch
     '503':
       $ref: ../../components/responses/common.yaml#/Unavailable
 delete:

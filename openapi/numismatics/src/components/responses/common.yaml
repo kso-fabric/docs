@@ -46,3 +46,9 @@ Unavailable:
     application/problem+json:
       schema:
         $ref: ../schemas/common.yaml#/Problem
+ChecksumMismatch:
+  description: SHA-256 checksum does not match the uploaded image.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../schemas/common.yaml#/Problem

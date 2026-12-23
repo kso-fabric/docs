@@ -1,9 +1,16 @@
-FileName:
-  name: fileName
-  in: query
+ContentType:
+  name: X-Content-Type
+  in: header
+  required: true
+  schema:
+    type: string
+    example: image/jpeg
+  description: MIME type of the uploaded image (image/jpeg, image/png or image/webp).
+ContentSHA256:
+  name: X-Content-SHA256
+  in: header
   required: false
   schema:
     type: string
-    maxLength: 255
-    minLength: 1
-  description: Optional original image filename; sanitized before storing.
+    pattern: ^[a-fA-F0-9]{64}$
+  description: Expected SHA-256 checksum in hexadecimal.
