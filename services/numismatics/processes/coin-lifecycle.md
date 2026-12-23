@@ -10,7 +10,7 @@ sequenceDiagram
     DB-->>API: Committed record
     API-->>UI: 201 + Location + Coin
     UI->>API: PATCH /coin/{id}
-    API->>DB: Apply supplied fields/sets; validate resulting state and commit
+    API->>DB: Apply supplied fields/sets, validate resulting state and commit
     DB-->>API: Committed record
     API-->>UI: 200 Coin
 ```
