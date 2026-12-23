@@ -22,7 +22,7 @@ flowchart TD
 - Format: [Backup and portability](../migration.md).
 - Auth required; dry run default and non-mutating.
 - Revalidate on commit; dry run does not guarantee success.
-- Create dedicated coin directories for restored images and save their new UUIDs.
+- Create dedicated coin and ruler directories for restored images and save their new UUIDs; never restore source directory UUIDs.
 - Compensate already-created files/directories if staging fails.
 - Native restore: periods (null defaultRuler) → rulers + period_ruler → restore defaultRuler links → coins + period_coin/ruler_coin, within one transaction.
 - Validate both coin UUID sets, ruler period memberships and default ruler membership.

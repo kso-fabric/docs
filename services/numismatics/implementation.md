@@ -21,7 +21,7 @@
 | Search | Diacritics preserved; all list envelopes match Storage; combined coin filters and sort agree with CSV and filters agree with statistics; empty/out-of-range pages deterministic. |
 | Statistics | Distinguish records vs pieces; zero quantity, zero price, null price and no priced records handled; grouped totals reconcile with summary. |
 | Historical data | Ruler history is shared by all linked coins; free-text historical dates and open material labels retained. |
-| Storage | Validate configured root at startup; create per-coin directory lazily; enforce unique nullable directory UUID; upload/download image; keep UUID on replacement; recover missing file on upload; reject invalid MIME or hash mismatch; clear references only on successful deletion or confirmed absence. |
+| Storage | Validate configured root at startup; create directories lazily for coins and rulers; enforce unique nullable directory UUIDs in each table; recover missing directories; delete dedicated directory on owner deletion; upload/download image; keep UUID on replacement; recover missing file on upload; reject invalid MIME or hash mismatch; clear references only on successful deletion or confirmed absence. |
 | Import | Dry run leaves both systems unchanged; reject invalid refs and nonempty target; no published partial state on Storage/DB failure; native roundtrip preserves domain IDs, timestamps, memberships, values and image bytes. |
 | Export | Native export contains every referenced image or fails; CSV correctly quotes Czech text and neutralizes formulas. |
 | Security | All API, image and transfer endpoints require authentication; direct bypass, CSRF and unauthorized Storage access fail. |

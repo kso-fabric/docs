@@ -21,5 +21,7 @@
 - Coin links prevent deletion of a referenced period or ruler.
 - Period deletion also requires removing its ruler memberships first.
 - Ruler deletion removes its period memberships if no coins/defaults reference it.
+- After checking deletion eligibility, delete the ruler's dedicated Storage directory recursively (or the portrait file if no directory is referenced); treat confirmed absence as success.
+- Retain the ruler and its references if Storage deletion fails for another reason.
 - Clear/change defaultRuler before removing its membership or deleting that ruler.
 - Return 409 on conflicts; never silently detach coins.

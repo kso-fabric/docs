@@ -9,7 +9,7 @@
 - Image entry: source fileId, safe fileName, contentType, contentBase64.
 - Include all referenced images; fail if a referenced file cannot be exported.
 - Preserve domain UUIDs, timestamps, empty periods/rulers, associations and values.
-- Do not export internal media_directory_id values; Storage namespaces are deployment-specific.
+- Do not export internal `storage_directory_id` values; Storage namespaces are deployment-specific.
 - Logical snapshot only; not an infrastructure disaster-recovery backup.
 
 ## Restore
@@ -22,13 +22,13 @@
   - All references, non-empty coin period/ruler sets, unique membership IDs and default ruler membership.
   - Quantities and decimals; retain zero quantity and zero price.
   - Every referenced image, decoded bytes, MIME and size limits.
-- Stage images in Storage; create dedicated coin directories as needed and map source image UUIDs to newly allocated files in the destination namespace.
+- Stage images in Storage; create dedicated coin and ruler directories as needed and map source image UUIDs to newly allocated files in the destination namespace.
 - Restore within one database transaction:
   1. Insert periods with defaultRuler initially null.
   2. Insert rulers and period_ruler memberships.
   3. Restore defaultRuler links.
   4. Insert coins and their period_coin/ruler_coin memberships.
-- Preserve original domain IDs and timestamps; remap Storage file IDs and save newly allocated internal coin directory UUIDs.
+- Preserve original domain IDs and timestamps; remap Storage file IDs and save newly allocated internal coin and ruler directory UUIDs.
 - Compensate or reconcile staged images on failure; no partial published collection.
 - Return ImportReportDTO with counts and warnings.
 

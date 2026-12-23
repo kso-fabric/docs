@@ -18,6 +18,7 @@ package:
 Provides common Java contracts for Fabric services.
 
 - Identify and name resources.
+- Associate entities with dedicated Fabric Storage directories.
 - Access creation and modification timestamps.
 - Represent paginated API responses.
 - Distinguish creation and update requests.

@@ -21,7 +21,7 @@
 - OpenAPI-first; service-specific versioned API; generated Java and frontend clients.
 - Persist data server-side; changes survive application restart and browser replacement.
 - Preserve Czech diacritics and literal historical dates and references.
-- Store binary images in Storage, not PostgreSQL or browser localStorage. Track each coin's directory by its unique internal Storage UUID.
+- Store binary images in Storage, not PostgreSQL or browser localStorage. Track each coin's and ruler's dedicated directory by its internal Storage UUID.
 - Validate the configured existing Storage root at startup; metadata browsing/editing without image changes remains possible during a later Storage outage.
 - Use PostgreSQL transactions for domain mutations, deterministic pagination, explicit validation and structured errors.
 - No public collection endpoints; private network/database and authenticated HTTPS frontend/API.
@@ -41,5 +41,6 @@
 - Automatic identification/image recognition, market pricing, auction ingestion.
 - Public catalogue, multiple collections/tenants, accounting or sales.
 - Advanced grading, multi-currency conversion, additional per-side images.
+- Period-level media and optional default mint mark images (future extension).
 - Native mobile client, offline synchronization, arbitrary SQL.
 - Initial data population from external formats: one-time tooling outside the service.

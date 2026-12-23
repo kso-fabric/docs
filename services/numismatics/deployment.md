@@ -30,7 +30,7 @@
 - Secrets outside committed .env files; least-privilege DB role and narrowly scoped Storage access.
 - Provision the Numismatics root directory in Storage before startup.
 - Startup validates the configured root UUID through the Storage Directory API; absent directory, invalid credentials or unavailable Storage prevent startup.
-- Create per-coin directories lazily under that root; keep their UUIDs in the Numismatics database.
+- Create dedicated directories for coins and rulers lazily under that root; persist their UUIDs in `storage_directory_id` on each owning entity.
 
 ## Security
 

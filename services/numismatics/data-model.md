@@ -25,6 +25,7 @@ erDiagram
         text life_span
         text reign
         text monetary_reform
+        uuid storage_directory_id UK
         uuid portrait_file_id
     }
     COIN {
@@ -37,7 +38,7 @@ erDiagram
         numeric average_diameter
         numeric purchase_price
         bigint quantity
-        uuid media_directory_id UK
+        uuid storage_directory_id UK
         uuid photo_file_id
         uuid mint_mark_file_id
     }
@@ -128,17 +129,21 @@ erDiagram
 - Years/fineness remain literal text.
 - Average weight and diameter are supplied catalogue values, not calculated from the collection.
 
-### Internal Storage directory reference
+## Internal Storage directory references
 
-| SQL column | SQL type | Constraints | Meaning |
-|---|---|---|---|
-| media_directory_id | uuid | Nullable, unique | UUID of the coin's dedicated Storage directory |
+| Table | SQL column | SQL type | Constraints | Meaning |
+|---|---|---|---|---|
+| coin | storage_directory_id | uuid | Nullable, unique | Dedicated Storage directory UUID for coin photo and mint mark |
+| ruler | storage_directory_id | uuid | Nullable, unique | Dedicated Storage directory UUID for ruler portrait |
 
-- Entity field: `mediaDirectoryId`; excluded from CoinDTO, write requests and native backup DTOs.
-- Create the directory on the first image upload; its name may equal the coin UUID.
+- Entity field: `storageDirectoryId` on `CoinEntity` and `RulerEntity`; both implement `StorageDirectoryAware` from Common API.
+- Not exposed in CoinDTO, RulerDTO, write requests or native backup DTOs.
+- Create the directory on the first image upload; its name may equal the owning entity's UUID.
 - Resolve the directory by its stored UUID, never by its name during normal operations.
-- The configured Numismatics root directory UUID is not stored per coin.
-- File IDs and the directory ID are external references, not PostgreSQL foreign keys.
+- Allocate a dedicated directory per owner; do not share directories between coins and rulers.
+- The configured Numismatics root directory UUID is not stored per entity.
+- File and directory IDs are external references, not PostgreSQL foreign keys.
+- Periods do not own Storage directories in the current MVP.
 
 ## Membership tables
 
@@ -162,7 +167,7 @@ erDiagram
   - `period(id, default_ruler) → period_ruler(period_id, ruler_id)` (nullable default).
   - Restrict deletion of a period with memberships, or ruler referenced by coins/defaults.
   - Deleting a coin cascades only its own membership rows; deleting an unreferenced ruler cascades its period memberships.
-- Unique indexes/constraints: normalized period name, global normalized ruler name, coin.media_directory_id (multiple nulls are allowed).
+- Unique indexes/constraints: normalized period name, global normalized ruler name, coin.storage_directory_id and ruler.storage_directory_id (multiple nulls are allowed; uniqueness is per table).
 - Quantity >= 0 (preserve zero-quantity reference rows).
 - Non-negative exact decimals: PostgreSQL numeric / Java BigDecimal; no silent rounding or binary floating point.
 - Unknown numeric values = null, not zero.
@@ -178,3 +183,4 @@ erDiagram
 - Separate mint, denomination, catalogue, grading and material dictionaries.
 - Individual specimens (one record may represent several pieces).
 - Separate per-side photos; acquisition events.
+- Optional period-level media (e.g. a suggested mint mark image), deferred until requested.

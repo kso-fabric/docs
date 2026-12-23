@@ -25,6 +25,21 @@ public class PeriodEntity implements
 }
 ```
 
+## Storage directory references
+
+- Implement `StorageDirectoryAware` on entities that own a dedicated Storage directory (for example, Numismatics coins and rulers).
+- The interface extends `Identifiable<UUID>` and exposes a readable and writable directory UUID.
+- Keep the reference nullable until a directory is allocated; the consuming service manages allocation, persistence and cleanup.
+- Use a released Common API version containing this interface; it is not part of the 1.0.0 example above.
+
+```java
+public class CoinEntity implements
+        StorageDirectoryAware,
+        Timestamped<Instant> {
+    // Existing id, storageDirectoryId, timestamps and accessors.
+}
+```
+
 ## Generic utilities
 
 ```java
