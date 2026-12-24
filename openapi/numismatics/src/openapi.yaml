@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Fabric Numismatics API
-  version: 0.5.4
+  version: 0.5.5
   description: Draft private collection management API. The service owns catalog metadata and delegates managed images to
     Fabric Storage. Monetary amounts are CZK.
 servers:
@@ -232,7 +232,13 @@ components:
       $ref: components/schemas/statistics.yaml#/CollectionSummaryDTO
     MetalStatisticsDTO:
       $ref: components/schemas/statistics.yaml#/MetalStatisticsDTO
+    MetalStatisticsListDTO:
+      $ref: components/schemas/statistics.yaml#/MetalStatisticsListDTO
     RulerStatisticsDTO:
       $ref: components/schemas/statistics.yaml#/RulerStatisticsDTO
+    RulerStatisticsListDTO:
+      $ref: components/schemas/statistics.yaml#/RulerStatisticsListDTO
     MintStatisticsDTO:
       $ref: components/schemas/statistics.yaml#/MintStatisticsDTO
+    MintStatisticsListDTO:
+      $ref: components/schemas/statistics.yaml#/MintStatisticsListDTO

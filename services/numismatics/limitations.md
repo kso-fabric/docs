@@ -1,6 +1,6 @@
 # Known limitations and decisions
 
-- Specification 0.5.4; confirm open domain decisions with collector.
+- Specification 0.5.5; confirm open domain decisions with collector.
 
 | Question / decision | Proposed MVP behavior |
 |---|---|

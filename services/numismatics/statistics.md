@@ -27,7 +27,18 @@
 - Average price: totalPurchasePrice / pricedRecordCount; null without known price.
 - Mint share: group quantity / total matching quantity × 100; zero on zero denominator.
 - Decimal arithmetic; round only for display.
-- Sort: coinCount DESC, display label, UUID where applicable.
+- Sort: coinCount DESC, display label ASC (null mint last), ruler UUID ASC where applicable.
+
+## Pagination
+
+- Summary (`CollectionSummaryDTO`): unpaginated; covers all matching records.
+- Grouped endpoints: `MetalStatisticsListDTO`, `RulerStatisticsListDTO`, `MintStatisticsListDTO`.
+- Standard list envelope: items, total, page, limit, totalPages.
+- page: zero-based, default 0; limit: default 100, range 1–1000.
+- Apply filters and aggregation before sorting and paginating groups.
+- total counts matching groups before pagination; totalPages = ceil(total / limit), or 0 for no groups.
+- Out-of-range page: empty items, unchanged total and totalPages.
+- Coin sort/order parameters do not apply. Mint share is always based on all filtered matching pieces.
 
 ## Calculation rules
 

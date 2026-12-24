@@ -171,3 +171,96 @@ MintStatisticsDTO:
     - pricedRecordCount
     - totalPurchasePrice
     - sharePercent
+MetalStatisticsListDTO:
+  type: object
+  additionalProperties: false
+  required:
+    - items
+    - total
+    - page
+    - limit
+    - totalPages
+  properties:
+    items:
+      type: array
+      items:
+        $ref: '#/MetalStatisticsDTO'
+    total:
+      type: integer
+      format: int64
+      minimum: 0
+      description: Total matching material groups before pagination.
+    page:
+      type: integer
+      minimum: 0
+    limit:
+      type: integer
+      minimum: 1
+      maximum: 1000
+    totalPages:
+      type: integer
+      format: int64
+      minimum: 0
+      description: Ceiling of total / limit; 0 when total is 0.
+RulerStatisticsListDTO:
+  type: object
+  additionalProperties: false
+  required:
+    - items
+    - total
+    - page
+    - limit
+    - totalPages
+  properties:
+    items:
+      type: array
+      items:
+        $ref: '#/RulerStatisticsDTO'
+    total:
+      type: integer
+      format: int64
+      minimum: 0
+      description: Total matching ruler groups before pagination.
+    page:
+      type: integer
+      minimum: 0
+    limit:
+      type: integer
+      minimum: 1
+      maximum: 1000
+    totalPages:
+      type: integer
+      format: int64
+      minimum: 0
+      description: Ceiling of total / limit; 0 when total is 0.
+MintStatisticsListDTO:
+  type: object
+  additionalProperties: false
+  required:
+    - items
+    - total
+    - page
+    - limit
+    - totalPages
+  properties:
+    items:
+      type: array
+      items:
+        $ref: '#/MintStatisticsDTO'
+    total:
+      type: integer
+      format: int64
+      minimum: 0
+      description: Total matching mint groups before pagination.
+    page:
+      type: integer
+      minimum: 0
+    limit:
+      type: integer
+      minimum: 1
+      maximum: 1000
+    totalPages:
+      type: integer
+      format: int64
+      minimum: 0
+      description: Ceiling of total / limit; 0 when total is 0.

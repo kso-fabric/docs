@@ -4,7 +4,9 @@ get:
   operationId: getMetalStatistics
   summary: Get metal statistics
   description: Apply identical filters as coin list, before pagination. Filters combine with AND; invalid ranges return 400.
-    Aggregations use distinct matching coin UUIDs before grouping. Amounts in CZK. Group results sorted by physical piece count descending, then label and id.
+    Aggregations use distinct matching coin UUIDs before grouping. Amounts in CZK. Group results sorted by coinCount descending, then metal label ascending.
+    Pagination applies to grouped results only, after aggregation and sorting; total counts groups, not coin records or pieces.
+    A page beyond the last page returns empty items with unchanged total and totalPages. No groups return total 0 and totalPages 0.
   parameters:
     - $ref: ../../components/parameters/common.yaml#/PeriodIds
     - $ref: ../../components/parameters/common.yaml#/RulerIds
@@ -42,15 +44,15 @@ get:
     - $ref: ../../components/parameters/common.yaml#/CreatedTo
     - $ref: ../../components/parameters/common.yaml#/UpdatedFrom
     - $ref: ../../components/parameters/common.yaml#/UpdatedTo
+    - $ref: ../../components/parameters/common.yaml#/Limit
+    - $ref: ../../components/parameters/common.yaml#/Page
   responses:
     '200':
       description: Success
       content:
         application/json:
           schema:
-            type: array
-            items:
-              $ref: ../../components/schemas/statistics.yaml#/MetalStatisticsDTO
+            $ref: ../../components/schemas/statistics.yaml#/MetalStatisticsListDTO
     '400':
       $ref: ../../components/responses/common.yaml#/BadRequest
     '401':
