@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Storage API
-  version: 0.2.2
+  version: 0.3.0
   description: Fabric file storage service.
 servers:
   - url: /storage-api/v1
@@ -350,6 +350,46 @@ paths:
         '409':
           description: Directory is not empty and recursive is false.
       description: Returns 404 if the ID does not identify a directory.
+  /directories/{id}/content:
+    parameters:
+      - $ref: '#/components/parameters/DirectoryId'
+    get:
+      tags:
+        - Directory
+      operationId: downloadDirectory
+      summary: Download directory contents as ZIP
+      description: Recursively stream the logical directory tree as a ZIP archive. Entry paths are relative to the selected directory, which is not included as a wrapping entry. Preserve logical item names, file bytes and empty child directories. An empty selected directory produces a valid empty ZIP. Authorize the complete subtree; do not silently omit inaccessible or missing files. Reject names that cannot safely be represented as ZIP path segments. Storage UUIDs, checksums, content types and custom metadata are not encoded as a separate manifest. The compressed response length is not known in advance. If an error occurs after headers are committed, abort the stream without completing a valid-looking partial ZIP.
+      responses:
+        '200':
+          description: ZIP archive of the directory contents.
+          headers:
+            Content-Disposition:
+              description: Attachment filename ending in .zip.
+              schema:
+                type: string
+          content:
+            application/zip:
+              schema:
+                type: string
+                format: binary
+        '401':
+          description: Authentication required.
+        '403':
+          description: Access to the directory or a descendant is forbidden.
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Directory contents cannot be safely archived, or changed during preparation.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: File content is missing or the archive could not be prepared.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /items:
     get:
       tags:

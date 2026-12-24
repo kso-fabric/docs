@@ -1,8 +1,8 @@
 openapi: 3.1.0
 info:
   title: Fabric Numismatics API
-  version: 0.5.5
-  description: Draft private collection management API. The service owns catalog metadata and delegates managed images to Fabric Storage. Monetary amounts are CZK.
+  version: 0.6.0
+  description: Draft private collection management API. The service owns catalog metadata and delegates managed images to Fabric Storage. Media is downloaded directly from Storage by file UUID; collection backups are ZIP archives. Monetary amounts are CZK.
 servers:
   - url: /numismatics-api/v1
     description: Numismatics API
@@ -498,37 +498,6 @@ paths:
   /coin/{id}/photo:
     parameters:
       - $ref: '#/components/parameters/Id'
-    get:
-      tags:
-        - Coin
-      operationId: getCoinPhoto
-      summary: Download photo image
-      responses:
-        '200':
-          description: Original uploaded image.
-          content:
-            image/jpeg:
-              schema:
-                type: string
-                format: binary
-            image/png:
-              schema:
-                type: string
-                format: binary
-            image/webp:
-              schema:
-                type: string
-                format: binary
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '503':
-          $ref: '#/components/responses/Unavailable'
     put:
       tags:
         - Coin
@@ -589,37 +558,6 @@ paths:
   /coin/{id}/mint-mark:
     parameters:
       - $ref: '#/components/parameters/Id'
-    get:
-      tags:
-        - Coin
-      operationId: getCoinMintMark
-      summary: Download mint-mark image
-      responses:
-        '200':
-          description: Original uploaded image.
-          content:
-            image/jpeg:
-              schema:
-                type: string
-                format: binary
-            image/png:
-              schema:
-                type: string
-                format: binary
-            image/webp:
-              schema:
-                type: string
-                format: binary
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '503':
-          $ref: '#/components/responses/Unavailable'
     put:
       tags:
         - Coin
@@ -680,37 +618,6 @@ paths:
   /ruler/{id}/portrait:
     parameters:
       - $ref: '#/components/parameters/Id'
-    get:
-      tags:
-        - Ruler
-      operationId: getRulerPortrait
-      summary: Download portrait image
-      responses:
-        '200':
-          description: Original uploaded image.
-          content:
-            image/jpeg:
-              schema:
-                type: string
-                format: binary
-            image/png:
-              schema:
-                type: string
-                format: binary
-            image/webp:
-              schema:
-                type: string
-                format: binary
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '503':
-          $ref: '#/components/responses/Unavailable'
     put:
       tags:
         - Ruler
@@ -1010,24 +917,25 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '503':
           $ref: '#/components/responses/Unavailable'
-  /import/json:
+  /import/zip:
     post:
       tags:
         - Import
       operationId: importCollection
-      summary: Validate or import collection JSON
-      description: Restore a native fabric-numismatics version 1 backup. Dry run is non-mutating; commit requires an empty collection and exclusive import lock. Validation and image staging precede one database transaction. Never silently overwrite existing records.
+      summary: Validate or restore collection ZIP
+      description: Restore a native fabric-numismatics version 2 ZIP archive with manifest.json, periods.json, rulers.json, coins.json and media/ entries. The JSON files are UTF-8; image content is binary, not Base64. The manifest maps source Storage file UUIDs to relative archive paths and MIME types. See the backup and portability specification for the archive format. Dry run is non-mutating; commit requires an empty collection and exclusive import lock. Validate the complete archive and stage referenced images before one domain database transaction. Preserve domain UUIDs and timestamps; allocate new Storage file and directory UUIDs. Never silently overwrite existing records. Version 1 JSON backups are not accepted.
       parameters:
         - $ref: '#/components/parameters/DryRun'
       requestBody:
         required: true
         content:
-          application/json:
+          application/zip:
             schema:
-              $ref: '#/components/schemas/CollectionBackupDTO'
+              type: string
+              format: binary
       responses:
         '200':
-          description: Success
+          description: Import validation or commit report.
           content:
             application/json:
               schema:
@@ -1046,25 +954,26 @@ paths:
           $ref: '#/components/responses/UnsupportedMediaType'
         '503':
           $ref: '#/components/responses/Unavailable'
-  /export/json:
+  /export/zip:
     get:
       tags:
         - Export
       operationId: exportCollection
-      summary: Export complete collection JSON
-      description: Not filtered. Fail rather than omit missing images. Exports domain IDs and image bytes; not an infrastructure disaster-recovery backup.
+      summary: Export complete collection ZIP
+      description: Export an unfiltered logical backup (fabric-numismatics version 2). Include manifest.json, periods.json, rulers.json, coins.json and the contents of the dedicated Storage root under media/. The manifest indexes all referenced images by source Storage file UUID, relative archive path and MIME type. Preserve domain UUIDs and timestamps. Do not silently omit missing referenced images. The ZIP is streamed; if a failure occurs after headers are committed, abort the response rather than return a complete-looking partial archive. This is not an infrastructure disaster-recovery backup.
       responses:
         '200':
-          description: Self-contained native version 1 snapshot, including images.
+          description: Self-contained ZIP backup with JSON metadata and binary media.
           content:
-            application/json:
+            application/zip:
               schema:
-                $ref: '#/components/schemas/CollectionBackupDTO'
+                type: string
+                format: binary
           headers:
             Content-Disposition:
               schema:
                 type: string
-              description: Attachment filename.
+              description: Attachment filename ending in .zip.
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -1638,72 +1547,6 @@ components:
           schema:
             $ref: '#/components/schemas/Problem'
   schemas:
-    BackupImageDTO:
-      type: object
-      additionalProperties: false
-      properties:
-        fileId:
-          type: string
-          description: Source Storage UUID; remapped on restore.
-          format: uuid
-        fileName:
-          type: string
-          maxLength: 255
-          minLength: 1
-        contentType:
-          type: string
-          enum:
-            - image/jpeg
-            - image/png
-            - image/webp
-        contentBase64:
-          type: string
-          description: Base64 encoded binary content.
-          contentEncoding: base64
-      required:
-        - fileId
-        - fileName
-        - contentType
-        - contentBase64
-    CollectionBackupDTO:
-      type: object
-      additionalProperties: false
-      properties:
-        format:
-          type: string
-          const: fabric-numismatics
-        version:
-          type: integer
-          const: 1
-        exportedAt:
-          type: string
-          description: Snapshot timestamp.
-          format: date-time
-        periods:
-          type: array
-          items:
-            $ref: '#/components/schemas/PeriodDTO'
-        rulers:
-          type: array
-          items:
-            $ref: '#/components/schemas/RulerDTO'
-        coins:
-          type: array
-          items:
-            $ref: '#/components/schemas/CoinDTO'
-        images:
-          type: array
-          items:
-            $ref: '#/components/schemas/BackupImageDTO'
-      required:
-        - format
-        - version
-        - exportedAt
-        - periods
-        - rulers
-        - coins
-        - images
-      description: Self-contained portable backup. Domain UUIDs and timestamps are retained; Storage UUIDs are remapped on restore. Restore periods with null defaultRuler, create rulers and their period memberships, then restore defaultRuler links and coins with their memberships within the same transaction. Ruler and coin association arrays carry all domain links.
     ImportReportDTO:
       type: object
       additionalProperties: false
@@ -1730,7 +1573,7 @@ components:
           type: integer
           format: int64
           minimum: 0
-          description: Unique binary files to be imported or actually imported.
+          description: Unique referenced images to be imported or actually imported; excludes unreferenced media entries.
         warnings:
           type: array
           items:
@@ -2122,13 +1965,13 @@ components:
           type:
             - string
             - 'null'
-          description: Storage file UUID for combined obverse/reverse picture.
+          description: Storage file UUID for combined obverse/reverse picture. Download directly via the Storage File API (GET /files/{id}/content).
           format: uuid
         mintMarkFileId:
           type:
             - string
             - 'null'
-          description: Storage file UUID for mint mark image.
+          description: Storage file UUID for mint mark image. Download directly via the Storage File API (GET /files/{id}/content).
           format: uuid
         createdAt:
           type: string
@@ -2573,7 +2416,7 @@ components:
           type:
             - string
             - 'null'
-          description: Storage file UUID for ruler portrait.
+          description: Storage file UUID for ruler portrait. Download directly via the Storage File API (GET /files/{id}/content).
           format: uuid
         createdAt:
           type: string
