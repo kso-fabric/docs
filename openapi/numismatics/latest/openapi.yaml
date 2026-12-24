@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Fabric Numismatics API
-  version: 0.5.4
+  version: 0.5.5
   description: Draft private collection management API. The service owns catalog metadata and delegates managed images to Fabric Storage. Monetary amounts are CZK.
 servers:
   - url: /numismatics-api/v1
@@ -833,7 +833,7 @@ paths:
         - Statistics
       operationId: getMetalStatistics
       summary: Get metal statistics
-      description: Apply identical filters as coin list, before pagination. Filters combine with AND; invalid ranges return 400. Aggregations use distinct matching coin UUIDs before grouping. Amounts in CZK. Group results sorted by physical piece count descending, then label and id.
+      description: Apply identical filters as coin list, before pagination. Filters combine with AND; invalid ranges return 400. Aggregations use distinct matching coin UUIDs before grouping. Amounts in CZK. Group results sorted by coinCount descending, then metal label ascending. Pagination applies to grouped results only, after aggregation and sorting; total counts groups, not coin records or pieces. A page beyond the last page returns empty items with unchanged total and totalPages. No groups return total 0 and totalPages 0.
       parameters:
         - $ref: '#/components/parameters/PeriodIds'
         - $ref: '#/components/parameters/RulerIds'
@@ -871,15 +871,15 @@ paths:
         - $ref: '#/components/parameters/CreatedTo'
         - $ref: '#/components/parameters/UpdatedFrom'
         - $ref: '#/components/parameters/UpdatedTo'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Page'
       responses:
         '200':
           description: Success
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/MetalStatisticsDTO'
+                $ref: '#/components/schemas/MetalStatisticsListDTO'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -894,7 +894,7 @@ paths:
         - Statistics
       operationId: getRulerStatistics
       summary: Get ruler statistics
-      description: Apply identical filters as coin list, before pagination. Filters combine with AND; invalid ranges return 400. Aggregations use distinct matching coin UUIDs before grouping. Amounts in CZK. Group by global ruler UUID; each matching coin contributes once per linked ruler, including co-rulers, so group sums may overlap. Group results sorted by physical piece count descending, then label and id.
+      description: Apply identical filters as coin list, before pagination. Filters combine with AND; invalid ranges return 400. Aggregations use distinct matching coin UUIDs before grouping. Amounts in CZK. Group by global ruler UUID; each matching coin contributes once per linked ruler, including co-rulers, so group sums may overlap. Group results sorted by coinCount descending, then rulerName ascending and rulerId ascending. Pagination applies to grouped results only, after aggregation and sorting; total counts groups, not coin records or pieces. A page beyond the last page returns empty items with unchanged total and totalPages. No groups return total 0 and totalPages 0.
       parameters:
         - $ref: '#/components/parameters/PeriodIds'
         - $ref: '#/components/parameters/RulerIds'
@@ -932,15 +932,15 @@ paths:
         - $ref: '#/components/parameters/CreatedTo'
         - $ref: '#/components/parameters/UpdatedFrom'
         - $ref: '#/components/parameters/UpdatedTo'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Page'
       responses:
         '200':
           description: Success
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/RulerStatisticsDTO'
+                $ref: '#/components/schemas/RulerStatisticsListDTO'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -955,7 +955,7 @@ paths:
         - Statistics
       operationId: getMintStatistics
       summary: Get mint statistics
-      description: Apply identical filters as coin list, before pagination. Filters combine with AND; invalid ranges return 400. Aggregations use distinct matching coin UUIDs before grouping. Amounts in CZK. Group results sorted by physical piece count descending, then label and id.
+      description: Apply identical filters as coin list, before pagination. Filters combine with AND; invalid ranges return 400. Aggregations use distinct matching coin UUIDs before grouping. Amounts in CZK. Group results sorted by coinCount descending, then mint label ascending (null last). Pagination applies to grouped results only, after aggregation and sorting; total counts groups, not coin records or pieces. A page beyond the last page returns empty items with unchanged total and totalPages. No groups return total 0 and totalPages 0. Mint share uses the total quantity of all matching coins, not the current page.
       parameters:
         - $ref: '#/components/parameters/PeriodIds'
         - $ref: '#/components/parameters/RulerIds'
@@ -993,15 +993,15 @@ paths:
         - $ref: '#/components/parameters/CreatedTo'
         - $ref: '#/components/parameters/UpdatedFrom'
         - $ref: '#/components/parameters/UpdatedTo'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Page'
       responses:
         '200':
           description: Success
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/MintStatisticsDTO'
+                $ref: '#/components/schemas/MintStatisticsListDTO'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -2720,6 +2720,37 @@ components:
         - coinCount
         - pricedRecordCount
         - totalPurchasePrice
+    MetalStatisticsListDTO:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - total
+        - page
+        - limit
+        - totalPages
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/MetalStatisticsDTO'
+        total:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Total matching material groups before pagination.
+        page:
+          type: integer
+          minimum: 0
+        limit:
+          type: integer
+          minimum: 1
+          maximum: 1000
+        totalPages:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Ceiling of total / limit; 0 when total is 0.
     RulerStatisticsDTO:
       description: Group by global ruler UUID. A coin contributes once per linked ruler; group totals may overlap.
       type: object
@@ -2763,6 +2794,37 @@ components:
         - pricedRecordCount
         - totalPurchasePrice
         - averagePurchasePrice
+    RulerStatisticsListDTO:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - total
+        - page
+        - limit
+        - totalPages
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/RulerStatisticsDTO'
+        total:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Total matching ruler groups before pagination.
+        page:
+          type: integer
+          minimum: 0
+        limit:
+          type: integer
+          minimum: 1
+          maximum: 1000
+        totalPages:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Ceiling of total / limit; 0 when total is 0.
     MintStatisticsDTO:
       type: object
       additionalProperties: false
@@ -2804,3 +2866,34 @@ components:
         - pricedRecordCount
         - totalPurchasePrice
         - sharePercent
+    MintStatisticsListDTO:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - total
+        - page
+        - limit
+        - totalPages
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/MintStatisticsDTO'
+        total:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Total matching mint groups before pagination.
+        page:
+          type: integer
+          minimum: 0
+        limit:
+          type: integer
+          minimum: 1
+          maximum: 1000
+        totalPages:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Ceiling of total / limit; 0 when total is 0.
