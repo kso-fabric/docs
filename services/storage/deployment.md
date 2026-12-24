@@ -12,7 +12,7 @@
 
 - Verify persistent disk is mounted before starting containers.
 - Back up database and binary content before migrations.
-- Verify API, upload, download and integrity after deployment.
+- Verify API, upload, file and directory ZIP download and integrity after deployment. Confirm gateway streaming/timeouts and archive limits on the target environment.
 - Keep database and unauthenticated backend off the public Internet.
 
 Exact environment values and proxy configuration belong to deployment-specific documentation; not verified here.

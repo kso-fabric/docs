@@ -1,0 +1,45 @@
+post:
+  tags:
+    - Import
+  operationId: importCollection
+  summary: Validate or restore collection ZIP
+  description: >-
+    Restore a native fabric-numismatics version 2 ZIP archive with manifest.json,
+    periods.json, rulers.json, coins.json and media/ entries. The JSON files are UTF-8;
+    image content is binary, not Base64. The manifest maps source Storage file UUIDs
+    to relative archive paths and MIME types. See the backup and portability
+    specification for the archive format. Dry run is non-mutating; commit requires
+    an empty collection and exclusive import lock. Validate the complete archive
+    and stage referenced images before one domain database transaction. Preserve
+    domain UUIDs and timestamps; allocate new Storage file and directory UUIDs.
+    Never silently overwrite existing records. Version 1 JSON backups are not accepted.
+  parameters:
+    - $ref: ../../components/parameters/import.yaml#/DryRun
+  requestBody:
+    required: true
+    content:
+      application/zip:
+        schema:
+          type: string
+          format: binary
+  responses:
+    '200':
+      description: Import validation or commit report.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/backup.yaml#/ImportReportDTO
+    '400':
+      $ref: ../../components/responses/common.yaml#/BadRequest
+    '401':
+      $ref: ../../components/responses/common.yaml#/Unauthorized
+    '403':
+      $ref: ../../components/responses/common.yaml#/Forbidden
+    '409':
+      $ref: ../../components/responses/common.yaml#/Conflict
+    '413':
+      $ref: ../../components/responses/common.yaml#/PayloadTooLarge
+    '415':
+      $ref: ../../components/responses/common.yaml#/UnsupportedMediaType
+    '503':
+      $ref: ../../components/responses/common.yaml#/Unavailable

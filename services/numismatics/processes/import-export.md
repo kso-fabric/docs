@@ -1,8 +1,10 @@
 # Collection import and export
 
+## Import
+
 ```mermaid
 flowchart TD
-    Input[Native v1 JSON backup] --> Validate[Parse and validate complete snapshot]
+    Input[Native v2 ZIP backup] --> Validate[Validate ZIP, manifest, JSON and images]
     Validate --> Valid{Valid?}
     Valid -->|No| Error[Problem response]
     Valid -->|Yes| Dry{dryRun?}
@@ -10,27 +12,45 @@ flowchart TD
     Dry -->|No| Lock[Exclusive import / empty target check]
     Lock --> Empty{Empty?}
     Empty -->|No| Conflict[409 Conflict]
-    Empty -->|Yes| Stage[Stage validated images in Storage]
+    Empty -->|Yes| Stage[Stage referenced images in Storage]
     Stage --> Tx[One domain DB transaction]
     Tx --> OK{Committed?}
     OK -->|Yes| Result[Import report]
     OK -->|No| Cleanup[Compensate staged files]
 ```
 
-## Import
-
 - Format: [Backup and portability](../migration.md).
 - Auth required; dry run default and non-mutating.
-- Revalidate on commit; dry run does not guarantee success.
+- Validate the entire ZIP, limits, safe entry names, domain arrays, manifest mapping and image bytes before writes. Revalidate on commit; dry run does not guarantee success.
 - Create dedicated coin and ruler directories for restored images and save their new UUIDs; never restore source directory UUIDs.
+- Use the manifest to resolve source file UUIDs to ZIP paths and supported MIME types. Ignore unreferenced media with a warning.
 - Compensate already-created files/directories if staging fails.
 - Native restore: periods (null defaultRuler) → rulers + period_ruler → restore defaultRuler links → coins + period_coin/ruler_coin, within one transaction.
 - Validate both coin UUID sets, ruler period memberships and default ruler membership.
+- Clean up staging files on success or failure.
 
 ## Export
 
-- Auth required; consistent metadata snapshot.
-- Coordinate image updates and deletion with snapshot preparation and streaming; stable file UUIDs can refer to mutable content.
-- Validate availability before response where possible; abort failed stream, never valid-looking partial backup.
+```mermaid
+sequenceDiagram
+    participant UI
+    participant API as ExportService
+    participant DB as PostgreSQL
+    participant Storage
+    UI->>API: GET /export/zip
+    API->>API: Coordinate domain and media writes
+    API->>DB: Snapshot domain records and media references
+    DB-->>API: Complete collection
+    API->>Storage: Validate referenced file metadata
+    Storage-->>API: File paths and MIME types
+    API->>Storage: GET /directories/{rootId}/content
+    Storage-->>API: Directory ZIP stream
+    API->>API: Copy entries into media/ and add JSON files
+    API-->>UI: Stream complete ZIP attachment
+```
+
+- Auth required; consistent metadata snapshot. Coordinate image updates and deletion throughout snapshot preparation and archive generation.
+- Use Storage recursive ZIP download, not individual image downloads. Validate all referenced media entries and do not finalize the outer ZIP if the source archive or stream is incomplete.
+- Produce one ZIP, no nested archive and no Base64. Use bounded disk staging when required for validation; never buffer all media in heap.
+- Do not expose private Storage URLs or service credentials in the archive.
 - CSV: shared filters/sort; no binary reads; use stored safe names or resolve names; unavailable required name → 503.
-- Never expose private Storage URLs.

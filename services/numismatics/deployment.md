@@ -9,8 +9,8 @@
 
 - Backend + DB on private Raspberry Pi network.
 - Existing Oracle gateway / WireGuard; HTTPS frontend.
-- Gateway route: /numismatics-api/v1; no separate public backend port.
-- No public DB or Storage management endpoints.
+- Gateway routes: /numismatics-api/v1 for Numismatics and authenticated /storage-api/v1/files/{id}/content for direct media reads. No separate public backend port.
+- No public DB or unrestricted Storage management endpoints. Configure a separate browser-facing Storage base URL; keep internal Storage credentials server-side.
 
 ## Proposed settings
 
@@ -23,10 +23,10 @@
 | `cz.kso.fabric.storage.ssl-bundle` | Optional Storage client TLS configuration |
 | `cz.kso.fabric.numismatics.storage.directory-id` | Required existing dedicated Storage root directory UUID |
 | NUMISMATICS_MAX_IMAGE_BYTES | Configurable per-image limit; proposed initial 10 MiB |
-| NUMISMATICS_MAX_BACKUP_BYTES | Configurable JSON transfer limit; proposed initial 256 MiB, review RPi memory and proxy limits |
+| NUMISMATICS_MAX_BACKUP_BYTES | Configurable ZIP upload limit; proposed initial 256 MiB, review disk/proxy limits |
 
-- Bounded streaming/staging; no unbounded Base64 buffering.
-- Enforce gateway/backend limits; validate decoded image dimensions, content type and bytes.
+- Bounded streaming/staging, with separate limits on ZIP entry count, individual files and total expanded bytes; no full-archive heap buffering.
+- Enforce gateway/backend limits; validate archive paths, image dimensions, content type and bytes.
 - Secrets outside committed .env files; least-privilege DB role and narrowly scoped Storage access.
 - Provision the Numismatics root directory in Storage before startup.
 - Startup validates the configured root UUID through the Storage Directory API; absent directory, invalid credentials or unavailable Storage prevent startup.
@@ -34,14 +34,14 @@
 
 ## Security
 
-- MVP: HTTP Basic over HTTPS; backend auth on every endpoint, including statistics, images, exports.
+- MVP: HTTP Basic over HTTPS; backend auth on every endpoint, including statistics, image writes and exports. Direct image reads must be authenticated and authorized at the Storage/gateway boundary.
 - Do not trust UI checks or unauthenticated forwarding headers.
 - Secure auth forwarding; private routing; prevent direct bypass.
 - Coordinate gateway Basic auth; avoid two incompatible Authorization headers.
-- Same-origin browser requests; CSRF protection (also cached Basic credentials), strict CORS, safe headers.
+- Prefer same-origin browser routes; configure strict CORS if Storage uses another origin. Do not embed service-account credentials in frontend config. Protect mutations against CSRF, including cached Basic credentials.
 - No logging request bodies, authorization headers, private provenance or prices.
-- Safe image serving; no SVG/executables/public Storage URLs.
-- If Storage lacks resource auth: isolate dedicated namespace, network and credentials; verify boundaries before publication.
+- Safe image serving; no SVG/executables or unauthenticated image access. Browser Storage access is read-only for managed collection media; mutations remain in Numismatics.
+- If Storage lacks resource auth: restrict the authenticated gateway's media route to the dedicated collection namespace using a verified access boundary; do not expose unrestricted file-ID downloads. Direct browser media serving must wait until that boundary exists.
 - AS/JWT, service permissions, possible distinct users: later migration; version API security scheme accordingly.
 
 ## Operations

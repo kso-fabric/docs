@@ -1,71 +1,3 @@
-BackupImageDTO:
-  type: object
-  additionalProperties: false
-  properties:
-    fileId:
-      type: string
-      description: Source Storage UUID; remapped on restore.
-      format: uuid
-    fileName:
-      type: string
-      maxLength: 255
-      minLength: 1
-    contentType:
-      type: string
-      enum:
-        - image/jpeg
-        - image/png
-        - image/webp
-    contentBase64:
-      type: string
-      description: Base64 encoded binary content.
-      contentEncoding: base64
-  required:
-    - fileId
-    - fileName
-    - contentType
-    - contentBase64
-CollectionBackupDTO:
-  type: object
-  additionalProperties: false
-  properties:
-    format:
-      type: string
-      const: fabric-numismatics
-    version:
-      type: integer
-      const: 1
-    exportedAt:
-      type: string
-      description: Snapshot timestamp.
-      format: date-time
-    periods:
-      type: array
-      items:
-        $ref: period.yaml#/PeriodDTO
-    rulers:
-      type: array
-      items:
-        $ref: ruler.yaml#/RulerDTO
-    coins:
-      type: array
-      items:
-        $ref: coin.yaml#/CoinDTO
-    images:
-      type: array
-      items:
-        $ref: '#/BackupImageDTO'
-  required:
-    - format
-    - version
-    - exportedAt
-    - periods
-    - rulers
-    - coins
-    - images
-  description: Self-contained portable backup. Domain UUIDs and timestamps are retained; Storage UUIDs are remapped on restore.
-    Restore periods with null defaultRuler, create rulers and their period memberships, then restore defaultRuler links and
-    coins with their memberships within the same transaction. Ruler and coin association arrays carry all domain links.
 ImportReportDTO:
   type: object
   additionalProperties: false
@@ -92,7 +24,7 @@ ImportReportDTO:
       type: integer
       format: int64
       minimum: 0
-      description: Unique binary files to be imported or actually imported.
+      description: Unique referenced images to be imported or actually imported; excludes unreferenced media entries.
     warnings:
       type: array
       items:

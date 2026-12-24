@@ -8,11 +8,11 @@
 | FR-02 | Maintain one global ruler/authority with zero or more period memberships. | Ruler |
 | FR-03 | Manage coins with one or more periods and rulers; retain stable UUIDs and independent association sets. | Coin |
 | FR-04 | Search, filter, sort and page records; navigate by issuer. | Coin |
-| FR-05 | Store coin (obverse/reverse combined), mint mark and portrait images; replace, display and remove them. | Coin, Ruler |
+| FR-05 | Store coin (obverse/reverse combined), mint mark and portrait images; replace and remove through Numismatics; display through authenticated Storage reads. | Coin, Ruler, Storage File API |
 | FR-06 | Preserve descriptive history, attribution, condition, metrology, purchase and provenance data. | Coin, Ruler |
 | FR-07 | Show collection totals and grouped statistics by issuer, material and mint. | Statistics |
-| FR-08 | Restore a validated native Numismatics JSON backup, including images. | Import |
-| FR-09 | Download a complete portable backup and filtered CSV table. | Export |
+| FR-08 | Restore a validated native Numismatics ZIP backup with JSON metadata and raw images. | Import |
+| FR-09 | Download a complete portable ZIP backup and filtered CSV table. | Export |
 | FR-10 | Support partial updates to editable entity fields and complete replacement of selected membership sets. | Coin, Period, Ruler PATCH |
 | FR-11 | Permit authenticated access to the private collection only. | All endpoints |
 
@@ -32,7 +32,7 @@
 
 - Czech UI: period sidebar, record editor, search/table, statistics, import/export.
 - Period defaults: ruler, nominal, mint, metal. Average measurement labels: Průměrná hmotnost, Průměrný průměr.
-- Image previews or client-generated placeholders; placeholders are not stored.
+- Image previews fetched directly from authorized Storage file-content endpoints using DTO file UUIDs; client-generated placeholders for absent/unavailable images. Placeholders are not stored.
 - Client-side navigation/filter controls; stable API IDs and pagination.
 - No arbitrary SQL execution.
 

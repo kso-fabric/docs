@@ -137,12 +137,12 @@ erDiagram
 | ruler | storage_directory_id | uuid | Nullable, unique | Dedicated Storage directory UUID for ruler portrait |
 
 - Entity field: `storageDirectoryId` on `CoinEntity` and `RulerEntity`; both implement `StorageDirectoryAware` from Common API.
-- Not exposed in CoinDTO, RulerDTO, write requests or native backup DTOs.
-- Create the directory on the first image upload; its name may equal the owning entity's UUID.
+- Not exposed in CoinDTO, RulerDTO, write requests or backup JSON files.
+- Create the directory on the first image upload; use the owning entity's UUID as its logical name.
 - Resolve the directory by its stored UUID, never by its name during normal operations.
 - Allocate a dedicated directory per owner; do not share directories between coins and rulers.
 - The configured Numismatics root directory UUID is not stored per entity.
-- File and directory IDs are external references, not PostgreSQL foreign keys.
+- File and directory IDs are external references, not PostgreSQL foreign keys. API-visible media file UUIDs are used for direct authenticated Storage downloads. They are source identifiers in backups and are remapped on restore.
 - Periods do not own Storage directories in the current MVP.
 
 ## Membership tables

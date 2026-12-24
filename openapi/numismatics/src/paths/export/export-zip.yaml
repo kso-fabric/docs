@@ -1,0 +1,35 @@
+get:
+  tags:
+    - Export
+  operationId: exportCollection
+  summary: Export complete collection ZIP
+  description: >-
+    Export an unfiltered logical backup (fabric-numismatics version 2).
+    Include manifest.json, periods.json, rulers.json, coins.json and the contents
+    of the dedicated Storage root under media/. The manifest indexes all referenced
+    images by source Storage file UUID, relative archive path and MIME type.
+    Preserve domain UUIDs and timestamps. Do not silently omit missing referenced
+    images. The ZIP is streamed; if a failure occurs after headers are committed,
+    abort the response rather than return a complete-looking partial archive.
+    This is not an infrastructure disaster-recovery backup.
+  responses:
+    '200':
+      description: Self-contained ZIP backup with JSON metadata and binary media.
+      content:
+        application/zip:
+          schema:
+            type: string
+            format: binary
+      headers:
+        Content-Disposition:
+          schema:
+            type: string
+          description: Attachment filename ending in .zip.
+    '400':
+      $ref: ../../components/responses/common.yaml#/BadRequest
+    '401':
+      $ref: ../../components/responses/common.yaml#/Unauthorized
+    '403':
+      $ref: ../../components/responses/common.yaml#/Forbidden
+    '503':
+      $ref: ../../components/responses/common.yaml#/Unavailable

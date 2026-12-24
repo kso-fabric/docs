@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Storage API
-  version: 0.2.2
+  version: 0.3.0
   description: Fabric file storage service.
 servers:
   - url: /storage-api/v1
@@ -23,6 +23,8 @@ paths:
     $ref: 'paths/directory/directories.yaml'
   /directories/{id}:
     $ref: 'paths/directory/directories-id.yaml'
+  /directories/{id}/content:
+    $ref: 'paths/directory/directories-id-content.yaml'
   /items:
     $ref: 'paths/item/items.yaml'
   /items/{id}:

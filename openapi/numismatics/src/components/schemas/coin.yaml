@@ -385,13 +385,13 @@ CoinDTO:
       type:
         - string
         - 'null'
-      description: Storage file UUID for combined obverse/reverse picture.
+      description: Storage file UUID for combined obverse/reverse picture. Download directly via the Storage File API (GET /files/{id}/content).
       format: uuid
     mintMarkFileId:
       type:
         - string
         - 'null'
-      description: Storage file UUID for mint mark image.
+      description: Storage file UUID for mint mark image. Download directly via the Storage File API (GET /files/{id}/content).
       format: uuid
     createdAt:
       type: string

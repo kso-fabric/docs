@@ -5,6 +5,7 @@
 - File system: binary content under `discRoot/<UUID>`.
 - Directories are logical; no matching physical directory tree.
 - Renaming or moving an item does not move its binary content.
+- Directory ZIP download traverses the logical hierarchy and reads each file by UUID, preserving logical names and empty directories without creating a physical directory tree.
 
 ```mermaid
 flowchart TD
@@ -31,3 +32,4 @@ flowchart TD
 - Binary writes and deletes require separate cleanup or compensation.
 - Directory sizes are maintained incrementally to avoid recursive reads.
 - SHA-256 is calculated while writing binary content.
+- Directory downloads coordinate subtree mutations with archive preparation and streaming; do not return a valid-looking partial archive. No distributed snapshot guarantee for external changes outside Storage.
