@@ -35,13 +35,13 @@ flowchart TD
 - Statistics: database aggregation; shared list/CSV filters.
 - MediaService: shared Storage directory/file operations, image uploads, replacement and deletion for coins and rulers. Browser downloads use separately authorized Storage access; never disclose Numismatics service credentials.
 - CoinService / RulerService: load and authorize owner, manage transactions and persist Storage references. MediaService works with `StorageDirectoryAware` rather than concrete entities or repositories.
-- Import/Export: native ZIP archive with JSON DTO arrays and raw binary media, CSV export and reference validation. Export consumes the root directory ZIP from Storage.
+- Import/Export: native ZIP archive with JSON DTO arrays and raw binary media, CSV export and reference validation. Export consumes the root directory ZIP from Storage with useIds=true. File UUIDs identify media entries directly; directory UUIDs preserve source hierarchy and are not restored.
 - Orphan reconciliation: deferred; no public cleanup entity or required cleanup table in the current MVP.
 
 ## Dependency and failure model
 
 - PostgreSQL: metadata CRUD independent of Storage after successful startup.
-- Storage: required for startup directory validation, image writes and native ZIP export/restore. Directory download requires Storage API 0.3.0.
+- Storage: required for startup directory validation, image writes and native ZIP export/restore. UUID-named directory download requires Storage API 0.3.1.
   - Outage → 503 for affected operations; retain metadata and references.
   - Missing files: direct Storage downloads return 404; uploads through Numismatics can recreate a referenced missing file and update the reference.
   - No second permanent blob store.

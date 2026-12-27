@@ -1,6 +1,6 @@
 # API design
 
-- Contract: [OpenAPI latest](../../openapi/numismatics/latest/openapi.yaml) (0.6.0), OpenAPI 3.1.
+- Contract: [OpenAPI latest](../../openapi/numismatics/latest/openapi.yaml) (0.7.0), OpenAPI 3.1.
 - Singular resources; tags: Period, Ruler, Coin, Statistics, Import, Export.
 - Backend base: `/numismatics-api/v1`
 
@@ -59,7 +59,7 @@
   - Replace existing Storage content and retain its file UUID; if no referenced file exists, upload a new file and store its UUID.
   - Internal coin and ruler Storage directory UUIDs are not exposed by the API.
 - Media download: the UI uses photoFileId, mintMarkFileId or portraitFileId from the DTO and calls Fabric Storage directly: GET /files/{id}/content, relative to /storage-api/v1. A null reference means no image; a missing file returns Storage 404. Numismatics has no image GET endpoints.
-- Backup transfer: application/zip; GET /export/zip exports the entire collection, POST /import/zip accepts only native ZIP version 2 and supports dryRun. CSV remains a separate filtered export. See [Backup and portability](migration.md).
+- Backup transfer: application/zip; GET /export/zip exports the entire collection, POST /import/zip accepts only native ZIP version 3 and supports dryRun. Media is archived under Storage UUID-based paths (useIds=true); the manifest records MIME types by source file UUID. CSV remains a separate filtered export. See [Backup and portability](migration.md).
 - Media DELETE: 204, including already-absent association on existing entity.
 - Resource DELETE: 204; missing → 404; referenced parent/conflicting move → 409.
 - All requests authenticated.

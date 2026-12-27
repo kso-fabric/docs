@@ -10,7 +10,7 @@
 - Integrity checks detect presence and size differences, not content corruption or directory-size inconsistencies.
 - Integrity checks do not repair data and may observe active operations.
 
-- ZIP directory download is a new API design, not yet implemented; no Storage metadata manifest or directory restore endpoint is included.
+- ZIP directory download is a new API design; verify both logical-name and UUID-name modes. No Storage metadata manifest or directory restore endpoint is included.
 
 ## Verification scope
 

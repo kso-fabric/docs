@@ -1,13 +1,13 @@
 # Backup and portability
 
-## Native ZIP (format version 2)
+## Native ZIP (format version 3)
 
 - GET /export/zip returns an attachment (`application/zip`); POST /import/zip accepts the same media type.
 - Complete logical collection backup, not an infrastructure disaster-recovery backup.
-- One ZIP format only. The previous monolithic version 1 JSON with Base64 images is no longer supported.
+- One ZIP format only. Versions 1 (Base64 JSON) and 2 (logical filenames and manifest paths) are not supported.
 - All JSON entries are UTF-8. Binary media remains binary; no Base64 encoding.
 
-Example archive layout (UUIDs illustrative):
+Example archive layout (source Storage UUIDs illustrative):
 
 ```text
 numismatics-backup.zip
@@ -17,10 +17,10 @@ numismatics-backup.zip
 ├── coins.json
 └── media/
     ├── 2f28ab41-174e-4773-b0d7-f980143937c1/
-    │   ├── coinPhoto
-    │   └── mintMark
+    │   ├── e735696f-30b1-4add-a936-644845063759
+    │   └── 2cccf72e-df3f-4ec3-b7d7-9271073b79bc
     └── c85e6d9d-4c47-41c5-9180-e40724ae4b93/
-        └── portrait
+        └── 7bca9f0e-d6a8-43dc-af4a-b48a42a75ebb
 ```
 
 - The four JSON files are required, even for an empty collection.
@@ -28,21 +28,29 @@ numismatics-backup.zip
 - Preserve domain UUIDs, timestamps, empty periods/rulers, associations and values; no list/pagination envelopes.
 - Associations: RulerDTO.periodIds, CoinDTO.periodIds and CoinDTO.rulerIds.
 - The configured Storage root itself is not a ZIP entry; its complete relative subtree is placed under `media/`. There may be no media entries when the root is empty.
-- Owner directories are normally named after domain UUIDs; managed file names are `coinPhoto`, `mintMark` and `portrait`. The manifest identifies actual paths; never infer file identity from an arbitrary filename alone.
-- Internal Storage directory UUIDs are not exported. The media UUIDs in the domain DTOs identify the source files only.
+- Every descendant file and directory path segment is its canonical lowercase hyphenated **source Storage UUID** (not a domain entity UUID). Files have no extensions; directory entries end in a slash.
+- The hierarchy is retained, but a file is identified solely by its UUID basename; no path lookup from logical filenames and no manifest path mapping are required.
+- The source directory UUIDs appear only in the archive paths; they are not added to the entity JSON files and are never reused on restore. Media UUIDs in the domain DTOs identify the source files.
 
 ### Manifest
 
 ```json
 {
   "format": "fabric-numismatics",
-  "version": 2,
-  "exportedAt": "2026-12-24T12:00:00Z",
+  "version": 3,
+  "exportedAt": "2026-12-27T12:00:00Z",
   "serviceVersion": "0.1.0",
   "images": [
     {
       "fileId": "e735696f-30b1-4add-a936-644845063759",
-      "path": "media/2f28ab41-174e-4773-b0d7-f980143937c1/coinPhoto",
+      "contentType": "image/jpeg"
+    },
+    {
+      "fileId": "2cccf72e-df3f-4ec3-b7d7-9271073b79bc",
+      "contentType": "image/png"
+    },
+    {
+      "fileId": "7bca9f0e-d6a8-43dc-af4a-b48a42a75ebb",
       "contentType": "image/jpeg"
     }
   ]
@@ -52,28 +60,27 @@ numismatics-backup.zip
 | Field | Type / constraint |
 |---|---|
 | format | String; exactly `fabric-numismatics` |
-| version | Integer; exactly 2 (backup format, independent of API/service version) |
+| version | Integer; exactly 3 (backup format, independent of API/service version) |
 | exportedAt | ISO 8601 date-time with offset; snapshot timestamp |
 | serviceVersion | Nonempty string; producing service version; informational |
 | images | Array; empty if no managed images are referenced |
-| images[].fileId | Source Storage UUID, unique within the manifest |
-| images[].path | Unique, safe, case-sensitive relative ZIP entry path beneath `media/`; must identify a regular file |
+| images[].fileId | Source Storage file UUID, unique within the manifest; matches the basename of exactly one regular media entry |
 | images[].contentType | `image/jpeg`, `image/png` or `image/webp` |
 
 - Index each referenced media file exactly once. The set of indexed UUIDs must equal the set of non-null photoFileId, mintMarkFileId and portraitFileId values in the three domain arrays.
-- Each image belongs to one owner and role; ambiguous duplicate references or paths are invalid. The indexed path must correspond to the referenced Storage file in the owner's dedicated directory.
-- Storage file metadata is used to establish the mapping (actual names, parent directory and MIME), not to download each file separately. Validate the actual image bytes and supported MIME.
-- Example: the CoinDTO with id `2f28ab41-174e-4773-b0d7-f980143937c1` has photoFileId equal to the manifest UUID above. The corresponding entry contains its original bytes.
-- The complete Storage subtree can contain files no longer referenced by domain entities. These are not indexed, produce a warning on import, and are not restored into the new collection. Reject unsafe paths anywhere in the archive.
-- Do not export credentials, internal root/directory UUIDs, Storage tags or custom metadata. This is a logical Numismatics backup, not a Storage database backup.
+- Each image belongs to one owner and role; ambiguous duplicate references or duplicate file UUIDs in the archive are invalid, even if the files occur under different directories.
+- Example: a CoinDTO with photoFileId `e735696f-30b1-4add-a936-644845063759` refers directly to the media entry with that UUID as its basename, independent of the source directory UUID. Its MIME type is in the manifest.
+- Storage file metadata is used to validate ownership and retain the MIME type, not to discover archive paths or download each image separately.
+- The complete Storage subtree can contain files no longer referenced by domain entities. These are not indexed, produce a warning on import, and are not restored into the new collection. Reject unsafe or non-UUID media path segments anywhere beneath media/.
+- Do not export credentials, the configured root UUID, Storage tags or custom metadata. This is a logical Numismatics backup, not a Storage database backup.
 
 ## Export
 
 - Coordinate metadata and media mutations for the complete export; prohibit unrelated writes to the dedicated Storage namespace while exporting.
-- Snapshot all domain DTOs and validate that every non-null image reference resolves to the correct file and owner directory within the configured root.
-- Request the entire root with Storage API 0.3.0: GET /directories/{id}/content.
+- Snapshot all domain DTOs and validate that every non-null image reference resolves to the correct file and owner directory within the configured root. Use stored directory UUIDs and Storage metadata to validate ownership; do not rely on logical names.
+- Request the entire root with Storage API 0.3.1: GET /directories/{id}/content?useIds=true.
 - Copy directory ZIP entries into the outer ZIP with the `media/` prefix; do not embed a second ZIP file. Add the four JSON files.
-- Validate the complete upstream archive and referenced paths. Stream with bounded memory; use bounded disk staging if necessary for complete ZIP validation.
+- Validate the complete upstream archive, canonical UUID paths, unique file UUIDs and presence of all referenced images. Verify referenced file entries belong to the expected source owner directories; validate supported MIME and actual image bytes. Stream with bounded memory; use bounded disk staging if necessary for complete ZIP validation.
 - Fail if required content is missing or inconsistent. If a failure occurs after headers are committed, abort without finalizing a valid-looking partial ZIP; never append an error object to the ZIP stream.
 
 ## Restore
@@ -84,12 +91,13 @@ numismatics-backup.zip
 - Validate before any Storage or database mutation:
   - Complete readable ZIP including central directory and CRC; reject truncated or corrupt archives.
   - No absolute paths, drive prefixes, backslashes, traversal segments, duplicate entries or symbolic links. Reject file/directory conflicts and unexpected top-level entries.
+  - All path segments beneath media/ must be canonical Storage UUIDs. Reject a file UUID appearing in multiple entries or as a directory; a directory UUID must represent one logical path.
   - Bound compressed size, entry count, individual expanded file size, total expanded bytes and image dimensions; never trust declared ZIP sizes alone.
   - Manifest format/version and required fields; domain UUIDs, normalized names and field limits.
   - All references, non-empty coin period/ruler sets, unique membership IDs and default ruler membership.
   - Quantities and decimals; retain zero quantity and zero price.
-  - Every indexed image, matching UUID/path, complete bytes, supported MIME and size limits. Unknown unreferenced files beneath media/ are skipped with warnings after safe archive validation.
-- Stage only referenced images in Storage; create dedicated coin and ruler directories as needed and map source image UUIDs to newly allocated file UUIDs in the target namespace. Upload with the indexed MIME type and backend-managed filename.
+  - Index regular media entries by UUID basename. Match every referenced file UUID and manifest MIME type to exactly one entry; validate complete bytes, supported MIME and size limits. Unknown unreferenced files beneath media/ are skipped with warnings after safe archive validation.
+- Stage only referenced images in Storage; create dedicated coin and ruler directories as needed and map source image UUIDs to newly allocated file UUIDs in the target namespace. Derive target owner and role from the domain DTOs, not the archive's source directory UUIDs. Upload with the manifest MIME type and backend-managed filename.
 - Restore within one database transaction:
   1. Insert periods with defaultRuler initially null.
   2. Insert rulers and period_ruler memberships.
@@ -120,6 +128,6 @@ ID,Období,Panovník,Životní_data,Období_vlády,Mincovní_reforma,Nominál,D�
 ## Acceptance
 
 - Export and restore a native backup into a separate empty test instance.
-- Compare domain IDs, timestamps, quantities, prices, memberships, text and media bytes.
-- Verify that invalid references, nonempty targets and interrupted restores do not publish partial data.
+- Compare domain IDs, timestamps, quantities, prices, memberships, text, media bytes and MIME types; verify correct remapping of Storage UUIDs.
+- Verify that invalid references, duplicate media UUIDs, non-UUID paths, nonempty targets and interrupted restores do not publish partial data.
 - Initial population from external files belongs to a separate one-time script using the service API; no dedicated import format in the service.

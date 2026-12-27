@@ -4,15 +4,16 @@ post:
   operationId: importCollection
   summary: Validate or restore collection ZIP
   description: >-
-    Restore a native fabric-numismatics version 2 ZIP archive with manifest.json,
+    Restore a native fabric-numismatics version 3 ZIP archive with manifest.json,
     periods.json, rulers.json, coins.json and media/ entries. The JSON files are UTF-8;
-    image content is binary, not Base64. The manifest maps source Storage file UUIDs
-    to relative archive paths and MIME types. See the backup and portability
+    image content is binary, not Base64. Every media path segment is a source
+    Storage UUID; file basenames are the UUIDs referenced by the domain DTOs.
+    The manifest records MIME types by file UUID without an archive path. See the backup and portability
     specification for the archive format. Dry run is non-mutating; commit requires
     an empty collection and exclusive import lock. Validate the complete archive
     and stage referenced images before one domain database transaction. Preserve
     domain UUIDs and timestamps; allocate new Storage file and directory UUIDs.
-    Never silently overwrite existing records. Version 1 JSON backups are not accepted.
+    Never silently overwrite existing records. Earlier backup versions are not accepted.
   parameters:
     - $ref: ../../components/parameters/import.yaml#/DryRun
   requestBody:

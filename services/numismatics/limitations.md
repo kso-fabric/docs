@@ -1,6 +1,6 @@
 # Known limitations and decisions
 
-- Specification 0.6.0; confirm open domain decisions with collector.
+- Specification 0.7.0; confirm open domain decisions with collector.
 
 | Question / decision | Proposed MVP behavior |
 |---|---|
@@ -20,7 +20,7 @@
 | Storage directories | Configured root UUID validated on startup; coin and ruler directory UUIDs stored in database, unique per entity table and nullable; no normal name lookup. |
 | Media consistency | Update existing file content in place; missing referenced file recovered on next upload. Distributed transactions and automatic orphan cleanup are deferred. |
 | Storage outage | Prevents startup; metadata operations remain available during a later outage. |
-| Portability | Native ZIP version 2 (JSON metadata + binary media) for backup and restore; CSV for tabular export. Previous Base64 JSON format unsupported. |
+| Portability | Native ZIP version 3 (JSON metadata + UUID-named binary media) for backup and restore; CSV for tabular export. Previous versions unsupported. |
 | Record ordering | Preserve domain UUIDs and period order in native backups. Coin default sort: CREATED_AT ASC, then UUID ASC. |
 | Edit conflicts | Last-write-wins for changed fields/sets; partial updates retain omitted values; no optimistic locking/ETag in the current contract. |
 | Import conflicts | Empty-only, dry run by default; no merge/overwrite. |
