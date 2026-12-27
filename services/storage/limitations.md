@@ -5,14 +5,16 @@
 - Upload DB failure or delete I/O failure may leave orphan files.
 - Content replacement compensation is not crash recovery.
 - Recursive deletion is not atomic; partial failure may leave stale sizes.
-- No explicit locking for concurrent subtree moves or content replacement in the inspected implementation; the new directory download needs mutation coordination or detection and an aborted stream on inconsistency.
+- No explicit locking for concurrent subtree moves or content replacement; a directory download is not guaranteed to represent an atomic snapshot. Mutation coordination or detection remains future work.
 - Space checks are advisory; unknown-length uploads skip precheck.
 - Integrity checks detect presence and size differences, not content corruption or directory-size inconsistencies.
 - Integrity checks do not repair data and may observe active operations.
 
-- ZIP directory download is a new API design; verify both logical-name and UUID-name modes. No Storage metadata manifest or directory restore endpoint is included.
+- Directory ZIP download prepares the full compressed archive on disk before sending it; the client waits for preparation, and sufficient temporary disk space is required for concurrent requests.
+- Scheduled cleanup is a fallback, not an exact retention guarantee. It also does not exclude active temporary files whose last modification predates the retention threshold.
+- No Storage metadata manifest or directory restore endpoint is included.
 
 ## Verification scope
 
-- Process flows based on FileService, DirectoryService, ItemService, StorageService and FileController read from repository main.
+- Process flows based on FileService, DirectoryService, ItemService, StorageService and FileController. Directory download and temporary cleanup configuration were rechecked against the Storage 0.3.1 server on main.
 - API paths other than the controller methods, schema details, deployment settings and converter implementation were not independently rechecked in this pass; review against current OpenAPI and configuration before committing.
