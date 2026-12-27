@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Fabric Numismatics API
-  version: 0.7.1
+  version: 0.7.2
   description: Draft private collection management API. The service owns catalog metadata and delegates managed images to Fabric Storage. Media is downloaded directly from Storage by file UUID; collection backups are ZIP archives. Monetary amounts are CZK.
 servers:
   - url: /numismatics-api/v1
@@ -923,7 +923,7 @@ paths:
         - Import
       operationId: importCollection
       summary: Validate or restore collection ZIP
-      description: Restore a native fabric-numismatics version 3 ZIP archive with manifest.json, periods.json, rulers.json, coins.json and media/ entries. The JSON files are UTF-8; image content is binary, not Base64. Every media path segment is a source Storage UUID; file basenames are the UUIDs referenced by the domain DTOs. The ManifestDTO records MIME types and required lowercase hexadecimal SHA-256 content hashes by file UUID, without an archive path. Verify each referenced image's uncompressed bytes against its hash before accepting the archive. See the backup and portability specification for the archive format. Dry run is non-mutating; commit requires an empty collection and exclusive import lock. Validate the complete archive and stage referenced images before one domain database transaction. Preserve domain UUIDs and timestamps; allocate new Storage file and directory UUIDs. Never silently overwrite existing records. Earlier backup versions are not accepted.
+      description: Restore a native fabric-numismatics version 3 ZIP archive with manifest.json, periods.json, rulers.json, coins.json and media/ entries. The JSON files are UTF-8; file content is binary, not Base64. Every media path segment is a source Storage UUID; file basenames are the UUIDs referenced by the domain DTOs. ManifestDTO.files records MIME types and required lowercase hexadecimal SHA-256 content hashes by file UUID, without an archive path. Accept any nonempty MIME type, including application/octet-stream; do not identify or decode images. Verify each referenced file's uncompressed bytes against its hash before accepting the archive. Restore referenced files with the recorded MIME type. See the backup and portability specification for the archive format. Dry run is non-mutating; commit requires an empty collection and exclusive import lock. Validate the complete archive and stage referenced files before one domain database transaction. Preserve domain UUIDs and timestamps; allocate new Storage file and directory UUIDs. Never silently overwrite existing records. Earlier backup versions are not accepted.
       parameters:
         - $ref: '#/components/parameters/DryRun'
       requestBody:
@@ -960,7 +960,7 @@ paths:
         - Export
       operationId: exportCollection
       summary: Export complete collection ZIP
-      description: Export an unfiltered logical backup (fabric-numismatics version 3). Include manifest.json, periods.json, rulers.json, coins.json and the contents of the dedicated Storage root under media/, downloaded with useIds=true. Every descendant entry path segment uses its own source Storage UUID. The ManifestDTO records each referenced image's file UUID, MIME type and lowercase hexadecimal SHA-256 content hash. Verify the image bytes against the expected hash; no path mapping is required. Preserve domain UUIDs and timestamps. Do not silently omit missing referenced images. The ZIP is streamed; if a failure occurs after headers are committed, abort the response rather than return a complete-looking partial archive. This is not an infrastructure disaster-recovery backup.
+      description: Export an unfiltered logical backup (fabric-numismatics version 3). Include manifest.json, periods.json, rulers.json, coins.json and the contents of the dedicated Storage root under media/, downloaded with useIds=true. Every descendant entry path segment uses its own source Storage UUID. ManifestDTO.files records each referenced file UUID, MIME type and lowercase hexadecimal SHA-256 content hash. Preserve the Storage MIME type without a format whitelist; use application/octet-stream when it is unavailable. Verify the original file bytes against the expected hash; no path mapping or image decoding is required. Preserve domain UUIDs and timestamps. Do not silently omit missing referenced files. The ZIP is streamed; if a failure occurs after headers are committed, abort the response rather than return a complete-looking partial archive. This is not an infrastructure disaster-recovery backup.
       responses:
         '200':
           description: Self-contained ZIP backup with JSON metadata and binary media.
@@ -1570,20 +1570,20 @@ components:
         serviceVersion:
           type: string
           minLength: 1
-        images:
+        files:
           type: array
           description: Each referenced source Storage file UUID must appear exactly once.
           items:
-            $ref: '#/components/schemas/ManifestImageDTO'
+            $ref: '#/components/schemas/ManifestFileDTO'
       required:
         - format
         - version
         - exportedAt
         - serviceVersion
-        - images
-    ManifestImageDTO:
+        - files
+    ManifestFileDTO:
       type: object
-      description: Metadata for one referenced binary image in the backup.
+      description: Metadata for one referenced binary file in the backup.
       additionalProperties: false
       properties:
         fileId:
@@ -1592,14 +1592,12 @@ components:
           description: Original Storage file UUID matching the media ZIP entry basename.
         contentType:
           type: string
-          enum:
-            - image/jpeg
-            - image/png
-            - image/webp
+          minLength: 1
+          description: Original Storage MIME type, without a format whitelist. Use application/octet-stream if unavailable.
         contentHash:
           type: string
           pattern: ^[a-f0-9]{64}$
-          description: SHA-256 digest of the original uncompressed image bytes, encoded as lowercase hexadecimal.
+          description: SHA-256 digest of the original uncompressed file bytes, encoded as lowercase hexadecimal.
       required:
         - fileId
         - contentType
