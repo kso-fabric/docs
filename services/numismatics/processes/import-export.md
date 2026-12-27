@@ -21,9 +21,9 @@ flowchart TD
 
 - Format: [Backup and portability](../migration.md).
 - Auth required; dry run default and non-mutating.
-- Validate the entire ZIP, limits, safe entry names, domain arrays, manifest MIME types, UUID entry names and image bytes before writes. Revalidate on commit; dry run does not guarantee success.
+- Validate the entire ZIP, limits, safe entry names, domain arrays, manifest MIME types and SHA-256 content hashes, UUID entry names and image bytes before writes. Revalidate on commit; dry run does not guarantee success.
 - Create dedicated coin and ruler directories for restored images and save their new UUIDs; never restore source directory UUIDs.
-- Resolve source file UUIDs from the regular-file entry basenames beneath media/ and obtain the MIME type from the manifest. Reject duplicate file UUIDs even across different directories. Ignore unreferenced media with a warning.
+- Resolve source file UUIDs from the regular-file entry basenames beneath media/ and obtain the MIME type and expected SHA-256 hash from the manifest. Recompute the hash over uncompressed image bytes before staging and pass the verified digest to Storage on upload. Reject duplicate file UUIDs even across different directories. Ignore unreferenced media with a warning.
 - Compensate already-created files/directories if staging fails.
 - Native restore: periods (null defaultRuler) → rulers + period_ruler → restore defaultRuler links → coins + period_coin/ruler_coin, within one transaction.
 - Validate both coin UUID sets, ruler period memberships and default ruler membership.
@@ -42,7 +42,7 @@ sequenceDiagram
     API->>DB: Snapshot domain records and media references
     DB-->>API: Complete collection
     API->>Storage: Validate referenced file metadata
-    Storage-->>API: File UUIDs, parent IDs and MIME types
+    Storage-->>API: File UUIDs, parent IDs, MIME types and hashes
     API->>Storage: GET /directories/{rootId}/content?useIds=true
     Storage-->>API: Directory ZIP stream
     API->>API: Copy entries into media/ and add JSON files
@@ -50,7 +50,7 @@ sequenceDiagram
 ```
 
 - Auth required; consistent metadata snapshot. Coordinate image updates and deletion throughout snapshot preparation and archive generation.
-- Use Storage recursive ZIP download with useIds=true, not individual image downloads. Validate all referenced UUID-named media entries and do not finalize the outer ZIP if the source archive or stream is incomplete.
+- Use Storage recursive ZIP download with useIds=true, not individual image downloads. Validate all referenced UUID-named media entries, including their SHA-256 hashes against Storage metadata, and do not finalize the outer ZIP if the source archive or stream is incomplete.
 - Produce one ZIP, no nested archive and no Base64. Use bounded disk staging when required for validation; never buffer all media in heap.
 - Do not expose private Storage URLs or service credentials in the archive.
 - CSV: shared filters/sort; no binary reads; use stored safe names or resolve names; unavailable required name → 503.

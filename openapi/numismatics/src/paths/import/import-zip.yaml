@@ -8,8 +8,10 @@ post:
     periods.json, rulers.json, coins.json and media/ entries. The JSON files are UTF-8;
     image content is binary, not Base64. Every media path segment is a source
     Storage UUID; file basenames are the UUIDs referenced by the domain DTOs.
-    The manifest records MIME types by file UUID without an archive path. See the backup and portability
-    specification for the archive format. Dry run is non-mutating; commit requires
+    The ManifestDTO records MIME types and required lowercase hexadecimal SHA-256
+    content hashes by file UUID, without an archive path. Verify each referenced
+    image's uncompressed bytes against its hash before accepting the archive.
+    See the backup and portability specification for the archive format. Dry run is non-mutating; commit requires
     an empty collection and exclusive import lock. Validate the complete archive
     and stage referenced images before one domain database transaction. Preserve
     domain UUIDs and timestamps; allocate new Storage file and directory UUIDs.

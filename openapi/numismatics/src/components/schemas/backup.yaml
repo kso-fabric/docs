@@ -1,3 +1,62 @@
+ManifestDTO:
+  type: object
+  description: Metadata stored in manifest.json inside a native collection backup ZIP.
+  additionalProperties: false
+  properties:
+    format:
+      type: string
+      enum:
+        - fabric-numismatics
+    version:
+      type: integer
+      format: int32
+      description: Native backup format version, independent of the service or API version.
+      enum:
+        - 3
+      x-enum-varnames:
+        - V3
+    exportedAt:
+      type: string
+      format: date-time
+    serviceVersion:
+      type: string
+      minLength: 1
+    images:
+      type: array
+      description: Each referenced source Storage file UUID must appear exactly once.
+      items:
+        $ref: '#/ManifestImageDTO'
+  required:
+    - format
+    - version
+    - exportedAt
+    - serviceVersion
+    - images
+
+ManifestImageDTO:
+  type: object
+  description: Metadata for one referenced binary image in the backup.
+  additionalProperties: false
+  properties:
+    fileId:
+      type: string
+      format: uuid
+      description: Original Storage file UUID matching the media ZIP entry basename.
+    contentType:
+      type: string
+      enum:
+        - image/jpeg
+        - image/png
+        - image/webp
+    contentHash:
+      type: string
+      pattern: '^[a-f0-9]{64}$'
+      description: SHA-256 digest of the original uncompressed image bytes, encoded as lowercase hexadecimal.
+  required:
+    - fileId
+    - contentType
+    - contentHash
+
 ImportReportDTO:
   type: object
   additionalProperties: false
