@@ -1,0 +1,4 @@
+basicAuth:
+  type: http
+  scheme: basic
+  description: MVP private deployment over TLS; replace with Fabric AS bearer token integration in a later contract revision.

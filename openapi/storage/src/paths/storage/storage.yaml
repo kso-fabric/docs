@@ -1,0 +1,12 @@
+get:
+  tags:
+    - Storage
+  operationId: getStorageInfo
+  summary: Get storage capacity and usage
+  responses:
+    '200':
+      description: Storage information
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/schemas/storage.yaml#/StorageInfo'

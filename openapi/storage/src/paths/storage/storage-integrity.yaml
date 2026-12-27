@@ -1,0 +1,26 @@
+get:
+  tags:
+    - Storage
+  operationId: getStorageIntegrity
+  summary: Check storage integrity
+  description: 'Performs a full scan of the storage directory and compares
+
+    physical files with database records.
+
+
+    This operation may be slow for large storage volumes.
+
+    File checksums are not recalculated.
+
+    No files or database records are modified.
+
+    '
+  responses:
+    '200':
+      description: Storage integrity report
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/schemas/storage.yaml#/StorageIntegrity'
+    '500':
+      description: Internal server error

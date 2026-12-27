@@ -1,0 +1,13 @@
+TypeFilter:
+  name: type
+  in: query
+  description: Restrict results to one item type.
+  schema:
+    $ref: '../schemas/item.yaml#/ItemType'
+ItemId:
+  name: id
+  in: path
+  required: true
+  schema:
+    type: string
+    format: uuid

@@ -1,0 +1,189 @@
+CreatePeriodRequest:
+  type: object
+  additionalProperties: false
+  description: Default ruler is initially null; assign it after adding a ruler membership to this period.
+  properties:
+    name:
+      type: string
+      description: Historical period name.
+      maxLength: 250
+      minLength: 1
+    shortName:
+      type: string
+      description: Navigation label.
+      maxLength: 250
+    defaultMint:
+      type: string
+      description: UI suggestion; not a constraint.
+      maxLength: 250
+    defaultMetal:
+      $ref: common.yaml#/Metal
+    defaultNominal:
+      type: string
+      description: Optional default denomination suggestion; not a constraint.
+      maxLength: 250
+    order:
+      type: integer
+      format: int64
+      minimum: 0
+      description: Non-negative display order. Ties are ordered by id.
+  required:
+    - name
+    - order
+UpdatePeriodRequest:
+  type: object
+  additionalProperties: false
+  minProperties: 1
+  description: Partial update. Omitted fields remain unchanged; explicit null clears nullable domain values and is invalid
+    (400) for required domain values. Server-managed fields are not accepted.
+  properties:
+    name:
+      type:
+        - string
+        - 'null'
+      description: Historical period name. Omit to keep the current value; explicit null is invalid (400).
+      maxLength: 250
+      minLength: 1
+    shortName:
+      type:
+        - string
+        - 'null'
+      description: Navigation label. Omit to keep the current value; null clears it.
+      maxLength: 250
+    defaultMint:
+      type:
+        - string
+        - 'null'
+      description: UI suggestion; not a constraint. Omit to keep the current value; null clears it.
+      maxLength: 250
+    defaultMetal:
+      anyOf:
+        - $ref: common.yaml#/Metal
+        - type: 'null'
+      description: ' Omit to keep the current value; null clears it.'
+    defaultRuler:
+      type:
+        - string
+        - 'null'
+      format: uuid
+      description: Optional default ruler UUID. The ruler must have a membership in this period. Omit to keep the current
+        selection; null clears it.
+    defaultNominal:
+      type:
+        - string
+        - 'null'
+      description: Optional default denomination suggestion; not a constraint. Omit to keep the current value; null clears
+        it.
+      maxLength: 250
+    order:
+      type:
+        - integer
+        - 'null'
+      format: int64
+      minimum: 0
+      description: Non-negative display order. Ties are ordered by id. Omit to keep the current value; explicit null is
+        invalid (400).
+PeriodDTO:
+  type: object
+  additionalProperties: false
+  properties:
+    id:
+      type: string
+      description: Server-assigned UUID.
+      format: uuid
+    name:
+      type: string
+      description: Historical period name.
+      maxLength: 250
+      minLength: 1
+    shortName:
+      type:
+        - string
+        - 'null'
+      description: Navigation label.
+      maxLength: 250
+    defaultMint:
+      type:
+        - string
+        - 'null'
+      description: UI suggestion; not a constraint.
+      maxLength: 250
+    defaultMetal:
+      anyOf:
+        - $ref: common.yaml#/Metal
+        - type: 'null'
+    defaultRuler:
+      type:
+        - string
+        - 'null'
+      format: uuid
+      description: Optional default ruler UUID. The ruler must have a membership in this period.
+    defaultNominal:
+      type:
+        - string
+        - 'null'
+      description: Optional default denomination suggestion; not a constraint.
+      maxLength: 250
+    order:
+      type: integer
+      format: int64
+      minimum: 0
+      description: Non-negative display order. Ties are ordered by id.
+    createdAt:
+      type: string
+      description: Creation timestamp (UTC).
+      format: date-time
+    updatedAt:
+      type: string
+      description: Last successful modification timestamp (UTC).
+      format: date-time
+  required:
+    - id
+    - name
+    - shortName
+    - defaultMint
+    - defaultMetal
+    - defaultRuler
+    - defaultNominal
+    - order
+    - createdAt
+    - updatedAt
+PeriodSort:
+  type: string
+  enum:
+    - ORDER
+    - NAME
+    - SHORT_NAME
+    - CREATED_AT
+    - UPDATED_AT
+PeriodListDTO:
+  type: object
+  additionalProperties: false
+  required:
+    - items
+    - total
+    - page
+    - limit
+    - totalPages
+  properties:
+    items:
+      type: array
+      items:
+        $ref: '#/PeriodDTO'
+    total:
+      type: integer
+      format: int64
+      minimum: 0
+      description: Total matching period records before pagination.
+    page:
+      type: integer
+      minimum: 0
+    limit:
+      type: integer
+      minimum: 1
+      maximum: 1000
+    totalPages:
+      type: integer
+      format: int64
+      minimum: 0
+      description: Ceiling of total / limit; 0 when total is 0.

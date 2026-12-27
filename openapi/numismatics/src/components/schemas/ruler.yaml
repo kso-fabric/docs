@@ -1,0 +1,174 @@
+CreateRulerRequest:
+  type: object
+  additionalProperties: false
+  properties:
+    periodIds:
+      type: array
+      description: Set of historical period memberships; may be empty. Responses are ordered by UUID ascending.
+      uniqueItems: true
+      items:
+        type: string
+        format: uuid
+    name:
+      type: string
+      description: Globally unique catalogue label; disambiguate distinct issuers with the same name.
+      maxLength: 250
+      minLength: 1
+    lifeSpan:
+      type: string
+      description: Historical life dates or descriptive text.
+      maxLength: 1000
+    reign:
+      type: string
+      description: Historical reign or descriptive text.
+      maxLength: 1000
+    monetaryReform:
+      type: string
+      description: Monetary reform or ordinance.
+      maxLength: 1000
+  required:
+    - periodIds
+    - name
+UpdateRulerRequest:
+  type: object
+  additionalProperties: false
+  minProperties: 1
+  description: Partial update. Omitted fields remain unchanged; explicit null clears nullable domain values and is invalid
+    (400) for required domain values. Server-managed fields are not accepted.
+  properties:
+    periodIds:
+      type:
+        - array
+        - 'null'
+      description: Set of historical period memberships; may be empty. Responses are ordered by UUID ascending. Omit to
+        retain the current set; if supplied, replace the entire set. Explicit null is invalid (400).
+      uniqueItems: true
+      items:
+        type: string
+        format: uuid
+    name:
+      type:
+        - string
+        - 'null'
+      description: Globally unique catalogue label; disambiguate distinct issuers with the same name. Omit to keep the
+        current value; explicit null is invalid (400).
+      maxLength: 250
+      minLength: 1
+    lifeSpan:
+      type:
+        - string
+        - 'null'
+      description: Historical life dates or descriptive text. Omit to keep the current value; null clears it.
+      maxLength: 1000
+    reign:
+      type:
+        - string
+        - 'null'
+      description: Historical reign or descriptive text. Omit to keep the current value; null clears it.
+      maxLength: 1000
+    monetaryReform:
+      type:
+        - string
+        - 'null'
+      description: Monetary reform or ordinance. Omit to keep the current value; null clears it.
+      maxLength: 1000
+RulerDTO:
+  type: object
+  additionalProperties: false
+  properties:
+    id:
+      type: string
+      description: Server-assigned UUID.
+      format: uuid
+    periodIds:
+      type: array
+      description: Set of historical period memberships; may be empty. Responses are ordered by UUID ascending.
+      uniqueItems: true
+      items:
+        type: string
+        format: uuid
+    name:
+      type: string
+      description: Globally unique catalogue label; disambiguate distinct issuers with the same name.
+      maxLength: 250
+      minLength: 1
+    lifeSpan:
+      type:
+        - string
+        - 'null'
+      description: Historical life dates or descriptive text.
+      maxLength: 1000
+    reign:
+      type:
+        - string
+        - 'null'
+      description: Historical reign or descriptive text.
+      maxLength: 1000
+    monetaryReform:
+      type:
+        - string
+        - 'null'
+      description: Monetary reform or ordinance.
+      maxLength: 1000
+    portraitFileId:
+      type:
+        - string
+        - 'null'
+      description: Storage file UUID for ruler portrait. Download directly via the Storage File API (GET /files/{id}/content).
+      format: uuid
+    createdAt:
+      type: string
+      description: Creation timestamp (UTC).
+      format: date-time
+    updatedAt:
+      type: string
+      description: Last successful modification timestamp (UTC).
+      format: date-time
+  required:
+    - id
+    - periodIds
+    - name
+    - lifeSpan
+    - reign
+    - monetaryReform
+    - portraitFileId
+    - createdAt
+    - updatedAt
+RulerSort:
+  type: string
+  enum:
+    - NAME
+    - PERIOD_NAME
+    - CREATED_AT
+    - UPDATED_AT
+RulerListDTO:
+  type: object
+  additionalProperties: false
+  required:
+    - items
+    - total
+    - page
+    - limit
+    - totalPages
+  properties:
+    items:
+      type: array
+      items:
+        $ref: '#/RulerDTO'
+    total:
+      type: integer
+      format: int64
+      minimum: 0
+      description: Total matching ruler records before pagination.
+    page:
+      type: integer
+      minimum: 0
+    limit:
+      type: integer
+      minimum: 1
+      maximum: 1000
+    totalPages:
+      type: integer
+      format: int64
+      minimum: 0
+      description: Ceiling of total / limit; 0 when total is 0.

@@ -1,0 +1,39 @@
+ImportReportDTO:
+  type: object
+  additionalProperties: false
+  properties:
+    dryRun:
+      type: boolean
+    periodCount:
+      type: integer
+      format: int64
+      minimum: 0
+    rulerCount:
+      type: integer
+      format: int64
+      minimum: 0
+    recordCount:
+      type: integer
+      format: int64
+      minimum: 0
+    coinCount:
+      type: integer
+      format: int64
+      minimum: 0
+    imageCount:
+      type: integer
+      format: int64
+      minimum: 0
+      description: Unique referenced images to be imported or actually imported; excludes unreferenced media entries.
+    warnings:
+      type: array
+      items:
+        type: string
+  required:
+    - dryRun
+    - periodCount
+    - rulerCount
+    - recordCount
+    - coinCount
+    - imageCount
+    - warnings

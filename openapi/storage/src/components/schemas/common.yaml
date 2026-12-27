@@ -1,0 +1,13 @@
+ErrorResponse:
+  type: object
+  required:
+    - title
+    - status
+    - detail
+  properties:
+    title:
+      type: string
+    status:
+      type: integer
+    detail:
+      type: string

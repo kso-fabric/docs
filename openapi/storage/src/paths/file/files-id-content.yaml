@@ -1,0 +1,79 @@
+parameters:
+  - $ref: '../../components/parameters/file.yaml#/FileId'
+get:
+  tags:
+    - File
+  operationId: downloadFile
+  summary: Download file content
+  responses:
+    '200':
+      description: 'File content.
+
+        The Content-Type header contains the stored MIME type
+
+        of the file, or application/octet-stream if unknown.
+
+        '
+      headers:
+        Content-Disposition:
+          description: Original filename
+          schema:
+            type: string
+        Content-Length:
+          description: File size in bytes
+          schema:
+            type: integer
+            format: int64
+        Content-Digest:
+          description: SHA-256 digest (RFC 9530)
+          schema:
+            type: string
+      content:
+        '*/*':
+          schema:
+            type: string
+            format: binary
+    '404':
+      $ref: '../../components/responses/common.yaml#/NotFound'
+  description: Returns 404 if the ID does not identify a file.
+put:
+  tags:
+    - File
+  operationId: updateFileContent
+  summary: Update file content
+  parameters:
+    - name: X-Content-SHA256
+      in: header
+      description: Expected SHA-256 checksum in hexadecimal
+      schema:
+        type: string
+        pattern: ^[a-fA-F0-9]{64}$
+    - name: X-Content-Type
+      in: header
+      description: File Content-Type
+      schema:
+        type: string
+        example: image/x-canon-cr2
+  requestBody:
+    required: true
+    content:
+      application/octet-stream:
+        schema:
+          type: string
+          format: binary
+  responses:
+    '204':
+      description: File content replaced successfully
+    '400':
+      $ref: '../../components/responses/common.yaml#/BadRequest'
+    '404':
+      $ref: '../../components/responses/common.yaml#/NotFound'
+    '409':
+      $ref: '../../components/responses/common.yaml#/Conflict'
+    '413':
+      description: File exceeds allowed size
+    '422':
+      description: Checksum mismatch
+    '507':
+      description: Insufficient storage space
+  description: Returns 404 if the ID does not identify a file.
