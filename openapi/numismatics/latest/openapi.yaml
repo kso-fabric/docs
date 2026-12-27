@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Fabric Numismatics API
-  version: 0.7.0
+  version: 0.7.1
   description: Draft private collection management API. The service owns catalog metadata and delegates managed images to Fabric Storage. Media is downloaded directly from Storage by file UUID; collection backups are ZIP archives. Monetary amounts are CZK.
 servers:
   - url: /numismatics-api/v1
@@ -923,7 +923,7 @@ paths:
         - Import
       operationId: importCollection
       summary: Validate or restore collection ZIP
-      description: Restore a native fabric-numismatics version 3 ZIP archive with manifest.json, periods.json, rulers.json, coins.json and media/ entries. The JSON files are UTF-8; image content is binary, not Base64. Every media path segment is a source Storage UUID; file basenames are the UUIDs referenced by the domain DTOs. The manifest records MIME types by file UUID without an archive path. See the backup and portability specification for the archive format. Dry run is non-mutating; commit requires an empty collection and exclusive import lock. Validate the complete archive and stage referenced images before one domain database transaction. Preserve domain UUIDs and timestamps; allocate new Storage file and directory UUIDs. Never silently overwrite existing records. Earlier backup versions are not accepted.
+      description: Restore a native fabric-numismatics version 3 ZIP archive with manifest.json, periods.json, rulers.json, coins.json and media/ entries. The JSON files are UTF-8; image content is binary, not Base64. Every media path segment is a source Storage UUID; file basenames are the UUIDs referenced by the domain DTOs. The ManifestDTO records MIME types and required lowercase hexadecimal SHA-256 content hashes by file UUID, without an archive path. Verify each referenced image's uncompressed bytes against its hash before accepting the archive. See the backup and portability specification for the archive format. Dry run is non-mutating; commit requires an empty collection and exclusive import lock. Validate the complete archive and stage referenced images before one domain database transaction. Preserve domain UUIDs and timestamps; allocate new Storage file and directory UUIDs. Never silently overwrite existing records. Earlier backup versions are not accepted.
       parameters:
         - $ref: '#/components/parameters/DryRun'
       requestBody:
@@ -960,7 +960,7 @@ paths:
         - Export
       operationId: exportCollection
       summary: Export complete collection ZIP
-      description: Export an unfiltered logical backup (fabric-numismatics version 3). Include manifest.json, periods.json, rulers.json, coins.json and the contents of the dedicated Storage root under media/, downloaded with useIds=true. Every descendant entry path segment uses its own source Storage UUID. The manifest records the MIME type of each referenced image by file UUID; no path mapping is required. Preserve domain UUIDs and timestamps. Do not silently omit missing referenced images. The ZIP is streamed; if a failure occurs after headers are committed, abort the response rather than return a complete-looking partial archive. This is not an infrastructure disaster-recovery backup.
+      description: Export an unfiltered logical backup (fabric-numismatics version 3). Include manifest.json, periods.json, rulers.json, coins.json and the contents of the dedicated Storage root under media/, downloaded with useIds=true. Every descendant entry path segment uses its own source Storage UUID. The ManifestDTO records each referenced image's file UUID, MIME type and lowercase hexadecimal SHA-256 content hash. Verify the image bytes against the expected hash; no path mapping is required. Preserve domain UUIDs and timestamps. Do not silently omit missing referenced images. The ZIP is streamed; if a failure occurs after headers are committed, abort the response rather than return a complete-looking partial archive. This is not an infrastructure disaster-recovery backup.
       responses:
         '200':
           description: Self-contained ZIP backup with JSON metadata and binary media.
@@ -1547,6 +1547,63 @@ components:
           schema:
             $ref: '#/components/schemas/Problem'
   schemas:
+    ManifestDTO:
+      type: object
+      description: Metadata stored in manifest.json inside a native collection backup ZIP.
+      additionalProperties: false
+      properties:
+        format:
+          type: string
+          enum:
+            - fabric-numismatics
+        version:
+          type: integer
+          format: int32
+          description: Native backup format version, independent of the service or API version.
+          enum:
+            - 3
+          x-enum-varnames:
+            - V3
+        exportedAt:
+          type: string
+          format: date-time
+        serviceVersion:
+          type: string
+          minLength: 1
+        images:
+          type: array
+          description: Each referenced source Storage file UUID must appear exactly once.
+          items:
+            $ref: '#/components/schemas/ManifestImageDTO'
+      required:
+        - format
+        - version
+        - exportedAt
+        - serviceVersion
+        - images
+    ManifestImageDTO:
+      type: object
+      description: Metadata for one referenced binary image in the backup.
+      additionalProperties: false
+      properties:
+        fileId:
+          type: string
+          format: uuid
+          description: Original Storage file UUID matching the media ZIP entry basename.
+        contentType:
+          type: string
+          enum:
+            - image/jpeg
+            - image/png
+            - image/webp
+        contentHash:
+          type: string
+          pattern: ^[a-f0-9]{64}$
+          description: SHA-256 digest of the original uncompressed image bytes, encoded as lowercase hexadecimal.
+      required:
+        - fileId
+        - contentType
+        - contentHash
     ImportReportDTO:
       type: object
       additionalProperties: false
