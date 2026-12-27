@@ -26,7 +26,7 @@
 | NUMISMATICS_MAX_BACKUP_BYTES | Configurable ZIP upload limit; proposed initial 256 MiB, review disk/proxy limits |
 
 - Bounded streaming/staging, with separate limits on ZIP entry count, individual files and total expanded bytes; no full-archive heap buffering.
-- Enforce gateway/backend limits; validate archive paths, image dimensions, content type and bytes.
+- Enforce gateway/backend limits; validate archive paths, expanded file sizes, entry counts, integrity and manifest metadata. Image dimensions and supported image MIME types apply to image uploads, not native ZIP backup/restore.
 - Secrets outside committed .env files; least-privilege DB role and narrowly scoped Storage access.
 - Provision the Numismatics root directory in Storage before startup.
 - Startup validates the configured root UUID through the Storage Directory API; absent directory, invalid credentials or unavailable Storage prevent startup.

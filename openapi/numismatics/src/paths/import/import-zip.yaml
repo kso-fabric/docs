@@ -6,14 +6,16 @@ post:
   description: >-
     Restore a native fabric-numismatics version 3 ZIP archive with manifest.json,
     periods.json, rulers.json, coins.json and media/ entries. The JSON files are UTF-8;
-    image content is binary, not Base64. Every media path segment is a source
+    file content is binary, not Base64. Every media path segment is a source
     Storage UUID; file basenames are the UUIDs referenced by the domain DTOs.
-    The ManifestDTO records MIME types and required lowercase hexadecimal SHA-256
-    content hashes by file UUID, without an archive path. Verify each referenced
-    image's uncompressed bytes against its hash before accepting the archive.
+    ManifestDTO.files records MIME types and required lowercase hexadecimal SHA-256
+    content hashes by file UUID, without an archive path. Accept any nonempty MIME
+    type, including application/octet-stream; do not identify or decode images.
+    Verify each referenced file's uncompressed bytes against its hash before
+    accepting the archive. Restore referenced files with the recorded MIME type.
     See the backup and portability specification for the archive format. Dry run is non-mutating; commit requires
     an empty collection and exclusive import lock. Validate the complete archive
-    and stage referenced images before one domain database transaction. Preserve
+    and stage referenced files before one domain database transaction. Preserve
     domain UUIDs and timestamps; allocate new Storage file and directory UUIDs.
     Never silently overwrite existing records. Earlier backup versions are not accepted.
   parameters:

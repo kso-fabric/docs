@@ -34,8 +34,8 @@ numismatics-backup.zip
 
 ### Manifest
 
-- Serialize the manifest as `ManifestDTO`; each image entry is a `ManifestImageDTO`.
-- The following UUIDs and SHA-256 hashes are illustrative.
+- Serialize the manifest as `ManifestDTO`; each file entry is a `ManifestFileDTO`. The `files` array replaces the earlier draft `images` array; archives written with that draft manifest are not accepted.
+- The following UUIDs and SHA-256 hashes are illustrative; the TIFF example demonstrates a type outside the image upload whitelist.
 
 ```json
 {
@@ -43,7 +43,7 @@ numismatics-backup.zip
   "version": 3,
   "exportedAt": "2026-12-27T12:00:00Z",
   "serviceVersion": "0.1.0",
-  "images": [
+  "files": [
     {
       "fileId": "e735696f-30b1-4add-a936-644845063759",
       "contentType": "image/jpeg",
@@ -56,7 +56,7 @@ numismatics-backup.zip
     },
     {
       "fileId": "7bca9f0e-d6a8-43dc-af4a-b48a42a75ebb",
-      "contentType": "image/jpeg",
+      "contentType": "image/tiff",
       "contentHash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
     }
   ]
@@ -69,25 +69,26 @@ numismatics-backup.zip
 | version | Integer; exactly 3 (backup format, independent of API/service version) |
 | exportedAt | ISO 8601 date-time with offset; snapshot timestamp |
 | serviceVersion | Nonempty string; producing service version; informational |
-| images | Array; empty if no managed images are referenced |
-| images[].fileId | Source Storage file UUID, unique within the manifest; matches the basename of exactly one regular media entry |
-| images[].contentType | `image/jpeg`, `image/png` or `image/webp` |
-| images[].contentHash | Required SHA-256 digest of the original uncompressed image bytes; exactly 64 lowercase hexadecimal characters |
+| files | Array; empty if no managed files are referenced |
+| files[].fileId | Source Storage file UUID, unique within the manifest; matches the basename of exactly one regular media entry |
+| files[].contentType | Nonempty string; original Storage MIME type, no whitelist (e.g. `image/tiff`, `application/pdf`); `application/octet-stream` when unavailable |
+| files[].contentHash | Required SHA-256 digest of the original uncompressed file bytes; exactly 64 lowercase hexadecimal characters |
 
 - Index each referenced media file exactly once. The set of indexed UUIDs must equal the set of non-null photoFileId, mintMarkFileId and portraitFileId values in the three domain arrays.
-- Each image belongs to one owner and role; ambiguous duplicate references or duplicate file UUIDs in the archive are invalid, even if the files occur under different directories.
+- Each referenced file belongs to one owner and role; ambiguous duplicate references or duplicate file UUIDs in the archive are invalid, even if the files occur under different directories.
 - Example: a CoinDTO with photoFileId `e735696f-30b1-4add-a936-644845063759` refers directly to the media entry with that UUID as its basename, independent of the source directory UUID. Its MIME type and SHA-256 content hash are in the manifest.
-- Storage file metadata is used to validate ownership and retrieve the MIME type and stored SHA-256 checksum, not to discover archive paths or download each image separately. Copy the expected checksum to `contentHash` and independently verify the archived image bytes against it. Fail if required metadata or content is missing or inconsistent.
+- Storage file metadata is used to validate ownership and retrieve the MIME type and stored SHA-256 checksum, not to discover archive paths or download each file separately. Copy the expected checksum to `contentHash` and independently verify the archived file bytes against it. Preserve the recorded MIME type as a string; use `application/octet-stream` if it is missing or blank. Do not infer the MIME type from ZIP names or file signatures. Fail if required metadata (other than an unavailable MIME type) or content is missing or inconsistent.
+- Backup and restore treat binary files as opaque bytes: no image-format whitelist, image decoding or image-dimension checks. The MIME restrictions on the ordinary photo/portrait upload endpoints remain separate. This does not add general file attachment roles to the domain model.
 - The complete Storage subtree can contain files no longer referenced by domain entities. These are not indexed, produce a warning on import, and are not restored into the new collection. Reject unsafe or non-UUID media path segments anywhere beneath media/.
 - Do not export credentials, the configured root UUID, Storage tags or custom metadata. This is a logical Numismatics backup, not a Storage database backup.
 
 ## Export
 
 - Coordinate metadata and media mutations for the complete export; prohibit unrelated writes to the dedicated Storage namespace while exporting.
-- Snapshot all domain DTOs and validate that every non-null image reference resolves to the correct file and owner directory within the configured root. Use stored directory UUIDs and Storage metadata to validate ownership; do not rely on logical names.
+- Snapshot all domain DTOs and validate that every non-null file reference resolves to the correct file and owner directory within the configured root. Use stored directory UUIDs and Storage metadata to validate ownership; do not rely on logical names.
 - Request the entire root with Storage API 0.3.1: GET /directories/{id}/content?useIds=true.
 - Copy directory ZIP entries into the outer ZIP with the `media/` prefix; do not embed a second ZIP file. Add the four JSON files.
-- Validate the complete upstream archive, canonical UUID paths, unique file UUIDs and presence of all referenced images. Verify referenced file entries belong to the expected source owner directories; validate supported MIME, actual image bytes and SHA-256 content hashes. Stream with bounded memory; use bounded disk staging if necessary for complete ZIP validation.
+- Validate the complete upstream archive, canonical UUID paths, unique file UUIDs and presence of all referenced files. Verify referenced file entries belong to the expected source owner directories; preserve MIME metadata and verify SHA-256 content hashes without interpreting the binary format. Stream with bounded memory; use bounded disk staging if necessary for complete ZIP validation.
 - Fail if required content is missing or inconsistent. If a failure occurs after headers are committed, abort without finalizing a valid-looking partial ZIP; never append an error object to the ZIP stream.
 
 ## Restore
@@ -99,19 +100,19 @@ numismatics-backup.zip
   - Complete readable ZIP including central directory and CRC; reject truncated or corrupt archives.
   - No absolute paths, drive prefixes, backslashes, traversal segments, duplicate entries or symbolic links. Reject file/directory conflicts and unexpected top-level entries.
   - All path segments beneath media/ must be canonical Storage UUIDs. Reject a file UUID appearing in multiple entries or as a directory; a directory UUID must represent one logical path.
-  - Bound compressed size, entry count, individual expanded file size, total expanded bytes and image dimensions; never trust declared ZIP sizes alone.
+  - Bound compressed size, entry count, individual expanded file size, total expanded bytes; never trust declared ZIP sizes alone.
   - Manifest format/version and required fields; domain UUIDs, normalized names and field limits.
   - All references, non-empty coin period/ruler sets, unique membership IDs and default ruler membership.
   - Quantities and decimals; retain zero quantity and zero price.
-  - Index regular media entries by UUID basename. Match every referenced file UUID and manifest MIME type and hash to exactly one entry; validate complete bytes, supported MIME and size limits, and recompute SHA-256 over uncompressed bytes. Reject missing or mismatching hashes on both dry run and commit. Unknown unreferenced files beneath media/ are skipped with warnings after safe archive validation.
-- Stage only referenced images in Storage; create dedicated coin and ruler directories as needed and map source image UUIDs to newly allocated file UUIDs in the target namespace. Derive target owner and role from the domain DTOs, not the archive's source directory UUIDs. Upload with the manifest MIME type, verified content hash (Storage `X-Content-SHA256`) and backend-managed filename.
+  - Index regular media entries by UUID basename. Match every referenced file UUID and manifest MIME type and hash to exactly one entry; validate complete bytes, nonempty MIME metadata and size limits, and recompute SHA-256 over uncompressed bytes. Do not require a recognized image MIME type or decode the files. Reject missing or mismatching hashes on both dry run and commit. Unknown unreferenced files beneath media/ are skipped with warnings after safe archive validation.
+- Stage only referenced files in Storage; create dedicated coin and ruler directories as needed and map source file UUIDs to newly allocated file UUIDs in the target namespace. Derive target owner and role from the domain DTOs, not the archive's source directory UUIDs. Upload with the manifest MIME type, verified content hash (Storage `X-Content-SHA256`) and backend-managed filename.
 - Restore within one database transaction:
   1. Insert periods with defaultRuler initially null.
   2. Insert rulers and period_ruler memberships.
   3. Restore defaultRuler links.
   4. Insert coins and their period_coin/ruler_coin memberships.
 - Preserve original domain IDs and timestamps; remap Storage file IDs and save newly allocated internal coin and ruler directory UUIDs.
-- Compensate or reconcile staged images/directories on failure; no partial published collection. Clean up temporary archive data.
+- Compensate or reconcile staged files/directories on failure; no partial published collection. Clean up temporary archive data.
 - Return ImportReportDTO with counts and warnings; imageCount counts referenced images, not orphan entries.
 
 ## CSV
@@ -135,6 +136,6 @@ ID,Období,Panovník,Životní_data,Období_vlády,Mincovní_reforma,Nominál,D�
 ## Acceptance
 
 - Export and restore a native backup into a separate empty test instance.
-- Compare domain IDs, timestamps, quantities, prices, memberships, text, media bytes, MIME types and SHA-256 content hashes; verify correct remapping of Storage UUIDs.
+- Compare domain IDs, timestamps, quantities, prices, memberships, text, media bytes, MIME types and SHA-256 content hashes; verify correct remapping of Storage UUIDs. Include referenced media with a MIME type outside the image upload whitelist (e.g. image/tiff) and confirm that export and restore succeed. Verify the application/octet-stream fallback for unavailable MIME metadata.
 - Verify that invalid references, duplicate media UUIDs, non-UUID paths, nonempty targets and interrupted restores do not publish partial data.
 - Initial population from external files belongs to a separate one-time script using the service API; no dedicated import format in the service.

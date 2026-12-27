@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Fabric Numismatics API
-  version: 0.7.1
+  version: 0.7.2
   description: Draft private collection management API. The service owns catalog metadata and delegates managed images to
     Fabric Storage. Media is downloaded directly from Storage by file UUID; collection backups are ZIP archives.
     Monetary amounts are CZK.
@@ -189,8 +189,8 @@ components:
   schemas:
     ManifestDTO:
       $ref: components/schemas/backup.yaml#/ManifestDTO
-    ManifestImageDTO:
-      $ref: components/schemas/backup.yaml#/ManifestImageDTO
+    ManifestFileDTO:
+      $ref: components/schemas/backup.yaml#/ManifestFileDTO
     ImportReportDTO:
       $ref: components/schemas/backup.yaml#/ImportReportDTO
     CreateCoinRequest:

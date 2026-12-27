@@ -21,21 +21,21 @@ ManifestDTO:
     serviceVersion:
       type: string
       minLength: 1
-    images:
+    files:
       type: array
       description: Each referenced source Storage file UUID must appear exactly once.
       items:
-        $ref: '#/ManifestImageDTO'
+        $ref: '#/ManifestFileDTO'
   required:
     - format
     - version
     - exportedAt
     - serviceVersion
-    - images
+    - files
 
-ManifestImageDTO:
+ManifestFileDTO:
   type: object
-  description: Metadata for one referenced binary image in the backup.
+  description: Metadata for one referenced binary file in the backup.
   additionalProperties: false
   properties:
     fileId:
@@ -44,14 +44,12 @@ ManifestImageDTO:
       description: Original Storage file UUID matching the media ZIP entry basename.
     contentType:
       type: string
-      enum:
-        - image/jpeg
-        - image/png
-        - image/webp
+      minLength: 1
+      description: Original Storage MIME type, without a format whitelist. Use application/octet-stream if unavailable.
     contentHash:
       type: string
       pattern: '^[a-f0-9]{64}$'
-      description: SHA-256 digest of the original uncompressed image bytes, encoded as lowercase hexadecimal.
+      description: SHA-256 digest of the original uncompressed file bytes, encoded as lowercase hexadecimal.
   required:
     - fileId
     - contentType

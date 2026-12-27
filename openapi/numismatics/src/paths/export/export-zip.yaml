@@ -8,12 +8,14 @@ get:
     Include manifest.json, periods.json, rulers.json, coins.json and the contents
     of the dedicated Storage root under media/, downloaded with useIds=true.
     Every descendant entry path segment uses its own source Storage UUID.
-    The ManifestDTO records each referenced image's file UUID, MIME type and
-    lowercase hexadecimal SHA-256 content hash. Verify the image bytes against
-    the expected hash; no path mapping is required.
-    Preserve domain UUIDs and timestamps. Do not silently omit missing referenced
-    images. The ZIP is streamed; if a failure occurs after headers are committed,
-    abort the response rather than return a complete-looking partial archive.
+    ManifestDTO.files records each referenced file UUID, MIME type and lowercase
+    hexadecimal SHA-256 content hash. Preserve the Storage MIME type without a
+    format whitelist; use application/octet-stream when it is unavailable.
+    Verify the original file bytes against the expected hash; no path mapping or
+    image decoding is required. Preserve domain UUIDs and timestamps. Do not
+    silently omit missing referenced files. The ZIP is streamed; if a failure
+    occurs after headers are committed, abort the response rather than return
+    a complete-looking partial archive.
     This is not an infrastructure disaster-recovery backup.
   responses:
     '200':
