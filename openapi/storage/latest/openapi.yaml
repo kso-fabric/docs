@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Storage API
-  version: 0.3.0
+  version: 0.3.1
   description: Fabric file storage service.
 servers:
   - url: /storage-api/v1
@@ -358,7 +358,15 @@ paths:
         - Directory
       operationId: downloadDirectory
       summary: Download directory contents as ZIP
-      description: Recursively stream the logical directory tree as a ZIP archive. Entry paths are relative to the selected directory, which is not included as a wrapping entry. Preserve logical item names, file bytes and empty child directories. An empty selected directory produces a valid empty ZIP. Authorize the complete subtree; do not silently omit inaccessible or missing files. Reject names that cannot safely be represented as ZIP path segments. Storage UUIDs, checksums, content types and custom metadata are not encoded as a separate manifest. The compressed response length is not known in advance. If an error occurs after headers are committed, abort the stream without completing a valid-looking partial ZIP.
+      description: Recursively stream the logical directory tree as a ZIP archive. Entry paths are relative to the selected directory, which is not included as a wrapping entry. Preserve the hierarchy, file bytes and empty child directories. By default, entry path segments use logical item names. With useIds=true, every descendant directory and file is named with its own canonical Storage UUID (lowercase, hyphenated, no file extension); the selected root is still omitted. An empty selected directory produces a valid empty ZIP. Authorize the complete subtree; do not silently omit inaccessible or missing files. In logical-name mode reject names that cannot safely be represented as ZIP path segments. Neither mode includes a separate Storage metadata manifest, checksums, content types or custom metadata. The compressed response length is not known in advance. If an error occurs after headers are committed, abort the stream without completing a valid-looking partial ZIP.
+      parameters:
+        - name: useIds
+          in: query
+          required: false
+          description: Use Storage UUIDs instead of logical item names for every ZIP entry path segment. Retain the directory hierarchy. Does not change the attachment filename.
+          schema:
+            type: boolean
+            default: false
       responses:
         '200':
           description: ZIP archive of the directory contents.
@@ -372,6 +380,8 @@ paths:
               schema:
                 type: string
                 format: binary
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           description: Authentication required.
         '403':

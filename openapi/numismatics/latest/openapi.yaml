@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Fabric Numismatics API
-  version: 0.6.0
+  version: 0.7.0
   description: Draft private collection management API. The service owns catalog metadata and delegates managed images to Fabric Storage. Media is downloaded directly from Storage by file UUID; collection backups are ZIP archives. Monetary amounts are CZK.
 servers:
   - url: /numismatics-api/v1
@@ -923,7 +923,7 @@ paths:
         - Import
       operationId: importCollection
       summary: Validate or restore collection ZIP
-      description: Restore a native fabric-numismatics version 2 ZIP archive with manifest.json, periods.json, rulers.json, coins.json and media/ entries. The JSON files are UTF-8; image content is binary, not Base64. The manifest maps source Storage file UUIDs to relative archive paths and MIME types. See the backup and portability specification for the archive format. Dry run is non-mutating; commit requires an empty collection and exclusive import lock. Validate the complete archive and stage referenced images before one domain database transaction. Preserve domain UUIDs and timestamps; allocate new Storage file and directory UUIDs. Never silently overwrite existing records. Version 1 JSON backups are not accepted.
+      description: Restore a native fabric-numismatics version 3 ZIP archive with manifest.json, periods.json, rulers.json, coins.json and media/ entries. The JSON files are UTF-8; image content is binary, not Base64. Every media path segment is a source Storage UUID; file basenames are the UUIDs referenced by the domain DTOs. The manifest records MIME types by file UUID without an archive path. See the backup and portability specification for the archive format. Dry run is non-mutating; commit requires an empty collection and exclusive import lock. Validate the complete archive and stage referenced images before one domain database transaction. Preserve domain UUIDs and timestamps; allocate new Storage file and directory UUIDs. Never silently overwrite existing records. Earlier backup versions are not accepted.
       parameters:
         - $ref: '#/components/parameters/DryRun'
       requestBody:
@@ -960,7 +960,7 @@ paths:
         - Export
       operationId: exportCollection
       summary: Export complete collection ZIP
-      description: Export an unfiltered logical backup (fabric-numismatics version 2). Include manifest.json, periods.json, rulers.json, coins.json and the contents of the dedicated Storage root under media/. The manifest indexes all referenced images by source Storage file UUID, relative archive path and MIME type. Preserve domain UUIDs and timestamps. Do not silently omit missing referenced images. The ZIP is streamed; if a failure occurs after headers are committed, abort the response rather than return a complete-looking partial archive. This is not an infrastructure disaster-recovery backup.
+      description: Export an unfiltered logical backup (fabric-numismatics version 3). Include manifest.json, periods.json, rulers.json, coins.json and the contents of the dedicated Storage root under media/, downloaded with useIds=true. Every descendant entry path segment uses its own source Storage UUID. The manifest records the MIME type of each referenced image by file UUID; no path mapping is required. Preserve domain UUIDs and timestamps. Do not silently omit missing referenced images. The ZIP is streamed; if a failure occurs after headers are committed, abort the response rather than return a complete-looking partial archive. This is not an infrastructure disaster-recovery backup.
       responses:
         '200':
           description: Self-contained ZIP backup with JSON metadata and binary media.
